@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Prime Factor Race</title>
+<style>
+:root{--bg:#1f2430;--panel:#2a3142;--ink:#fff;--mute:#a9b0c2;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b;--accent:#4f7cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:0;letter-spacing:.3px}
+h1 span{color:var(--warn)}
+.stats{font-size:13px;color:var(--mute);text-align:right;line-height:1.3}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 8px}
+.levels button{border:2px solid #3a4359;background:var(--panel);color:var(--ink);border-radius:12px;padding:9px 4px;font-size:15px;font-weight:700}
+.levels button small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.levels button.on{border-color:var(--accent);background:#2b3a66}
+.levels button:disabled{opacity:.45}
+.timer{position:relative;height:30px;background:var(--panel);border-radius:15px;overflow:hidden;margin:6px 0 4px}
+.timer .fill{position:absolute;inset:0;width:100%;background:var(--good);transition:background .3s}
+.timer .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;text-shadow:0 1px 2px rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:220px;position:relative}
+.label{color:var(--mute);font-size:15px}
+.num{font-size:min(28vw,128px);font-weight:900;line-height:1;margin:6px 0;font-variant-numeric:tabular-nums;transition:transform .15s}
+.num.pop{transform:scale(1.12)}
+.num.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+.trail{min-height:34px;font-size:16px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:100%}
+.trail .f{background:#2b3a66;color:#cfe0ff;border-radius:999px;padding:3px 10px;font-weight:700}
+.msg{min-height:26px;font-size:17px;font-weight:700;margin-top:8px}
+.msg.good{color:var(--good)}.msg.bad{color:var(--bad)}
+.penalty{position:absolute;top:10px;right:6px;color:var(--bad);font-weight:900;font-size:26px;opacity:0;pointer-events:none}
+.penalty.flash{animation:pen 0.9s ease-out}
+@keyframes pen{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:10px}
+.pad button{aspect-ratio:1/1;border:0;border-radius:18px;font-size:min(9vw,40px);font-weight:900;color:#fff;background:linear-gradient(180deg,#4f7cff,#3557d1);box-shadow:0 5px 0 #233a94;transition:transform .05s,box-shadow .05s}
+.pad button:nth-child(2){background:linear-gradient(180deg,#22c55e,#169a47);box-shadow:0 5px 0 #0f6b31}
+.pad button:nth-child(3){background:linear-gradient(180deg,#f59e0b,#c77d05);box-shadow:0 5px 0 #8a5603}
+.pad button:nth-child(4){background:linear-gradient(180deg,#a855f7,#7e33d0);box-shadow:0 5px 0 #56208f}
+.pad button:nth-child(5){background:linear-gradient(180deg,#ef4444,#c22c2c);box-shadow:0 5px 0 #861c1c}
+.pad button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.pad button:disabled{filter:grayscale(.7) brightness(.6)}
+.go{margin-top:14px;width:100%;border:0;border-radius:14px;padding:16px;font-size:20px;font-weight:800;background:var(--warn);color:#1f2430}
+.overlay{position:fixed;inset:0;background:rgba(15,18,26,.88);display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+.overlay.show{display:flex}
+.card{background:var(--panel);border-radius:20px;padding:22px 18px;max-width:440px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.card h2{margin:0 0 6px;font-size:30px}
+.card .big{font-size:min(9vw,40px);font-weight:800;margin:14px 0 6px;line-height:1.3}
+.card .full{color:var(--mute);font-size:16px}
+.card .steps{color:var(--mute);font-size:14px;margin-top:10px;line-height:1.6}
+.card .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.card .row button{border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:800}
+.card .row .again{background:var(--warn);color:#1f2430}.card .row .menu{background:#3a4359;color:#fff}
+sup{font-size:.6em}
+.help{color:var(--mute);font-size:14px;text-align:center;margin-top:10px;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>Prime Factor <span>Race</span></h1><div class="stats" id="stats"></div></header>
+  <div class="levels" id="levels">
+    <button data-t="30" class="on">Easy<small>30 s</small></button>
+    <button data-t="20">Medium<small>20 s</small></button>
+    <button data-t="10">Hard<small>10 s</small></button>
+  </div>
+  <div class="timer"><div class="fill" id="fill"></div><div class="t" id="tt">30.0 s</div></div>
+  <div class="stage">
+    <div class="penalty" id="pen">−5 s</div>
+    <div class="label" id="lbl">Break the number down to 1</div>
+    <div class="num" id="num">?</div>
+    <div class="trail" id="trail"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="pad" id="pad">
+    <button data-p="2">2</button><button data-p="3">3</button><button data-p="5">5</button><button data-p="7">7</button><button data-p="11">11</button>
+  </div>
+  <button class="go" id="start">Start</button>
+  <div class="help" id="help">Tap a prime that divides the number. Right: the number is divided. Wrong: you lose 5 seconds. Reach 1 before the time runs out!</div>
+</div>
+
+<div class="overlay" id="ov"><div class="card">
+  <h2 id="ovt"></h2><div id="ovs" class="full"></div>
+  <div class="big" id="ovf"></div><div class="full" id="ovfull"></div>
+  <div class="steps" id="ovsteps"></div>
+  <div class="row"><button class="again" id="again">Play again</button><button class="menu" id="menu">Change level</button></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const PR=[2,3,5,7,11];
+// all numbers 4..500 built only from 2,3,5,7,11 with at least two prime factors
+function fac(n){const f=[];for(const p of PR)while(n%p===0){f.push(p);n/=p}return n===1?f:null}
+const POOL=[];for(let n=4;n<=500;n++){const f=fac(n);if(f&&f.length>=2)POOL.push(n)}
+let limit=30,deadline=0,startT=0,raf=0,playing=false,target=0,cur=0,trail=[],mistakes=0,lastN=0;
+const store={get(k,d){try{const v=localStorage.getItem('pfr_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pfr_'+k,JSON.stringify(v))}catch(e){}}};
+let stats=store.get('stats',{w:0,l:0,streak:0,best:{}});
+function showStats(){const b=stats.best[limit];$('#stats').innerHTML=`Wins ${stats.w} · Losses ${stats.l}<br>Streak ${stats.streak}${b?` · Best ${b.toFixed(1)} s`:''}`}
+function sup(e){return e>1?`<sup>${e}</sup>`:''}
+function powForm(n,all){const f=fac(n),c={};f.forEach(p=>c[p]=(c[p]||0)+1);
+  if(all)return PR.map(p=>`${p}<sup>${c[p]||0}</sup>`).join(' × ');
+  return PR.filter(p=>c[p]).map(p=>p+sup(c[p])).join(' × ')}
+function setLevel(t){limit=t;$$('#levels button').forEach(b=>b.classList.toggle('on',+b.dataset.t===t));$('#tt').textContent=t.toFixed(1)+' s';$('#fill').style.width='100%';$('#fill').style.background='var(--good)';showStats()}
+$$('#levels button').forEach(b=>b.onclick=()=>{if(!playing)setLevel(+b.dataset.t)});
+function setPad(on){$$('#pad button').forEach(b=>b.disabled=!on)}
+function draw(){$('#num').textContent=cur;$('#trail').innerHTML=trail.map(t=>`<span class="f">${t}</span>`).join('')}
+function tick(){if(!playing)return;const now=performance.now(),left=Math.max(0,(deadline-now)/1000),frac=left/limit;
+  $('#tt').textContent=left.toFixed(1)+' s';const fl=$('#fill');fl.style.width=(frac*100)+'%';fl.style.background=frac>.5?'var(--good)':frac>.25?'var(--warn)':'var(--bad)';
+  if(left<=0){end(false);return}raf=requestAnimationFrame(tick)}
+function start(){let n;do{n=POOL[Math.floor(Math.random()*POOL.length)]}while(n===lastN);lastN=n;
+  target=n;cur=n;trail=[];mistakes=0;playing=true;startT=performance.now();deadline=startT+limit*1000;
+  $('#msg').textContent='';$('#msg').className='msg';$('#lbl').textContent='Break the number down to 1';
+  $('#start').style.display='none';$('#help').style.display='none';$$('#levels button').forEach(b=>b.disabled=true);
+  setPad(true);draw();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+function press(p){if(!playing)return;const el=$('#num');
+  if(cur%p===0){trail.push(`${cur} ÷ ${p}`);cur/=p;draw();el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),150);
+    $('#msg').textContent='✔ '+p+' divides it!';$('#msg').className='msg good';if(cur===1)end(true)}
+  else{mistakes++;deadline-=5000;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+    const pen=$('#pen');pen.classList.remove("flash");void pen.offsetWidth;pen.classList.add("flash");
+    $('#msg').textContent=`✘ ${p} does not divide ${cur}`;$('#msg').className='msg bad';try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}}
+$$('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();press(+b.dataset.p)}));
+document.addEventListener('keydown',e=>{const m={'2':2,'3':3,'5':5,'7':7,'1':11};if(m[e.key])press(m[e.key]);if(e.key==='Enter'&&!playing&&!$('#ov').classList.contains('show'))start()});
+function end(win){playing=false;cancelAnimationFrame(raf);setPad(false);const used=(performance.now()-startT)/1000;
+  if(win){stats.w++;stats.streak++;const b=stats.best[limit];if(!b||used<b)stats.best[limit]=used}else{stats.l++;stats.streak=0}
+  store.set('stats',stats);showStats();
+  $('#ovt').textContent=win?'🎉 You win!':'⏰ Time’s up!';$('#ovt').style.color=win?'var(--good)':'var(--bad)';
+  $('#ovs').textContent=win?`Solved in ${used.toFixed(1)} s with ${mistakes} mistake${mistakes===1?'':'s'}${stats.best[limit]===used?' — new best!':''}`:(trail.length?`You got down to ${cur}.`:'No factors found this time.');
+  $('#ovf').innerHTML=`${target} = ${powForm(target,false)}`;
+  $('#ovfull').innerHTML=`${target} = ${powForm(target,true)}`;
+  $('#ovsteps').innerHTML=trail.length?'Your steps: '+trail.join(' → ')+(win?' → 1':''):'';
+  $('#ov').classList.add('show')}
+$('#start').onclick=start;
+$('#again').onclick=()=>{$('#ov').classList.remove('show');start()};
+$('#menu').onclick=()=>{$('#ov').classList.remove('show');$('#start').style.display='block';$('#help').style.display='block';$$('#levels button').forEach(b=>b.disabled=false);
+  $('#num').textContent='?';$('#trail').innerHTML='';$('#msg').textContent='';setLevel(limit)};
+setPad(false);setLevel(30);
+</script>
+</body>
+</html>
