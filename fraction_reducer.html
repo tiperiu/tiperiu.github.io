@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Fraction Reducer Race</title>
+<style>
+:root{--bg:#1f2430;--panel:#2a3142;--ink:#fff;--mute:#a9b0c2;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b;--accent:#4f7cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:0}
+h1 span{color:var(--warn)}
+.stats{font-size:13px;color:var(--mute);text-align:right;line-height:1.3;white-space:nowrap}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 8px}
+.levels button{border:2px solid #3a4359;background:var(--panel);color:var(--ink);border-radius:12px;padding:9px 4px;font-size:15px;font-weight:700}
+.levels button small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.levels button.on{border-color:var(--accent);background:#2b3a66}
+.levels button:disabled{opacity:.45}
+.timer{position:relative;height:30px;background:var(--panel);border-radius:15px;overflow:hidden;margin:6px 0 4px}
+.timer .fill{position:absolute;inset:0;width:100%;background:var(--good);transition:background .3s}
+.timer .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;text-shadow:0 1px 2px rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:240px;position:relative}
+.label{color:var(--mute);font-size:15px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;font-size:min(17vw,80px);font-weight:900;line-height:1.05;margin:8px 0;font-variant-numeric:tabular-nums;transition:transform .15s}
+.frac .bar{height:7px;width:100%;min-width:2.4em;background:#fff;border-radius:4px;margin:4px 0}
+.frac.pop{transform:scale(1.08)}
+.frac.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+.trail{min-height:34px;font-size:15px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:100%}
+.trail .f{background:#2b3a66;color:#cfe0ff;border-radius:999px;padding:3px 10px;font-weight:700}
+.msg{min-height:26px;font-size:17px;font-weight:700;margin-top:8px}
+.msg.good{color:var(--good)}.msg.bad{color:var(--bad)}
+.penalty{position:absolute;top:6px;right:6px;color:var(--bad);font-weight:900;font-size:26px;opacity:0;pointer-events:none}
+.penalty.flash{animation:pen .9s ease-out}
+@keyframes pen{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+.pad button{aspect-ratio:4/3;border:0;border-radius:18px;font-size:min(11vw,48px);font-weight:900;color:#fff;background:linear-gradient(180deg,#4f7cff,#3557d1);box-shadow:0 5px 0 #233a94;transition:transform .05s,box-shadow .05s}
+.pad button:nth-child(2){background:linear-gradient(180deg,#22c55e,#169a47);box-shadow:0 5px 0 #0f6b31}
+.pad button:nth-child(3){background:linear-gradient(180deg,#ef4444,#c22c2c);box-shadow:0 5px 0 #861c1c}
+.pad button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.pad button:disabled{filter:grayscale(.7) brightness(.6)}
+.go{margin-top:14px;width:100%;border:0;border-radius:14px;padding:16px;font-size:20px;font-weight:800;background:var(--warn);color:#1f2430}
+.help{color:var(--mute);font-size:14px;text-align:center;margin-top:10px;line-height:1.45}
+.overlay{position:fixed;inset:0;background:rgba(15,18,26,.9);display:none;align-items:center;justify-content:center;padding:16px;z-index:5;overflow:auto}
+.overlay.show{display:flex}
+.card{background:var(--panel);border-radius:20px;padding:20px 16px;max-width:440px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.card h2{margin:0 0 4px;font-size:28px}
+.card .sub{color:var(--mute);font-size:15px}
+.card .eq{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 8px;font-size:30px;font-weight:900}
+.card .eq .frac{font-size:34px;margin:0}
+.card .eq .frac .bar{height:4px;min-width:1.6em}
+.card .k{font-size:17px;margin-top:6px}
+.card .steps{color:var(--mute);font-size:14px;margin-top:10px;line-height:1.6}
+.card .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.card .row button{border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:800}
+.card .row .again{background:var(--warn);color:#1f2430}.card .row .menu{background:#3a4359;color:#fff}
+sup{font-size:.6em}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>Fraction <span>Reducer</span></h1><div class="stats" id="stats"></div></header>
+  <div class="levels" id="levels">
+    <button data-t="30" class="on">Easy<small>30 s</small></button>
+    <button data-t="20">Medium<small>20 s</small></button>
+    <button data-t="10">Hard<small>10 s</small></button>
+  </div>
+  <div class="timer"><div class="fill" id="fill"></div><div class="t" id="tt">30.0 s</div></div>
+  <div class="stage">
+    <div class="penalty" id="pen">−5 s</div>
+    <div class="label" id="lbl">Divide top and bottom until it can’t be reduced</div>
+    <div class="frac" id="fr"><span id="nu">?</span><span class="bar"></span><span id="de">?</span></div>
+    <div class="trail" id="trail"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="pad" id="pad"><button data-p="2">÷2</button><button data-p="3">÷3</button><button data-p="5">÷5</button></div>
+  <button class="go" id="start">Start</button>
+  <div class="help" id="help">Tap ÷2, ÷3 or ÷5 when <b>both</b> the top and the bottom can be divided by it.<br>
+  Right: both get divided. Wrong: you lose 5 seconds.<br>When the fraction can’t be reduced any more, you win!</div>
+</div>
+
+<div class="overlay" id="ov"><div class="card">
+  <h2 id="ovt"></h2><div class="sub" id="ovs"></div>
+  <div class="eq" id="oveq"></div>
+  <div class="k" id="ovk"></div>
+  <div class="steps" id="ovsteps"></div>
+  <div class="row"><button class="again" id="again">Play again</button><button class="menu" id="menu">Change level</button></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const P=[2,3,5];
+let limit=30,deadline=0,startT=0,raf=0,playing=false,n0=0,d0=0,n=0,d=0,trail=[],mistakes=0,lastKey='';
+const store={get(k,v){try{const x=localStorage.getItem('frr_'+k);return x===null?v:JSON.parse(x)}catch(e){return v}},set(k,v){try{localStorage.setItem('frr_'+k,JSON.stringify(v))}catch(e){}}};
+let stats=store.get('stats',{w:0,l:0,streak:0,best:{}});
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const gcd=(a,b)=>{while(b)[a,b]=[b,a%b];return a};
+function showStats(){const b=stats.best[limit];$('#stats').innerHTML=`Wins ${stats.w} · Losses ${stats.l}<br>Streak ${stats.streak}${b?` · Best ${b.toFixed(1)} s`:''}`}
+// make the reduced fraction p/q first, then multiply top and bottom by k = 2^a 3^b 5^c
+function make(){for(let t=0;t<500;t++){
+  const q=rnd(2,48),p=rnd(1,q-1);if(gcd(p,q)!==1)continue;
+  const steps=rnd(3,6);let k=1;const used=[];for(let i=0;i<steps;i++){const f=P[[0,0,1,1,2][rnd(0,4)]];k*=f;used.push(f)}
+  if(new Set(used).size<2&&Math.random()<.7)continue;
+  const N=p*k,D=q*k;if(D>3000||D<40)continue;const key=N+'/'+D;if(key===lastKey)continue;lastKey=key;return [N,D]}return [360,600]}
+function kForm(k){const e={2:0,3:0,5:0};for(const p of P)while(k%p===0){e[p]++;k/=p}return P.filter(p=>e[p]).map(p=>p+(e[p]>1?`<sup>${e[p]}</sup>`:'')).join(' × ')}
+function fracHTML(a,b){return `<span class="frac"><span>${a}</span><span class="bar"></span><span>${b}</span></span>`}
+function reducible(){return P.some(p=>n%p===0&&d%p===0)}
+function setLevel(t){limit=t;$$('#levels button').forEach(b=>b.classList.toggle('on',+b.dataset.t===t));$('#tt').textContent=t.toFixed(1)+' s';$('#fill').style.width='100%';$('#fill').style.background='var(--good)';showStats()}
+$$('#levels button').forEach(b=>b.onclick=()=>{if(!playing)setLevel(+b.dataset.t)});
+function setPad(on){$$('#pad button').forEach(b=>b.disabled=!on)}
+function draw(){$('#nu').textContent=n;$('#de').textContent=d;$('#trail').innerHTML=trail.map(t=>`<span class="f">${t}</span>`).join('')}
+function tick(){if(!playing)return;const left=Math.max(0,(deadline-performance.now())/1000),f=left/limit;
+ $('#tt').textContent=left.toFixed(1)+' s';$('#fill').style.width=(f*100)+'%';$('#fill').style.background=f>.5?'var(--good)':f>.25?'var(--warn)':'var(--bad)';
+ if(left<=0){end(false);return}raf=requestAnimationFrame(tick)}
+function start(){[n0,d0]=make();n=n0;d=d0;trail=[];mistakes=0;playing=true;startT=performance.now();deadline=startT+limit*1000;
+ $('#msg').textContent='';$('#msg').className='msg';$('#start').style.display='none';$('#help').style.display='none';$$('#levels button').forEach(b=>b.disabled=true);
+ setPad(true);draw();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+function press(p){if(!playing)return;const fr=$('#fr');
+ if(n%p===0&&d%p===0){n/=p;d/=p;trail.push('÷'+p);draw();fr.classList.remove('pop');void fr.offsetWidth;fr.classList.add('pop');setTimeout(()=>fr.classList.remove('pop'),150);
+  $('#msg').textContent=`✔ both divide by ${p}`;$('#msg').className='msg good';if(!reducible())end(true)}
+ else{mistakes++;deadline-=5000;fr.classList.remove('shake');void fr.offsetWidth;fr.classList.add('shake');
+  const pe=$('#pen');pe.classList.remove('flash');void pe.offsetWidth;pe.classList.add('flash');
+  const why=n%p!==0&&d%p!==0?`neither ${n} nor ${d} divides by ${p}`:n%p!==0?`${n} doesn’t divide by ${p}`:`${d} doesn’t divide by ${p}`;
+  $('#msg').textContent='✘ '+why;$('#msg').className='msg bad';try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}}
+$$('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();press(+b.dataset.p)}));
+document.addEventListener('keydown',e=>{if(['2','3','5'].includes(e.key))press(+e.key);if(e.key==='Enter'&&!playing&&!$('#ov').classList.contains('show'))start()});
+function end(win){playing=false;cancelAnimationFrame(raf);setPad(false);const used=(performance.now()-startT)/1000;
+ if(win){stats.w++;stats.streak++;const b=stats.best[limit];if(!b||used<b)stats.best[limit]=used}else{stats.l++;stats.streak=0}
+ store.set('stats',stats);showStats();const g=gcd(n0,d0),rn=n0/g,rd=d0/g;
+ $('#ovt').textContent=win?'🎉 You win!':'⏰ Time’s up!';$('#ovt').style.color=win?'var(--good)':'var(--bad)';
+ $('#ovs').textContent=win?`Solved in ${used.toFixed(1)} s with ${mistakes} mistake${mistakes===1?'':'s'}${stats.best[limit]===used?' — new best!':''}`:`You got to ${n}/${d}.`;
+ $('#oveq').innerHTML=fracHTML(n0,d0)+'<span>=</span>'+fracHTML(rn,rd);
+ $('#ovk').innerHTML=`Top and bottom were both divided by <b>${g}</b> = ${kForm(g)}`;
+ $('#ovsteps').innerHTML=trail.length?'Your steps: '+trail.join(' → '):'';
+ $('#ov').classList.add('show')}
+$('#start').onclick=start;
+$('#again').onclick=()=>{$('#ov').classList.remove('show');start()};
+$('#menu').onclick=()=>{$('#ov').classList.remove('show');$('#start').style.display='block';$('#help').style.display='block';$$('#levels button').forEach(b=>b.disabled=false);
+ $('#nu').textContent='?';$('#de').textContent='?';$('#trail').innerHTML='';$('#msg').textContent='';setLevel(limit)};
+setPad(false);setLevel(30);
+</script>
+</body>
+</html>
