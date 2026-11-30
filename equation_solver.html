@@ -14,6 +14,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 h1{font-size:20px;margin:0}
 h1 span{color:var(--warn)}
+.howbtn{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--warn);background:transparent;color:var(--warn);font-size:22px;font-weight:900;line-height:1;padding:0}
+.howbtn:active{background:var(--warn);color:#1f2430}
 .stats{font-size:13px;color:var(--mute);text-align:right;line-height:1.3;white-space:nowrap}
 .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 6px}
 .levels button{border:2px solid #3a4359;background:var(--panel);color:var(--ink);border-radius:12px;padding:6px 4px;font-size:15px;font-weight:700}
@@ -67,7 +69,7 @@ h1 span{color:var(--warn)}
 </head>
 <body>
 <div class="app">
-  <header><h1>Balance the <span>Equation</span></h1><div class="stats" id="stats"></div></header>
+  <header><h1>Balance the <span>Equation</span></h1><div style="display:flex;align-items:center;gap:10px"><div class="stats" id="stats"></div><button id="howbtn" class="howbtn" aria-label="How to play">?</button></div></header>
   <div class="levels" id="levels">
     <button data-l="1" class="on">Easy<small>2x + 3 = 11</small></button>
     <button data-l="2">Medium<small>negatives, x/3</small></button>
@@ -195,6 +197,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter')key('apply');else if(
 $$('#levels button').forEach(b=>b.onclick=()=>{level=+b.dataset.l;$$('#levels button').forEach(x=>x.classList.toggle('on',x===b));newEq()});
 $('#next').onclick=()=>{$('#ov').classList.remove('show');newEq()};
 $('#close').onclick=()=>{$('#ov').classList.remove('show');say('Solved! Press any level button for a new equation.','good')};
+$('#howbtn').onclick=()=>$('#helpov').classList.add('show');
 $('#helpok').onclick=()=>{$('#helpov').classList.remove('show');store.set('seenHelp',1)};
 if(!store.get('seenHelp',0))$('#helpov').classList.add('show');
 showStats();newEq();
