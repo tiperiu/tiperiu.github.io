@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Is This Number Divisible By?</title>
+<style>
+:root{--bg:#1f2430;--panel:#2a3142;--ink:#fff;--mute:#a9b0c2;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b;--accent:#4f7cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:19px;margin:0;letter-spacing:.2px;line-height:1.15}
+h1 span{color:var(--warn)}
+.stats{font-size:13px;color:var(--mute);text-align:right;line-height:1.3;white-space:nowrap}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 8px}
+.levels button{border:2px solid #3a4359;background:var(--panel);color:var(--ink);border-radius:12px;padding:9px 4px;font-size:15px;font-weight:700}
+.levels button small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.levels button.on{border-color:var(--accent);background:#2b3a66}
+.levels button:disabled{opacity:.45}
+.timer{position:relative;height:30px;background:var(--panel);border-radius:15px;overflow:hidden;margin:6px 0 4px}
+.timer .fill{position:absolute;inset:0;width:100%;background:var(--good);transition:background .3s}
+.timer .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;text-shadow:0 1px 2px rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:200px;position:relative}
+.label{color:var(--mute);font-size:15px}
+.num{font-size:min(17vw,84px);font-weight:900;line-height:1;margin:10px 0;font-variant-numeric:tabular-nums;letter-spacing:2px}
+.num.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+.found{min-height:34px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.found .f{background:#14532d;color:#bbf7d0;border-radius:999px;padding:3px 12px;font-weight:800}
+.msg{min-height:26px;font-size:17px;font-weight:700;margin-top:8px}
+.msg.good{color:var(--good)}.msg.bad{color:var(--bad)}
+.penalty{position:absolute;top:10px;right:6px;color:var(--bad);font-weight:900;font-size:26px;opacity:0;pointer-events:none}
+.penalty.flash{animation:pen .9s ease-out}
+@keyframes pen{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.pad button{aspect-ratio:3/2;border:0;border-radius:18px;font-size:min(10vw,42px);font-weight:900;color:#fff;background:linear-gradient(180deg,#4f7cff,#3557d1);box-shadow:0 5px 0 #233a94;transition:transform .05s,box-shadow .05s}
+.pad button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.pad button.yes{background:linear-gradient(180deg,#22c55e,#169a47);box-shadow:0 5px 0 #0f6b31}
+.pad button.no{background:linear-gradient(180deg,#5b2121,#3f1616);box-shadow:0 5px 0 #2a0e0e;color:#f87171;text-decoration:line-through}
+.pad button.done{grid-column:1/-1;aspect-ratio:auto;padding:14px;background:linear-gradient(180deg,#f59e0b,#c77d05);box-shadow:0 5px 0 #8a5603;color:#1f2430;font-size:min(7vw,28px)}
+.pad button:disabled:not(.yes):not(.no){filter:grayscale(.7) brightness(.6)}
+.go{margin-top:14px;width:100%;border:0;border-radius:14px;padding:16px;font-size:20px;font-weight:800;background:var(--warn);color:#1f2430}
+.help{color:var(--mute);font-size:14px;text-align:center;margin-top:10px;line-height:1.45}
+.overlay{position:fixed;inset:0;background:rgba(15,18,26,.9);display:none;align-items:center;justify-content:center;padding:16px;z-index:5;overflow:auto}
+.overlay.show{display:flex}
+.card{background:var(--panel);border-radius:20px;padding:18px 14px;max-width:460px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.card h2{margin:0 0 4px;font-size:28px}
+.card .sub{color:var(--mute);font-size:15px}
+.card .big{font-size:min(10vw,40px);font-weight:900;margin:10px 0 8px;letter-spacing:2px}
+table.r{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+table.r td{padding:6px 6px;border-top:1px solid #3a4359;vertical-align:top}
+table.r td.d{font-weight:900;font-size:18px;width:34px;text-align:center}
+table.r td.v{width:30px;font-size:18px;text-align:center}
+table.r tr.miss td{background:rgba(245,158,11,.12)}
+.card .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.card .row button{border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:800}
+.card .row .again{background:var(--warn);color:#1f2430}.card .row .menu{background:#3a4359;color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>Is this number<br><span>divisible by?</span></h1><div class="stats" id="stats"></div></header>
+  <div class="levels" id="levels">
+    <button data-t="30" class="on">Easy<small>30 s</small></button>
+    <button data-t="20">Medium<small>20 s</small></button>
+    <button data-t="10">Hard<small>10 s</small></button>
+  </div>
+  <div class="timer"><div class="fill" id="fill"></div><div class="t" id="tt">30.0 s</div></div>
+  <div class="stage">
+    <div class="penalty" id="pen">−5 s</div>
+    <div class="label" id="lbl">Tap every number that divides it, then press Done</div>
+    <div class="num" id="num">?</div>
+    <div class="found" id="found"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="pad" id="pad">
+    <button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button>
+    <button data-d="6">6</button><button data-d="9">9</button><button class="done" id="done">Done</button>
+  </div>
+  <button class="go" id="start">Start</button>
+  <div class="help" id="help">Tap each of 2, 3, 4, 5, 6, 9 that divides the number. Then press <b>Done</b>.<br>
+  Wrong tap: −5 s. Pressing Done while divisors are still missing: −5 s.<br>Find them all before the time runs out!</div>
+</div>
+
+<div class="overlay" id="ov"><div class="card">
+  <h2 id="ovt"></h2><div class="sub" id="ovs"></div>
+  <div class="big" id="ovn"></div>
+  <table class="r" id="ovtab"></table>
+  <div class="row"><button class="again" id="again">Play again</button><button class="menu" id="menu">Change level</button></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const DIV=[2,3,4,5,6,9];
+let limit=30,deadline=0,startT=0,raf=0,playing=false,N=0,S='',need=new Set(),got=new Set(),mistakes=0;
+const store={get(k,d){try{const v=localStorage.getItem('dvg_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dvg_'+k,JSON.stringify(v))}catch(e){}}};
+let stats=store.get('stats',{w:0,l:0,streak:0,best:{}});
+function showStats(){const b=stats.best[limit];$('#stats').innerHTML=`Wins ${stats.w} · Losses ${stats.l}<br>Streak ${stats.streak}${b?` · Best ${b.toFixed(1)} s`:''}`}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// pick a 5–6 digit number with an interesting mix of divisors
+const MULTS=[1,2,3,4,5,6,8,9,10,12,15,18,20,24,36,40,45,72,90,120,180,360];
+function makeNumber(){for(let t=0;t<200;t++){const m=Math.random()<.35?1:MULTS[rnd(0,MULTS.length-1)],digits=Math.random()<.5?5:6,lo=10**(digits-1),hi=10**digits-1;
+  const n=m*rnd(Math.ceil(lo/m),Math.floor(hi/m));const k=DIV.filter(d=>n%d===0).length;
+  if(k===0&&Math.random()<.85)continue; if(k===6&&Math.random()<.55)continue; if(k===5&&Math.random()<.3)continue; return n}return 123456}
+function dsum(s){return [...s].reduce((a,c)=>a+ +c,0)}
+function reason(d){const s=S,last=+s.slice(-1),l2=s.slice(-2),l3=s.slice(-3),ds=dsum(s),ok=N%d===0;
+ switch(d){case 2:return `last digit ${last} is ${last%2?'odd':'even'}`;
+ case 5:return `last digit is ${last}${ok?'':' (needs 0 or 5)'}`;
+ case 4:return `last two digits ${l2} ${(+l2)%4?'are not':'are'} divisible by 4`;
+ case 3:return `digit sum ${ds} ${ds%3?'is not':'is'} divisible by 3`;
+ case 9:return `digit sum ${ds} ${ds%9?'is not':'is'} divisible by 9`;
+ case 6:return `divisible by 2: ${N%2?'no':'yes'}, by 3: ${N%3?'no':'yes'}`}}
+function setLevel(t){limit=t;$$('#levels button').forEach(b=>b.classList.toggle('on',+b.dataset.t===t));$('#tt').textContent=t.toFixed(1)+' s';$('#fill').style.width='100%';$('#fill').style.background='var(--good)';showStats()}
+$$('#levels button').forEach(b=>b.onclick=()=>{if(!playing)setLevel(+b.dataset.t)});
+function setPad(on){$$('#pad button').forEach(b=>{if(on){b.disabled=false;b.classList.remove('yes','no')}else b.disabled=true})}
+function drawFound(){$('#found').innerHTML=[...got].sort((a,b)=>a-b).map(d=>`<span class="f">÷${d} ✔</span>`).join('')}
+function tick(){if(!playing)return;const left=Math.max(0,(deadline-performance.now())/1000),frac=left/limit;
+ $('#tt').textContent=left.toFixed(1)+' s';const fl=$('#fill');fl.style.width=(frac*100)+'%';fl.style.background=frac>.5?'var(--good)':frac>.25?'var(--warn)':'var(--bad)';
+ if(left<=0){end(false);return}raf=requestAnimationFrame(tick)}
+function penalty(text){mistakes++;deadline-=5000;const el=$('#num');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+ const p=$('#pen');p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash');$('#msg').textContent=text;$('#msg').className='msg bad';
+ try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+function start(){N=makeNumber();S=String(N);need=new Set(DIV.filter(d=>N%d===0));got=new Set();mistakes=0;playing=true;
+ startT=performance.now();deadline=startT+limit*1000;$('#num').textContent=S.length===6?S.slice(0,3)+' '+S.slice(3):S.slice(0,2)+' '+S.slice(2);
+ $('#msg').textContent='';$('#start').style.display='none';$('#help').style.display='none';$$('#levels button').forEach(b=>b.disabled=true);
+ setPad(true);drawFound();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+function tap(d,btn){if(!playing||btn.classList.contains('yes')||btn.classList.contains('no'))return;
+ if(N%d===0){got.add(d);btn.classList.add('yes');drawFound();$('#msg').textContent=`✔ yes, divisible by ${d}`;$('#msg').className='msg good'}
+ else{btn.classList.add('no');penalty(`✘ not divisible by ${d}: ${reason(d)}`)}}
+$$('#pad button[data-d]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();tap(+b.dataset.d,b)}));
+$('#done').addEventListener('pointerdown',e=>{e.preventDefault();if(!playing)return;const miss=[...need].filter(d=>!got.has(d)).length;
+ if(miss===0)end(true);else penalty(`Not yet: ${miss} more divisor${miss>1?'s':''} to find`)});
+document.addEventListener('keydown',e=>{if(!playing){if(e.key==='Enter'&&!$('#ov').classList.contains('show'))start();return}
+ const b=$(`#pad button[data-d="${e.key}"]`);if(b)tap(+e.key,b);if(e.key==='Enter'||e.key===' ')$('#done').dispatchEvent(new Event('pointerdown'))});
+function end(win){playing=false;cancelAnimationFrame(raf);setPad(false);const used=(performance.now()-startT)/1000;
+ if(win){stats.w++;stats.streak++;const b=stats.best[limit];if(!b||used<b)stats.best[limit]=used}else{stats.l++;stats.streak=0}
+ store.set('stats',stats);showStats();
+ $('#ovt').textContent=win?'🎉 You win!':'⏰ Time’s up!';$('#ovt').style.color=win?'var(--good)':'var(--bad)';
+ $('#ovs').textContent=win?`Solved in ${used.toFixed(1)} s with ${mistakes} mistake${mistakes===1?'':'s'}${stats.best[limit]===used?' — new best!':''}`:`You found ${got.size} of ${need.size}.`;
+ $('#ovn').textContent=S;
+ $('#ovtab').innerHTML=DIV.map(d=>{const ok=N%d===0,miss=ok&&!got.has(d);
+  return `<tr class="${miss?'miss':''}"><td class="d">${d}</td><td class="v" style="color:${ok?'var(--good)':'var(--bad)'}">${ok?'✔':'✘'}</td><td>${reason(d)}${miss?' <b style="color:var(--warn)">(missed)</b>':''}</td></tr>`}).join('');
+ $('#ov').classList.add('show')}
+$('#start').onclick=start;
+$('#again').onclick=()=>{$('#ov').classList.remove('show');start()};
+$('#menu').onclick=()=>{$('#ov').classList.remove('show');$('#start').style.display='block';$('#help').style.display='block';$$('#levels button').forEach(b=>b.disabled=false);
+ $('#num').textContent='?';$('#found').innerHTML='';$('#msg').textContent='';setLevel(limit)};
+setPad(false);setLevel(30);
+</script>
+</body>
+</html>
