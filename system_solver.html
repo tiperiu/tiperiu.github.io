@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Two Equations</title>
+<style>
+:root{--bg:#1f2430;--panel:#2a3142;--ink:#fff;--mute:#a9b0c2;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b;--accent:#4f7cff;--x:#facc15;--y:#38bdf8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:19px;margin:0}
+h1 span{color:var(--warn)}
+.hr{display:flex;align-items:center;gap:8px}
+.stats{font-size:12px;color:var(--mute);text-align:right;line-height:1.3;white-space:nowrap}
+.howbtn{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--warn);background:transparent;color:var(--warn);font-size:19px;font-weight:900;padding:0}
+.switch{display:grid;grid-template-columns:1fr 1fr;background:#161a23;border-radius:12px;padding:3px;margin:6px 0 4px}
+.switch button{border:0;border-radius:10px;padding:8px 4px;font-size:15px;font-weight:800;background:transparent;color:var(--mute)}
+.switch button.on{background:var(--accent);color:#fff}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 4px}
+.levels button{border:2px solid #3a4359;background:var(--panel);color:var(--ink);border-radius:10px;padding:5px 2px;font-size:14px;font-weight:700}
+.levels button.on{border-color:var(--warn);background:#3a3420}
+.info{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin:0 2px 3px}
+.info b{color:#fff}
+.board{flex:1;min-height:110px;overflow-y:auto;background:var(--panel);border-radius:14px;padding:6px 8px;display:flex;flex-direction:column}
+.hist{margin-top:auto}
+.hsys{font-size:15px;color:#aeb5c6;line-height:1.35;border-left:3px solid #4a5370;padding-left:8px;margin:2px auto;width:fit-content}
+.hop{text-align:center;font-size:13px;color:var(--warn);font-weight:700;padding:1px 0 3px}
+.hop::before{content:"↓ "}
+.cur{margin-top:4px}
+.eq{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;border:2px solid transparent;font-size:min(7vw,28px);font-weight:900;font-variant-numeric:tabular-nums;justify-content:center;cursor:pointer}
+.eq .lab{font-size:13px;color:var(--mute);font-weight:700;min-width:26px}
+.eq.sel{border-color:var(--warn);background:rgba(245,158,11,.08)}
+.eq.done{color:var(--good)}
+.cur.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.vx{color:var(--x)}.vy{color:var(--y)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;font-size:.6em;line-height:1.05;vertical-align:middle;margin:0 .06em}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 .12em}
+.msg{min-height:22px;font-size:15px;font-weight:700;text-align:center;margin:4px 0 2px}
+.msg.good{color:var(--good)}.msg.bad{color:var(--bad)}.msg.hint{color:var(--warn)}
+.compose{display:flex;align-items:center;justify-content:center;gap:6px;font-size:18px;font-weight:800;min-height:36px;background:#161a23;border-radius:10px;margin:3px 0 5px;padding:3px 8px;flex-wrap:wrap}
+.compose .tg{border:0;border-radius:8px;padding:4px 10px;font-weight:800;font-size:15px;background:#3a4359;color:#fff}
+.compose .tg.on{background:var(--warn);color:#1f2430}
+.compose .val{color:#cfe0ff}
+.ops{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ops button{border:0;border-radius:12px;height:min(11vw,46px);font-size:min(6.5vw,26px);font-weight:900;color:#1f2430;background:#e5e7eb;box-shadow:0 3px 0 #9ca3af;padding:0}
+.ops button.wide{font-size:min(3.1vw,12.5px);background:#a78bfa;box-shadow:0 3px 0 #6d4fd1;color:#1f1240}
+.ops button.on{background:var(--warn);box-shadow:0 3px 0 #8a5603}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.pad button{border:0;border-radius:12px;height:min(10.5vw,44px);font-size:min(6.5vw,25px);font-weight:900;color:#fff;background:linear-gradient(180deg,#4f7cff,#3557d1);box-shadow:0 3px 0 #233a94;padding:0}
+.pad button.xk{background:linear-gradient(180deg,#facc15,#d4a90a);color:#1f2430;box-shadow:0 3px 0 #8a6d05}
+.pad button.yk{background:linear-gradient(180deg,#38bdf8,#0b8fc7);color:#062433;box-shadow:0 3px 0 #075b80}
+.pad button.gray{background:linear-gradient(180deg,#5b6478,#444c5e);box-shadow:0 3px 0 #2c3140;font-size:min(4.2vw,17px)}
+.pad button.apply{grid-column:1/-1;background:linear-gradient(180deg,#22c55e,#169a47);box-shadow:0 3px 0 #0f6b31;font-size:min(5vw,20px)}
+.pad button.hide{visibility:hidden}
+.pad button:active,.ops button:active{transform:translateY(2px);box-shadow:none}
+.overlay{position:fixed;inset:0;background:rgba(15,18,26,.9);display:none;align-items:center;justify-content:center;padding:14px;z-index:5;overflow:auto}
+.overlay.show{display:flex}
+.card{background:var(--panel);border-radius:18px;padding:18px 14px;max-width:440px;width:100%;text-align:center}
+.card h2{margin:0;font-size:26px;color:var(--good)}
+.card .stars{font-size:38px;letter-spacing:6px;margin:4px 0}
+.card .sub{color:var(--mute);font-size:15px;line-height:1.5}
+.card .check{margin-top:10px;font-size:16px;font-weight:700;line-height:1.6}
+.card .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.card .row button,.btnfull{border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:800}
+.again,.btnfull{background:var(--warn);color:#1f2430}.menu{background:#3a4359;color:#fff}
+.help .card{text-align:left;font-size:15px;line-height:1.5}
+.help h3{margin:0 0 6px;text-align:center}
+.graph{display:none;background:#fff;border-radius:12px;margin-top:6px;padding:4px;text-align:center}
+.graph.show{display:block}
+.toolrow{display:flex;gap:6px;margin-top:4px}
+.toolrow button{flex:1;border:0;border-radius:10px;padding:6px;font-size:13px;font-weight:700;background:#3a4359;color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>Two <span>Equations</span></h1><div class="hr"><div class="stats" id="stats"></div><button class="howbtn" id="howbtn">?</button></div></header>
+  <div class="switch" id="modes"><button data-m="elim" class="on">Elimination</button><button data-m="subst">Substitution</button></div>
+  <div class="levels" id="levels"><button data-l="1" class="on">Easy</button><button data-l="2">Medium</button><button data-l="3">Hard</button></div>
+  <div class="info"><span>Moves: <b id="mv">0</b> · Goal: <b id="par">0</b></span><span>⏱ <b id="clock">0.0</b> s</span></div>
+  <div class="board" id="board"><div class="hist" id="hist"></div><div class="cur" id="cur"></div></div>
+  <div class="graph" id="graph"></div>
+  <div class="msg" id="msg"></div>
+  <div class="compose" id="compose"></div>
+  <div class="ops" id="ops"></div>
+  <div class="pad" id="pad">
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button class="gray" data-k="back">⌫</button>
+    <button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button class="gray" data-k="sign">±</button>
+    <button data-k="9">9</button><button data-k="0">0</button><button class="xk" data-k="x">x</button><button class="yk" data-k="y">y</button><button class="gray" data-k="frac">a/b</button>
+    <button class="gray" data-k="hint">Hint</button><button class="gray" data-k="undo">Undo</button><button class="gray" data-k="lines">Lines</button><button class="gray" data-k="new">New</button><button class="gray" data-k="clear">Clear</button>
+    <button class="apply" data-k="apply">Apply ✓</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov"><div class="card">
+  <h2>🎉 Solved!</h2><div class="stars" id="ovstars"></div><div class="sub" id="ovs"></div>
+  <div class="check" id="ovcheck"></div>
+  <div class="row"><button class="again" id="next">Next system</button><button class="menu" id="close">See my steps</button></div>
+</div></div>
+
+<div class="overlay help" id="helpov"><div class="card"><h3>How to play</h3>
+<div id="helptext"></div>
+<button class="btnfull" id="helpok" style="width:100%;margin-top:12px">Let's go!</button></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// ---------- fractions ----------
+const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
+function F(n,d=1){if(d<0){n=-n;d=-d}const k=g(n,d);return {n:n/k,d:d/k}}
+const add=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d),sub=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d),mul=(a,b)=>F(a.n*b.n,a.d*b.d),div=(a,b)=>F(a.n*b.d,a.d*b.n);
+const Z=F(0),ONE=F(1),isZ=a=>a.n===0,isOne=a=>a.n===1&&a.d===1,eqF=(a,b)=>a.n===b.n&&a.d===b.d,neg=a=>F(-a.n,a.d),absF=a=>F(Math.abs(a.n),a.d),isInt=a=>a.d===1;
+const fS=v=>(v.d===1?String(v.n):`${v.n}/${v.d}`).replace('-','−');
+function fH(a){if(a.d===1)return String(a.n).replace('-','−');return `${a.n<0?'−':''}<span class="frac"><span>${Math.abs(a.n)}</span><span>${a.d}</span></span>`}
+// side = {x,y,c}; equation = {L,R}
+const S=(x,y,c)=>({x:F(x),y:F(y),c:F(c)});
+const cp=e=>({L:{...e.L},R:{...e.R}});
+const sAdd=(a,b,k=ONE)=>({x:add(a.x,mul(k,b.x)),y:add(a.y,mul(k,b.y)),c:add(a.c,mul(k,b.c))});
+const sMul=(a,k)=>({x:mul(a.x,k),y:mul(a.y,k),c:mul(a.c,k)});
+const LET={x:'<span class="vx">x</span>',y:'<span class="vy">y</span>'};
+function sideH(s){let h='';[['x',s.x],['y',s.y],['c',s.c]].forEach(([v,k])=>{if(isZ(k))return;const first=h==='';const A=absF(k);
+  const body=v==='c'?fH(A):(isOne(A)?'':fH(A))+LET[v];h+=first?(k.n<0?'−':'')+body:(k.n<0?' − ':' + ')+body});return h||'0'}
+const eqH=e=>`${sideH(e.L)} = ${sideH(e.R)}`;
+const canon=e=>({A:sub(e.L.x,e.R.x),B:sub(e.L.y,e.R.y),C:sub(e.R.c,e.L.c)});
+const tidy=e=>{const k=canon(e);return {L:{x:k.A,y:k.B,c:Z},R:{x:Z,y:Z,c:k.C}}};
+const has=(e,v)=>!isZ(e.L[v])||!isZ(e.R[v]);
+function isolated(e){for(const [P,Q] of [['L','R'],['R','L']]){const s=e[P],o=e[Q];
+  for(const v of ['x','y']){const w=v==='x'?'y':'x';if(isOne(s[v])&&isZ(s[w])&&isZ(s.c)&&isZ(o[v]))return {v,expr:o,side:P}}}return null}
+function solvedEq(e){const i=isolated(e);return i&&isZ(i.expr.x)&&isZ(i.expr.y)?i:null}
+function isSolved(st){const a=solvedEq(st[0]),b=solvedEq(st[1]);return a&&b&&a.v!==b.v}
+// ---------- moves ----------
+// {t:'mul',i,k} {t:'div',i,k} {t:'comb',i,k} {t:'term',i,term,neg} {t:'sub',i}
+function exprWithSub(side,v,E){let h='';[['x',side.x],['y',side.y],['c',side.c]].forEach(([u,k])=>{if(isZ(k))return;const first=h==='';const A=absF(k);
+  let body;if(u===v)body=(isOne(A)?'':fH(A))+'('+sideH(E)+')';else body=u==='c'?fH(A):(isOne(A)?'':fH(A))+LET[u];
+  h+=first?(k.n<0?'−':'')+body:(k.n<0?' − ':' + ')+body});return h||'0'}
+function apply(st,mv,mode){const s=[cp(st[0]),cp(st[1])];let label='';const i=mv.i,j=1-i,n=`(${i+1})`,m=`(${j+1})`;
+ if(mv.t==='mul'||mv.t==='div'){if(isZ(mv.k))return {err:mv.t==='div'?'You can never divide by 0!':'Multiplying by 0 wipes out the equation (0 = 0)!'};
+  const k=mv.t==='mul'?mv.k:div(ONE,mv.k);s[i]={L:sMul(s[i].L,k),R:sMul(s[i].R,k)};label=`${n} ${mv.t==='mul'?'×':'÷'} ${mv.k.n<0?'('+fS(mv.k)+')':fS(mv.k)}`}
+ else if(mv.t==='comb'){if(isZ(mv.k))return {err:'Type a number first.'};s[i]={L:sAdd(s[i].L,s[j].L,mv.k),R:sAdd(s[i].R,s[j].R,mv.k)};
+  const A=absF(mv.k);label=`${n} ${mv.k.n<0?'−':'+'} ${isOne(A)?'':fS(A)+' × '}${m}`}
+ else if(mv.t==='term'){const t=mv.term;if(isZ(t.x)&&isZ(t.y)&&isZ(t.c))return {err:'Adding or subtracting 0 changes nothing.'};
+  s[i]={L:sAdd(s[i].L,t),R:sAdd(s[i].R,t)};const show=neg_t=>{const v=!isZ(t.x)?'x':!isZ(t.y)?'y':'c';const k=t[v];const A=absF(k);return (k.n<0?'− ':'+ ')+(v==='c'?fS(A):(isOne(A)?'':fS(A))+v)};
+  label=`${n}: ${show()} on both sides`}
+ else if(mv.t==='sub'){let src=null;for(const a of [i,j]){const iso=isolated(s[a]);if(iso&&has(s[1-a],iso.v)){src=a;break}}
+  if(src===null){const any=isolated(s[0])||isolated(s[1]);return {err:any?'The other equation doesn’t have that letter.':'First get one equation into the form x = … or y = …'}}
+  const iso=isolated(s[src]),tg=1-src,v=iso.v,E=iso.expr,T=s[tg];
+  const txt=`${exprWithSub(T.L,v,E)} = ${exprWithSub(T.R,v,E)}`;
+  const rep=side=>{const k=side[v];const b={...side};b[v]=Z;return sAdd(b,E,k)};s[tg]={L:rep(T.L),R:rep(T.R)};
+  label=`${mode==='elim'?'Plug':'Substitute'} ${LET[v]} = ${sideH(E)} into (${tg+1}): <span style="color:#cfd5e3">${txt}</span>`;
+  if(mode==='elim')s[tg]=tidy(s[tg])}
+ if(mode==='elim')s.forEach((e,k)=>s[k]=tidy(e));
+ for(const e of s){const k=canon(e);if(isZ(k.A)&&isZ(k.B))return {err:'That would make an equation lose both x and y. Try something else.'}}
+ const k1=canon(s[0]),k2=canon(s[1]);if(isZ(sub(mul(k1.A,k2.B),mul(k2.A,k1.B))))return {err:'That would make the two equations say the same thing. Try something else.'};
+ return {st:s,label}}
+// ---------- strategy ----------
+function isoStep(e,i,v){const w=v==='x'?'y':'x';
+ if(!isZ(e.L[v])&&!isZ(e.R[v])){const t=S(0,0,0);t[v]=neg(e.R[v]);return {t:'term',i,term:t}}
+ const Sd=!isZ(e.L[v])?e.L:e.R;
+ if(!isZ(Sd[w])){const t=S(0,0,0);t[w]=neg(Sd[w]);return {t:'term',i,term:t}}
+ if(!isZ(Sd.c)){const t=S(0,0,0);t.c=neg(Sd.c);return {t:'term',i,term:t}}
+ if(!isOne(Sd[v]))return {t:'div',i,k:Sd[v]};return null}
+function cands(st,mode){if(isSolved(st))return [];const out=[];
+ if(mode==='elim'){const K=st.map(canon);
+  for(const i of [0,1]){const k=K[i];const single=isZ(k.A)?'y':isZ(k.B)?'x':null;if(!single)continue;const coef=single==='x'?k.A:k.B;
+   if(!isOne(coef))out.push({t:'div',i,k:coef});else if(has(st[1-i],single))out.push({t:'sub',i})}
+  if(out.length)return out;
+  for(const i of [0,1]){const j=1-i;for(const v of ['A','B']){const ti=K[i][v],tj=K[j][v];if(isZ(ti)||isZ(tj))continue;const q=div(ti,tj);
+   if(isInt(q))out.push({t:'comb',i,k:neg(q)});else if(isInt(ti)&&isInt(tj)){const gg=g(ti.n,tj.n);out.push({t:'mul',i,k:F(Math.abs(tj.n)/gg)})}else out.push({t:'comb',i,k:neg(q)})}}
+  return out}
+ for(const i of [0,1]){const iso=isolated(st[i]);if(iso&&has(st[1-i],iso.v))return [{t:'sub',i}]}
+ for(const i of [0,1]){const e=st[i];const vs=['x','y'].filter(v=>has(e,v));if(vs.length===1&&!solvedEq(e)){const m=isoStep(e,i,vs[0]);if(m)return [m]}}
+ for(const i of [0,1])for(const v of ['x','y'])if(has(st[i],v)){const m=isoStep(st[i],i,v);if(m)out.push(m)}
+ return out}
+const skey=st=>st.map(e=>[e.L.x,e.L.y,e.L.c,e.R.x,e.R.y,e.R.c].map(fS).join(',')).join('|');
+function cost(st,mode,d=0,memo={}){const kk=skey(st);if(kk in memo)return memo[kk];if(isSolved(st))return 0;if(d>11)return 99;let best=99;
+ for(const mv of cands(st,mode)){const r=apply(st,mv,mode);if(r.err)continue;best=Math.min(best,1+cost(r.st,mode,d+1,memo))}return memo[kk]=best}
+function bestMove(st,mode){let bm=null,bc=999;for(const mv of cands(st,mode)){const r=apply(st,mv,mode);if(r.err)continue;const c=cost(r.st,mode);if(c<bc){bc=c;bm=mv}}return bm}
+// ---------- generators ----------
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)],nz=(a,b)=>{let v;do{v=rnd(a,b)}while(!v);return v};
+const EQ=(a,b,x,y)=>({L:S(a,b,0),R:S(0,0,a*x+b*y)});
+function gen(mode,lv){for(let t=0;t<500;t++){const x=lv===1?rnd(1,9):nz(-6,9),y=lv===1?rnd(1,9):nz(-6,9);let a1,b1,a2,b2,sys;
+ if(mode==='elim'){
+  if(lv===1){const b=rnd(1,3);a1=rnd(1,5);a2=rnd(1,5);b1=b;b2=pick([b,-b]);if(Math.random()<.5){[a1,b1]=[b1,a1];[a2,b2]=[b2,a2]}}
+  else if(lv===2){a1=rnd(1,5);b1=nz(-4,5);const k=pick([2,3,-2]);a2=a1*k;b2=nz(-5,6);if(Math.random()<.5){[a1,b1]=[b1,a1];[a2,b2]=[b2,a2]}}
+  else{a1=nz(-5,7);b1=nz(-5,7);a2=nz(-5,7);b2=nz(-5,7);if([a1,b1,a2,b2].some(v=>Math.abs(v)<2))continue;if(a1%a2===0||a2%a1===0||b1%b2===0||b2%b1===0)continue}
+  if(a1*b2-a2*b1===0)continue;sys=[EQ(a1,b1,x,y),EQ(a2,b2,x,y)]}
+ else{
+  if(lv===1){const m=nz(-3,4),q=y-m*x;a2=rnd(1,5);b2=nz(-4,5);if(-m*b2+a2*0===0)continue;sys=[{L:S(0,1,0),R:S(m,0,q)},EQ(a2,b2,x,y)];if(Math.random()<.5)sys.reverse();
+   if(a2+b2*m===0)continue}
+  else if(lv===2){a1=pick([1,-1]);b1=nz(-5,5);a2=nz(-5,6);b2=nz(-5,6);if(Math.abs(a2)<2)continue;if(Math.random()<.5){[a1,b1]=[b1,a1];[a2,b2]=[b2,a2]}
+   if(a1*b2-a2*b1===0)continue;sys=[EQ(a1,b1,x,y),EQ(a2,b2,x,y)];if(Math.random()<.5)sys.reverse()}
+  else{const k=pick([2,3,4]);a1=k;b1=k*nz(-3,3);a2=nz(-5,6);b2=nz(-5,6);if(Math.abs(a2)<2||Math.abs(b2)<2)continue;if(Math.random()<.5){[a1,b1]=[b1,a1];[a2,b2]=[b2,a2]}
+   if(a1*b2-a2*b1===0)continue;sys=[EQ(a1,b1,x,y),EQ(a2,b2,x,y)];if(Math.random()<.5)sys.reverse()}}
+ const c=cost(sys,mode);if(c>=99)continue;if(lv===1&&c>5)continue;return {sys,x,y,par:c}}
+ return {sys:[EQ(1,1,7,3),EQ(1,-1,7,3)],x:7,y:3,par:3}}
+// ---------- state & UI ----------
+let mode='elim',level=1,st,orig,sol,hist=[],moves=0,par=0,sel=0,op='',val='',letter='',t0=0,timer=0,hints=0,solved=false,showLines=false;
+const store={get(k,v){try{const x=localStorage.getItem('sys_'+k);return x===null?v:JSON.parse(x)}catch(e){return v}},set(k,v){try{localStorage.setItem('sys_'+k,JSON.stringify(v))}catch(e){}}};
+let stats=store.get('stats',{solved:0,stars:0,perfect:0});
+function showStats(){$('#stats').innerHTML=`Solved ${stats.solved}<br>★ ${stats.stars} · Perfect ${stats.perfect}`}
+const OPS={elim:[['mul','×'],['div','÷'],['plus','+ eq'],['minus','− eq'],['sub','Plug in']],subst:[['plus','+'],['minus','−'],['mul','×'],['div','÷'],['sub','Substitute']]};
+function drawOps(){$('#ops').innerHTML=OPS[mode].map(([o,t])=>`<button data-o="${o}" class="${o==='sub'?'wide':''} ${op===o?'on':''}">${t}</button>`).join('');
+ $$('#ops button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(solved)return;const o=b.dataset.o;if(o==='sub'){doMove({t:'sub',i:sel});return}
+  op=o;if(op!=='plus'&&op!=='minus')letter='';render()}));
+ $$('#pad button[data-k="x"],#pad button[data-k="y"]').forEach(b=>b.classList.toggle('hide',mode==='elim'))}
+function sysBlock(s,small){return s.map((e,k)=>small?`<div>${eqH(e)}</div>`:`<div class="eq ${sel===k&&!solved?'sel':''} ${solvedEq(e)?'done':''}" data-i="${k}"><span class="lab">(${k+1})</span><span>${eqH(e)}</span></div>`).join('')}
+function render(){$('#hist').innerHTML=hist.map(h=>`<div class="hsys">${sysBlock(h.st,true)}</div><div class="hop">${h.label}</div>`).join('');
+ const c=$('#cur');c.innerHTML=sysBlock(st,false);$$('.eq').forEach(x=>x.addEventListener('pointerdown',e=>{e.preventDefault();sel=+x.dataset.i;render()}));
+ $('#mv').textContent=moves;$('#par').textContent=par;$('#board').scrollTop=1e9;
+ const tg=`<button class="tg ${sel===0?'on':''}" data-t="0">(1)</button><button class="tg ${sel===1?'on':''}" data-t="1">(2)</button>`;let comp='';
+ const v=(val||'').replace('-','−');
+ if(!op)comp=`Change ${tg} &nbsp;<span style="color:var(--mute);font-weight:600;font-size:14px">pick an operation</span>`;
+ else if(mode==='elim'&&(op==='plus'||op==='minus'))comp=`${tg} <span>${op==='plus'?'+':'−'}</span> <span class="val">${v||'1'}</span> × (${2-sel})`;
+ else{const sym={plus:'+',minus:'−',mul:'×',div:'÷'}[op];comp=`${tg} <span>${sym}</span> <span class="val">${v||(letter?'':'_')}${letter?LET[letter]:''}</span> <span style="color:var(--mute);font-size:13px;font-weight:600">${mode==='subst'?'both sides':''}</span>`}
+ $('#compose').innerHTML=comp;$$('#compose .tg').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();sel=+b.dataset.t;render()}));
+ $$('#ops button').forEach(b=>b.classList.toggle('on',b.dataset.o===op));
+ if(showLines)drawGraph()}
+function say(t,c){$('#msg').innerHTML=t;$('#msg').className='msg '+(c||'')}
+function shake(){const c=$('#cur');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
+function newGame(){const G=gen(mode,level);st=G.sys;orig=G.sys.map(cp);sol={x:G.x,y:G.y};par=G.par;hist=[];moves=0;hints=0;sel=0;op='';val='';letter='';solved=false;
+ t0=performance.now();clearInterval(timer);timer=setInterval(()=>$('#clock').textContent=((performance.now()-t0)/1000).toFixed(1),100);
+ say(mode==='elim'?'Combine the equations to get x = … and y = …':'Get one equation as x = … or y = …, then substitute');drawOps();render()}
+function parseVal(){let t=val;if(t===''||t==='-')return null;if(t.endsWith('/'))return null;const [p,q]=t.split('/');if(q!==undefined&&+q===0)return 'z';return F(+p,q===undefined?1:+q)}
+function buildMove(){if(!op)return {err:'Pick an operation first.'};
+ if(mode==='elim'&&(op==='plus'||op==='minus')){const k=val===''||val==='-'?F(val==='-'?-1:1):parseVal();if(k===null||k==='z')return {err:'Type a number (or nothing for 1).'};return {t:'comb',i:sel,k:op==='minus'?neg(k):k}}
+ if(op==='mul'||op==='div'){if(letter)return {err:'You can only multiply or divide by a number.'};const k=parseVal();if(k===null)return {err:'Type a number.'};if(k==='z')return {err:'A fraction can’t have 0 on the bottom!'};return {t:op,i:sel,k}}
+ let k=parseVal();if(k==='z')return {err:'A fraction can’t have 0 on the bottom!'};if(k===null){if(!letter)return {err:'Type a number, or press x or y.'};k=F(val==='-'?-1:1)}
+ const t=S(0,0,0);t[letter||'c']=op==='minus'?neg(k):k;return {t:'term',i:sel,term:t}}
+function doMove(mv){if(solved)return;if(mv.err){say(mv.err,'bad');shake();return}const r=apply(st,mv,mode);if(r.err){say(r.err,'bad');shake();return}
+ hist.push({st,label:r.label});st=r.st;moves++;op='';val='';letter='';
+ if(isSolved(st))win();else{say('Good, both equations are still true. Keep going!','good');render()}}
+function moveToUI(m){sel=m.i;letter='';val='';
+ if(m.t==='comb'){op=m.k.n<0?'minus':'plus';const A=absF(m.k);val=isOne(A)?'':(A.d===1?String(A.n):`${A.n}/${A.d}`)}
+ else if(m.t==='mul'||m.t==='div'){op=m.t;val=m.k.d===1?String(m.k.n):`${m.k.n}/${m.k.d}`}
+ else if(m.t==='term'){const v=!isZ(m.term.x)?'x':!isZ(m.term.y)?'y':'c';const k=m.term[v];op=k.n<0?'minus':'plus';const A=absF(k);
+  if(v!=='c'){letter=v;val=isOne(A)?'':fS(A).replace('−','-')}else val=A.d===1?String(A.n):`${A.n}/${A.d}`}}
+function hintText(m){const n=`(${m.i+1})`;
+ if(m.t==='sub')return mode==='elim'?`Plug the value you found into the other equation: press <b>Plug in</b>.`:`Press <b>Substitute</b> to put the isolated letter into the other equation.`;
+ if(m.t==='comb')return `Try <b>${n} ${m.k.n<0?'−':'+'} ${isOne(absF(m.k))?'':fS(absF(m.k))+' × '}(${2-m.i})</b>. That makes a letter disappear!`;
+ if(m.t==='mul')return `Try <b>${n} × ${fS(m.k)}</b> so a letter can be cancelled next.`;
+ if(m.t==='div')return `Try <b>${n} ÷ ${m.k.n<0?'('+fS(m.k)+')':fS(m.k)}</b>.`;
+ const v=!isZ(m.term.x)?'x':!isZ(m.term.y)?'y':'c',k=m.term[v],A=absF(k);return `Try <b>${n}: ${k.n<0?'−':'+'} ${v==='c'?fS(A):(isOne(A)?'':fS(A))+v}</b> on both sides.`}
+function key(k){if(solved&&!['new','lines'].includes(k))return;
+ if(k==='new'){newGame();return}
+ if(k==='lines'){showLines=!showLines;$('#graph').classList.toggle('show',showLines);if(showLines)drawGraph();return}
+ if(k==='clear'){op='';val='';letter='';render();return}
+ if(k==='back'){if(val)val=val.slice(0,-1);else letter='';render();return}
+ if(k==='undo'){if(!hist.length)return;const h=hist.pop();st=h.st;moves++;say('Undone. (Undo counts as a move.)');render();return}
+ if(k==='hint'){const m=bestMove(st,mode);hints++;if(m){moveToUI(m);say('Hint: '+hintText(m),'hint')}render();return}
+ if(k==='apply'){doMove(buildMove());return}
+ if(!op){say('Pick an operation first.','bad');return}
+ if(k==='x'||k==='y'){if(op==='mul'||op==='div'){say('You can only multiply or divide by a number.','bad');shake();return}letter=letter===k?'':k;render();return}
+ if(k==='sign'){val=val.startsWith('-')?val.slice(1):'-'+val;render();return}
+ if(k==='frac'){if(!/[0-9]$/.test(val)||val.includes('/'))return;val+='/';render();return}
+ if(/^[0-9]$/.test(k)){if(val.replace(/[-/]/g,'').length>=6)return;val=(val==='0'?'':val==='-0'?'-':val)+k;render()}}
+$$('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();key(b.dataset.k)}));
+document.addEventListener('keydown',e=>{if(e.key==='Enter')key('apply');else if(e.key==='Backspace')key('back');else if(/^[0-9xy]$/.test(e.key))key(e.key)});
+function evalEq(e,x,y){const v=s=>add(add(mul(s.x,F(x)),mul(s.y,F(y))),s.c);return [v(e.L),v(e.R)]}
+function win(){solved=true;clearInterval(timer);render();const secs=(performance.now()-t0)/1000;
+ const st3=moves<=par&&hints===0?3:moves<=par+1?2:1;stats.solved++;stats.stars+=st3;if(st3===3)stats.perfect++;store.set('stats',stats);showStats();
+ const a=solvedEq(st[0]),b=solvedEq(st[1]);const X=a.v==='x'?a.expr.c:b.expr.c,Y=a.v==='y'?a.expr.c:b.expr.c;
+ $('#ovstars').textContent='★'.repeat(st3)+'☆'.repeat(3-st3);
+ $('#ovs').innerHTML=`<b style="color:#fff;font-size:22px">${LET.x} = ${fH(X)}, &nbsp; ${LET.y} = ${fH(Y)}</b><br>${moves} move${moves===1?'':'s'} (goal: ${par}) · ${secs.toFixed(1)} s${hints?` · ${hints} hint${hints>1?'s':''}`:''}`;
+ $('#ovcheck').innerHTML='Check in the original equations:<br>'+orig.map((e,k)=>{const [l,r]=evalEq(e,X.n/X.d,Y.n/Y.d);return `<span style="color:var(--mute);font-weight:600">(${k+1}) ${eqH(e)}</span><br>${fH(l)} = ${fH(r)} ${eqF(l,r)?'✔':'✘'}`}).join('<br>');
+ setTimeout(()=>$('#ov').classList.add('show'),500)}
+function drawGraph(){const K=st.map(canon),W=Math.min(480,window.innerWidth-40),H=190;const x0=sol.x,y0=sol.y;
+ const cx=x0/2,cy=y0/2,R=Math.max(Math.abs(x0)/2+4,(Math.abs(y0)/2+4)*W/H),sc=W/(2*R);
+ const X=x=>W/2+(x-cx)*sc,Y=y=>H/2-(y-cy)*sc;let s=`<svg width="${W}" height="${H}" style="overflow:hidden">`;
+ const xa=Math.floor(cx-R),xb=Math.ceil(cx+R),ya=Math.floor(cy-R*H/W),yb=Math.ceil(cy+R*H/W);
+ if(xb-xa<=40){for(let i=xa;i<=xb;i++)s+=`<line x1="${X(i)}" y1="0" x2="${X(i)}" y2="${H}" stroke="#eee"/>`;for(let i=ya;i<=yb;i++)s+=`<line x1="0" y1="${Y(i)}" x2="${W}" y2="${Y(i)}" stroke="#eee"/>`}
+ s+=`<line x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}" stroke="#999"/><line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#999"/>`;
+ const col=['#d4a90a','#0b8fc7'],L=4*R+40;K.forEach((k,i)=>{const A=k.A.n/k.A.d,B=k.B.n/k.B.d,C=k.C.n/k.C.d;let p;
+  if(Math.abs(B)<1e-12)p=[[C/A,cy-L],[C/A,cy+L]];else p=[[cx-L,(C-A*(cx-L))/B],[cx+L,(C-A*(cx+L))/B]];
+  s+=`<line x1="${X(p[0][0])}" y1="${Y(p[0][1])}" x2="${X(p[1][0])}" y2="${Y(p[1][1])}" stroke="${col[i]}" stroke-width="3"/>`});
+ s+=`<circle cx="${X(x0)}" cy="${Y(y0)}" r="6" fill="#c0392b"/><text x="${X(x0)+9}" y="${Y(y0)-8}" font-size="13" font-weight="700" fill="#c0392b">?</text>`;
+ $('#graph').innerHTML=s+`</svg><div style="color:#444;font-size:12px">(1) gold, (2) blue. The red point where they cross is the answer. Every correct move keeps it in the same place.</div>`}
+const HELP={elim:`<b>Elimination:</b> change the equations so that one letter cancels out.<br><br>
+1. Tap equation <b>(1)</b> or <b>(2)</b> to choose which one to change.<br>
+2. <b>×</b> or <b>÷</b> multiplies or divides both sides of it by a number.<br>
+3. <b>+ eq</b> / <b>− eq</b> adds or subtracts the <i>other</i> equation (type a number first to use 2 × the other one, etc.).<br>
+4. Press <b>Apply ✓</b>.<br>
+When an equation says <b>y = 2</b>, press <b>Plug in</b> to put it into the other equation.<br><br>Finish with <b>x = …</b> and <b>y = …</b>.`,
+ subst:`<b>Substitution:</b> get one letter alone, then swap it into the other equation.<br><br>
+1. Tap equation <b>(1)</b> or <b>(2)</b>.<br>
+2. Use <b>+ − × ÷</b> on both sides, like in Balance the Equation. Press <b style="color:var(--x)">x</b> or <b style="color:var(--y)">y</b> to add or subtract letters (for example − 2y).<br>
+3. When an equation reads <b>x = …</b> or <b>y = …</b>, press <b>Substitute</b>. That expression replaces the letter in the other equation.<br>
+4. Solve the new one-letter equation, then <b>Substitute</b> back to find the other letter.`};
+const COMMON=`<br><br><b>Lines</b> shows the two equations as lines on a graph. <b>Hint</b> suggests a move, <b>Undo</b> takes one back, <b>New</b> gives a new system. Try to match the <b>Goal</b> number of moves!`;
+function help(){$('#helptext').innerHTML=HELP[mode]+COMMON;$('#helpov').classList.add('show')}
+$('#howbtn').onclick=help;$('#helpok').onclick=()=>{$('#helpov').classList.remove('show');store.set('seen_'+mode,1)};
+$$('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#modes button').forEach(x=>x.classList.toggle('on',x===b));newGame();if(!store.get('seen_'+mode,0))help()});
+$$('#levels button').forEach(b=>b.onclick=()=>{level=+b.dataset.l;$$('#levels button').forEach(x=>x.classList.toggle('on',x===b));newGame()});
+$('#next').onclick=()=>{$('#ov').classList.remove('show');newGame()};
+$('#close').onclick=()=>{$('#ov').classList.remove('show');say('Solved! Press New for another system.','good')};
+showStats();newGame();if(!store.get('seen_elim',0))help();
+</script>
+</body>
+</html>
