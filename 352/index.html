@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1530">
+<title>COMP 352 · Mobile games</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#0b1530;color:#e8eefc;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(120% 60% at 50% 0%,#1d3170 0%,#0b1530 65%) fixed}
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + 22px)}
+.code{display:inline-block;font-weight:800;letter-spacing:1.5px;font-size:12px;background:rgba(255,255,255,.1);padding:3px 10px;border-radius:999px;color:#93a3c6}
+h1{margin:10px 0 4px;font-size:30px;line-height:1.15}
+h1 span{color:#facc15}
+.sub{color:#93a3c6;margin:0 0 20px}
+.game{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#15234d;border-radius:20px;overflow:hidden;margin-bottom:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:transform .12s}
+.game:active{transform:scale(.98)}
+.thumb{height:150px;display:block;width:100%}
+.body{padding:14px 16px 16px}
+.body h2{margin:0;font-size:22px}
+.body h2 span{color:#facc15}
+.body p{margin:4px 0 10px;color:#c3cde6;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#1c2d5e;color:#93a3c6}
+.play{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;padding:12px;border-radius:14px;background:#facc15;color:#1f2937}
+.foot{color:#93a3c6;font-size:12.5px;text-align:center;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+  <span class="code">COMP 352</span>
+  <h1>Graph <span>games</span></h1>
+  <p class="sub">Practise graph traversals against the clock. Best on a phone, held upright.</p>
+
+  <a class="game" href="BFS_Rush_Game.html">
+    <svg class="thumb" viewBox="0 0 360 150" aria-hidden="true">
+      <rect width="360" height="150" fill="#13214a"/>
+      <g stroke="#2dd4bf" stroke-width="5" stroke-linecap="round">
+        <line x1="180" y1="32" x2="110" y2="78"/><line x1="180" y1="32" x2="250" y2="78"/>
+        <line x1="110" y1="78" x2="70" y2="122"/><line x1="110" y1="78" x2="150" y2="122"/><line x1="250" y1="78" x2="290" y2="122"/></g>
+      <line x1="150" y1="122" x2="250" y2="78" stroke="#56679b" stroke-width="3" stroke-dasharray="6 7"/>
+      <circle cx="180" cy="32" r="17" fill="#16a34a" stroke="#22c55e" stroke-width="4"/>
+      <circle cx="110" cy="78" r="15" fill="#0d9488"/><circle cx="250" cy="78" r="15" fill="#0d9488"/>
+      <circle cx="70" cy="122" r="14" fill="#2563eb"/><circle cx="150" cy="122" r="14" fill="#2563eb"/><circle cx="290" cy="122" r="14" fill="#2563eb"/>
+      <g fill="#fff" font-weight="800" font-size="14" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif">
+        <text x="180" y="32">A</text><text x="110" y="78">B</text><text x="250" y="78">E</text><text x="70" y="122">C</text><text x="150" y="122">D</text><text x="290" y="122">F</text></g>
+      <g font-weight="800" font-size="12" font-family="system-ui,sans-serif">
+        <text x="22" y="40" fill="#22c55e">d0</text><text x="22" y="82" fill="#5eead4">d1</text><text x="22" y="126" fill="#93c5fd">d2</text></g>
+    </svg>
+    <div class="body">
+      <h2>BFS <span>Rush</span></h2>
+      <p>Build the BFS tree: tap the vertices in the order they join the queue, or tap them layer by layer by distance.</p>
+      <div class="tags"><span>queue order</span><span>distances</span><span>3 levels</span><span>timed</span></div>
+      <div class="play">Play BFS Rush →</div>
+    </div>
+  </a>
+
+  <a class="game" href="DFS_Rush_Game.html">
+    <svg class="thumb" viewBox="0 0 360 150" aria-hidden="true">
+      <defs>
+        <marker id="mt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2dd4bf"/></marker>
+        <marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7ab0"/></marker>
+        <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker>
+      </defs>
+      <rect width="360" height="150" fill="#1a1d4f"/>
+      <g stroke="#2dd4bf" stroke-width="5" stroke-linecap="round" marker-end="url(#mt)">
+        <line x1="96" y1="44" x2="158" y2="44"/><line x1="196" y1="44" x2="258" y2="44"/></g>
+      <line x1="192" y1="58" x2="262" y2="102" stroke="#6b7ab0" stroke-width="3" marker-end="url(#mp)"/>
+      <path d="M268 28 Q178 -6 92 30" stroke="#f87171" stroke-width="3" fill="none" stroke-dasharray="7 5" marker-end="url(#mb)"/>
+      <circle cx="78" cy="44" r="17" fill="#9ca3af" stroke="#e5e7eb" stroke-width="3"/>
+      <circle cx="178" cy="44" r="17" fill="#9ca3af" stroke="#e5e7eb" stroke-width="3"/>
+      <circle cx="278" cy="44" r="17" fill="#05070d" stroke="#94a3b8" stroke-width="3"/>
+      <circle cx="278" cy="112" r="17" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="3"/>
+      <g font-weight="800" font-size="14" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif">
+        <text x="78" y="44" fill="#0b1530">A</text><text x="178" y="44" fill="#0b1530">B</text><text x="278" y="44" fill="#fff">C</text><text x="278" y="112" fill="#0b1530">D</text></g>
+      <g font-weight="800" font-size="12.5" text-anchor="middle" font-family="system-ui,sans-serif">
+        <text x="78" y="82" fill="#facc15">1/<tspan fill="#5eead4">·</tspan></text>
+        <text x="178" y="82" fill="#facc15">2/<tspan fill="#5eead4">·</tspan></text>
+        <text x="322" y="48" fill="#facc15">3/<tspan fill="#5eead4">4</tspan></text></g>
+      <rect x="18" y="118" width="70" height="22" rx="7" fill="#facc15"/>
+      <text x="53" y="133" text-anchor="middle" font-weight="900" font-size="13" fill="#1f2937" font-family="system-ui,sans-serif">clock 5</text>
+    </svg>
+    <div class="body">
+      <h2>DFS <span>Rush</span></h2>
+      <p>Directed graphs: discover and finish every vertex with one ticking clock, recording d and f. Then see the tree, back, forward and cross edges.</p>
+      <div class="tags"><span>d / f times</span><span>restarts</span><span>edge types</span><span>3 levels</span><span>timed</span></div>
+      <div class="play">Play DFS Rush →</div>
+    </div>
+  </a>
+
+  <div class="foot">COMP 352 · Data Structures &amp; Algorithms · Concordia University</div>
+</main>
+</body>
+</html>
