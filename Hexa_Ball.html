@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Hexa Ball ×</title>
+<style>
+:root{--bg:#1f2430;--panel:#2a3142;--ink:#fff;--mute:#a9b0c2;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b;--accent:#4f7cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
+.app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:40px}
+.lives{font-size:22px;letter-spacing:2px;min-width:84px}
+.score{text-align:center;line-height:1}
+.score b{font-size:28px;font-variant-numeric:tabular-nums}
+.score small{display:block;font-size:11px;color:var(--mute)}
+.info{font-size:12px;color:var(--mute);text-align:right;line-height:1.35;white-space:nowrap}
+.info b{color:#fff}
+.icon{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--warn);background:transparent;color:var(--warn);font-size:17px;font-weight:900;padding:0}
+.stage{flex:1;min-height:0;position:relative;overflow:hidden}
+canvas{display:block;touch-action:none;position:absolute;left:0;top:0}
+.ans{display:flex;align-items:center;justify-content:center;gap:10px;height:54px;background:var(--panel);border-radius:14px;font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;margin:4px 0 6px}
+.ans .q{color:#86efac}
+.ans .typed{min-width:64px;text-align:left;color:#fff}
+.ans .typed:empty::after{content:"?";color:#5b6478}
+.ans.shake{animation:shake .3s}
+.ans.badflash{background:#5a1f25}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.pad button{border:0;border-radius:14px;height:min(13vw,58px);font-size:min(8vw,30px);font-weight:900;color:#fff;background:linear-gradient(180deg,#4f7cff,#3557d1);box-shadow:0 4px 0 #233a94;padding:0}
+.pad button.gray{background:linear-gradient(180deg,#5b6478,#444c5e);box-shadow:0 4px 0 #2c3140}
+.pad button:active{transform:translateY(3px);box-shadow:none}
+.overlay{position:fixed;inset:0;background:rgba(15,18,26,.94);display:none;align-items:flex-start;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px 16px;z-index:5;overflow-y:auto}
+.overlay.show{display:flex}
+#lb{z-index:7}#help{z-index:8}#pause{z-index:6}
+.card{background:var(--panel);border-radius:18px;padding:16px 14px;max-width:440px;width:100%;margin:auto 0}
+.card h1{margin:0 0 2px;text-align:center;font-size:30px}
+.card h1 span{color:var(--good)}
+.card h2{margin:0 0 6px;text-align:center;font-size:24px}
+.card .lbl{color:var(--mute);font-size:13px;font-weight:700;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.5px}
+.players{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.players button{border:2px solid #3a4359;background:#1f2430;color:#fff;border-radius:12px;padding:8px 2px;font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.players button.on{border-color:var(--good);background:#1d3a2a}
+.players button small{display:block;color:var(--mute);font-size:10px;font-weight:600}
+.namerow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.namerow input{flex:1;font-size:17px;font-weight:700;padding:9px 10px;border-radius:10px;border:2px solid #3a4359;background:#161a23;color:#fff;user-select:text;-webkit-user-select:text}
+.levels{display:grid;gap:6px}
+.levels button{display:flex;align-items:center;justify-content:space-between;border:2px solid #3a4359;background:#1f2430;color:#fff;border-radius:12px;padding:9px 12px;font-size:15px;font-weight:800;text-align:left}
+.levels button.on{border-color:var(--warn);background:#3a3420}
+.levels button small{color:var(--mute);font-weight:600;font-size:12px;display:block}
+.levels button .best{color:var(--warn);font-size:13px;text-align:right;white-space:nowrap}
+.big{width:100%;border:0;border-radius:14px;padding:15px;font-size:20px;font-weight:900;background:var(--good);color:#06240f;margin-top:14px;box-shadow:0 4px 0 #0f6b31}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.row2 button,.btn{border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;background:#3a4359;color:#fff}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:8px}
+.tabs button{border:2px solid #3a4359;background:#1f2430;color:#fff;border-radius:10px;padding:6px 0;font-weight:800}
+.tabs button.on{border-color:var(--warn);background:#3a3420}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--mute);font-size:11px;text-transform:uppercase;font-weight:700;text-align:left;padding:4px}
+td{padding:6px 4px;border-top:1px solid #3a4359}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.me td{color:var(--good);font-weight:800}
+.empty{color:var(--mute);text-align:center;padding:14px 0}
+.over .stat{text-align:center;font-size:16px;color:var(--mute);line-height:1.6}
+.over .stat b{color:#fff}
+.over .bigscore{text-align:center;font-size:54px;font-weight:900;color:var(--warn);line-height:1.1}
+.badge{display:block;text-align:center;margin:8px 0 0;font-weight:900;color:var(--good);font-size:18px}
+.help p{margin:6px 0;font-size:15px;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hud">
+    <div class="lives" id="lives">❤️❤️❤️</div>
+    <div class="score"><b id="score">0</b><small>points</small></div>
+    <div class="info" id="info"></div>
+    <button class="icon" id="pausebtn">❚❚</button>
+  </div>
+  <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+  <div class="ans" id="ans"><span class="q" id="q"></span><span class="typed" id="typed"></span></div>
+  <div class="pad" id="pad">
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+    <button class="gray" data-k="clear">C</button><button data-k="0">0</button><button class="gray" data-k="back">⌫</button>
+  </div>
+</div>
+
+<!-- MENU -->
+<div class="overlay show" id="menu"><div class="card">
+  <h1>Hexa Ball <span>×</span></h1>
+  <div class="lbl">Who's playing?</div>
+  <div class="players" id="players"></div>
+  <div class="namerow"><span style="color:var(--mute);font-weight:700">Name</span><input id="nameinp" maxlength="12" autocomplete="off" spellcheck="false"></div>
+  <div class="lbl">Level</div>
+  <div class="levels" id="levels"></div>
+  <button class="big" id="startbtn">▶ Play</button>
+  <div class="row2"><button id="lbbtn">🏆 Leaderboard</button><button id="helpbtn">? How to play</button></div>
+</div></div>
+
+<!-- LEADERBOARD -->
+<div class="overlay" id="lb"><div class="card">
+  <h2>🏆 Leaderboard</h2>
+  <div class="tabs" id="lbtabs"></div>
+  <div id="lbtable"></div>
+  <div class="lbl">Personal bests</div>
+  <div id="pbtable"></div>
+  <button class="btn" style="width:100%;margin-top:14px" id="lbclose">Back</button>
+</div></div>
+
+<!-- HELP -->
+<div class="overlay help" id="help"><div class="card">
+  <h2>How to play</h2>
+  <p>Each side of the hexagon has a multiplication. One side turns <b style="color:var(--good)">green</b> and the ball rolls toward it.</p>
+  <p>Type the answer on the keypad <b>before the ball touches that side</b>. Your answer is checked as soon as you have typed enough digits.</p>
+  <p>✅ <b>Correct:</b> you get points, that side gets a new multiplication, another side turns green and the ball changes direction, a little faster each time.</p>
+  <p>❌ <b>Wrong:</b> the ball rushes 3× faster toward the side. You can still try again!</p>
+  <p>💥 <b>Ball touches the side:</b> you lose one of your 3 ❤️.</p>
+  <p><b>Points</b> = level × (10 + how many you've solved this game). So the longer you survive and the higher the level, the more each answer is worth.</p>
+  <p>Level 5 is fine at the start… but it keeps speeding up until nobody can keep up. How far can you get?</p>
+  <button class="big" id="helpok">Got it!</button>
+</div></div>
+
+<!-- PAUSE -->
+<div class="overlay" id="pause"><div class="card" style="text-align:center">
+  <h2>Paused</h2>
+  <button class="big" id="resume">▶ Resume</button>
+  <div class="row2"><button id="restart">↻ Restart</button><button id="quit">☰ Menu</button></div>
+</div></div>
+
+<!-- GAME OVER -->
+<div class="overlay over" id="over"><div class="card">
+  <h2>Game over</h2>
+  <div class="bigscore" id="ovscore">0</div>
+  <div class="stat" id="ovstat"></div>
+  <span class="badge" id="ovbadge"></span>
+  <button class="big" id="again">↻ Play again</button>
+  <div class="row2"><button id="ovlb">🏆 Leaderboard</button><button id="ovmenu">☰ Menu</button></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---------- levels ----------
+// T = seconds for the ball to reach the green side at the start; dec = time multiplier after each correct answer
+const LV=[null,
+ {name:'Easy',  desc:'2–5 × 1–10',            a:[2,5], b:[1,10], T:9,   dec:.975,mult:1},
+ {name:'Medium',desc:'2–9 × 2–10',            a:[2,9], b:[2,10], T:8,   dec:.968,mult:2},
+ {name:'Hard',  desc:'up to 12 × 12',         a:[2,12],b:[2,12], T:7,   dec:.96, mult:3},
+ {name:'Expert',desc:'3–12 × 3–12, faster',   a:[3,12],b:[3,12], T:6.5, dec:.952,mult:4},
+ {name:'Insane',desc:'6–12 × 6–12, fastest',  a:[6,12],b:[6,12], T:6,   dec:.94, mult:5}];
+const WRONG_BOOST=3, BALL_R=.065, A=Math.sqrt(3)/2;
+// ---------- storage ----------
+const DEF={names:['Player 1','Player 2','Player 3','Player 4'],player:0,level:1,best:[{},{},{},{}],board:{1:[],2:[],3:[],4:[],5:[]},seenHelp:0};
+function load(){try{const d=JSON.parse(localStorage.getItem('hex_data'));if(d&&d.names)return Object.assign(JSON.parse(JSON.stringify(DEF)),d)}catch(e){}return JSON.parse(JSON.stringify(DEF))}
+let D=load();
+function save(){try{localStorage.setItem('hex_data',JSON.stringify(D))}catch(e){}}
+// ---------- geometry (hexagon with corner distance 1, flat top) ----------
+const deg=Math.PI/180;
+const V=[...Array(7)].map((_,k)=>[Math.cos(k*60*deg),Math.sin(k*60*deg)]);
+const NRM=[...Array(6)].map((_,k)=>[Math.cos((60*k+30)*deg),Math.sin((60*k+30)*deg)]);
+const TAN=NRM.map(([x,y])=>[-y,x]);
+// ---------- state ----------
+let phase='menu',level=1,lives=3,score=0,solved=0,probs=[],target=0,typed='',ball={x:0,y:0},leg=null,boosted=false,
+    floats=[],sideFlash=[0,0,0,0,0,0],hitSide=-1,hitMsg='',readyT=0,lastT=0,gameStart=0;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function newProb(lv,except){const L=LV[lv];for(let t=0;t<100;t++){let a=rnd(L.a[0],L.a[1]),b=rnd(L.b[0],L.b[1]);if(Math.random()<.5)[a,b]=[b,a];
+  const dup=probs.some((p,i)=>i!==except&&p&&((p.a===a&&p.b===b)||(p.a===b&&p.b===a)));if(!dup)return {a,b}}return {a:rnd(L.a[0],L.a[1]),b:rnd(L.b[0],L.b[1])}}
+const legTime=()=>LV[level].T*Math.pow(LV[level].dec,solved);
+function startLeg(side){target=side;boosted=false;const u=(Math.random()-.5)*.5;
+ const ex=NRM[side][0]*(A-BALL_R)+TAN[side][0]*u,ey=NRM[side][1]*(A-BALL_R)+TAN[side][1]*u;
+ const dx=ex-ball.x,dy=ey-ball.y,dist=Math.hypot(dx,dy);leg={sx:ball.x,sy:ball.y,ex,ey,dist,trav:0,v:dist/legTime()};updateQ()}
+function pickNext(){// one of the 3 sides farthest from the ball, never the current one
+ const d=[0,1,2,3,4,5].filter(k=>k!==target).map(k=>({k,d:Math.hypot(NRM[k][0]*A-ball.x,NRM[k][1]*A-ball.y)})).sort((p,q)=>q.d-p.d);
+ return d[rnd(0,Math.min(2,d.length-1))].k}
+function updateQ(){const p=probs[target];$('#q').textContent=phase==='ready'?'Get ready…':`${p.a} × ${p.b} =`;$('#typed').textContent=typed}
+function hud(){$('#lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);$('#score').textContent=score;
+ $('#info').innerHTML=`<b>L${level}</b> ${LV[level].name}<br>✔ <b>${solved}</b> · ⚡ <b>${(LV[level].T/legTime()).toFixed(2)}×</b>`}
+function startGame(){level=D.level;lives=3;score=0;solved=0;typed='';probs=[];for(let k=0;k<6;k++)probs[k]=newProb(level,k);
+ ball={x:0,y:0};floats=[];hitSide=-1;sideFlash=[0,0,0,0,0,0];target=rnd(0,5);leg=null;
+ $$('.overlay').forEach(o=>o.classList.remove('show'));phase='ready';readyT=performance.now();gameStart=readyT;updateQ();hud()}
+function go(){phase='play';startLeg(target)}
+function press(k){if(phase!=='play')return;
+ if(k==='clear'){typed='';updateQ();return}
+ if(k==='back'){typed=typed.slice(0,-1);updateQ();return}
+ if(!/^[0-9]$/.test(k))return;if(typed.length>=3)return;if(typed===''&&k==='0')return;typed+=k;updateQ();
+ const p=probs[target],ans=String(p.a*p.b);if(typed.length>=ans.length){if(typed===ans)correct();else wrong()}}
+function correct(){const pts=LV[level].mult*(10+solved);score+=pts;solved++;
+ floats.push({x:ball.x,y:ball.y,t:performance.now(),txt:'+'+pts,col:'#86efac'});
+ const s=target;probs[s]=newProb(level,s);sideFlash[s]=performance.now();typed='';
+ try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+ startLeg(pickNext());hud()}
+function wrong(){const a=$('#ans');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake','badflash');setTimeout(()=>a.classList.remove('badflash'),300);
+ try{navigator.vibrate&&navigator.vibrate(90)}catch(e){}
+ floats.push({x:ball.x,y:ball.y,t:performance.now(),txt:'✗ faster!',col:'#fca5a5'});
+ if(!boosted){boosted=true;leg.v*=WRONG_BOOST}typed='';updateQ()}
+function hit(){lives--;phase='hit';hitSide=target;const p=probs[target];hitMsg=`${p.a} × ${p.b} = ${p.a*p.b}`;typed='';updateQ();hud();
+ try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}
+ setTimeout(()=>{if(phase!=='hit')return;if(lives<=0){gameOver();return}
+  probs[hitSide]=newProb(level,hitSide);sideFlash[hitSide]=performance.now();hitSide=-1;ball={x:0,y:0};
+  target=[0,1,2,3,4,5].filter(k=>k!==target)[rnd(0,4)];phase='play';startLeg(target);hud()},1600)}
+function gameOver(){phase='over';const p=D.player,name=D.names[p];const best=D.best[p][level]||0,isBest=score>best;
+ if(isBest)D.best[p][level]=score;
+ const entry={n:name,p,s:score,c:solved,d:new Date().toISOString().slice(0,10),id:Date.now()};const B=D.board[level];B.push(entry);B.sort((a,b)=>b.s-a.s||b.c-a.c);D.board[level]=B.slice(0,10);
+ const rank=D.board[level].findIndex(e=>e.id===entry.id);save();
+ $('#ovscore').textContent=score;
+ $('#ovstat').innerHTML=`<b>${esc(name)}</b> · Level ${level} (${LV[level].name})<br>Solved <b>${solved}</b> · reached speed <b>${(LV[level].T/legTime()).toFixed(2)}×</b><br>Your best on this level: <b>${Math.max(best,score)}</b>`;
+ $('#ovbadge').textContent=isBest&&score>0?(rank===0?'🥇 New #1 on the leaderboard!':'⭐ New personal best!'):(rank>=0&&score>0?`🏆 #${rank+1} on the leaderboard`:'');
+ $('#over').classList.add('show')}
+// ---------- canvas ----------
+const cv=$('#cv'),ctx=cv.getContext('2d');let CW=300,CH=300,dpr=1;
+function resize(){const st=$('#stage');CW=Math.max(160,Math.floor(st.clientWidth));CH=Math.max(140,Math.floor(st.clientHeight));dpr=window.devicePixelRatio||1;
+ cv.style.width=CW+'px';cv.style.height=CH+'px';cv.width=Math.round(CW*dpr);cv.height=Math.round(CH*dpr)}
+window.addEventListener('resize',resize);
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function draw(now){const c=ctx,S=Math.min(CW/2,CH/(2*A))/1.04,cx=CW/2,cy=CH/2,X=x=>cx+x*S,Y=y=>cy+y*S;
+ c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,CW,CH);
+ c.beginPath();V.slice(0,6).forEach(([x,y],k)=>k?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y)));c.closePath();c.fillStyle='#262c3b';c.fill();
+ const live=phase==='play'||phase==='hit';const pulse=.5+.5*Math.sin(now/140);
+ for(let k=0;k<6;k++){const isT=live&&k===target,isH=k===hitSide;
+  c.beginPath();c.moveTo(X(V[k][0]),Y(V[k][1]));c.lineTo(X(V[k+1][0]),Y(V[k+1][1]));c.lineCap='round';
+  c.strokeStyle=isH?'#ef4444':isT?'#22c55e':'#5b6478';c.lineWidth=isH?10:isT?7+3*pulse:5;
+  if(isT){c.shadowColor='#22c55e';c.shadowBlur=14*pulse}c.stroke();c.shadowBlur=0;
+  // problem text
+  const p=probs[k];if(!p)continue;const d=k===1||k===4?A-.17:A-.23,tx=X(NRM[k][0]*d),ty=Y(NRM[k][1]*d);
+  c.save();c.translate(tx,ty);const fs=Math.max(13,S*.13);c.font=`900 ${fs}px -apple-system,Segoe UI,Roboto,Arial,sans-serif`;c.textAlign='center';c.textBaseline='middle';
+  const txt=`${p.a} × ${p.b}`,w=c.measureText(txt).width;const fl=now-sideFlash[k];
+  if(isT||isH){rr(c,-w/2-fs*.35,-fs*.68,w+fs*.7,fs*1.36,fs*.4);c.fillStyle=isH?'#ef4444':'#22c55e';c.fill()}
+  else if(fl<500){rr(c,-w/2-fs*.35,-fs*.68,w+fs*.7,fs*1.36,fs*.4);c.fillStyle=`rgba(250,204,21,${.6*(1-fl/500)})`;c.fill()}
+  c.fillStyle=isT?'#06240f':isH?'#fff':phase==='ready'||phase==='menu'?'#8b93a7':'#e5e7eb';c.fillText(txt,0,fs*.04);c.restore()}
+ // guide line
+ if(phase==='play'&&leg){c.setLineDash([4,6]);c.strokeStyle='rgba(34,197,94,.35)';c.lineWidth=2;c.beginPath();c.moveTo(X(ball.x),Y(ball.y));c.lineTo(X(leg.ex),Y(leg.ey));c.stroke();c.setLineDash([])}
+ // ball
+ if(phase!=='menu'){const br=BALL_R*S,bx=X(ball.x),by=Y(ball.y);const g=c.createRadialGradient(bx-br*.35,by-br*.35,br*.1,bx,by,br);
+  const hot=boosted&&phase==='play';g.addColorStop(0,'#fff');g.addColorStop(1,hot?'#ef4444':'#f59e0b');c.fillStyle=g;c.beginPath();c.arc(bx,by,br,0,7);c.fill();
+  if(hot){c.strokeStyle='rgba(239,68,68,.5)';c.lineWidth=3;c.beginPath();c.arc(bx,by,br*1.5+2*pulse,0,7);c.stroke()}}
+ // floats
+ floats=floats.filter(f=>now-f.t<900);floats.forEach(f=>{const t=(now-f.t)/900;c.globalAlpha=1-t;c.fillStyle=f.col;c.font=`900 ${S*.11}px -apple-system,Arial,sans-serif`;c.textAlign='center';c.fillText(f.txt,X(f.x),Y(f.y)-S*.12-t*S*.18);c.globalAlpha=1});
+ // centre messages
+ c.textAlign='center';c.textBaseline='middle';
+ if(phase==='ready'){const left=1.8-(now-readyT)/1000,n=Math.ceil(left/.6);c.fillStyle='#fff';c.font=`900 ${S*.42}px -apple-system,Arial,sans-serif`;c.fillText(n>0?n:'Go!',cx,cy-S*.22)}
+ if(phase==='hit'){c.fillStyle='rgba(15,18,26,.75)';rr(c,cx-S*.62,cy-S*.36,S*1.24,S*.5,S*.08);c.fill();c.fillStyle='#fca5a5';c.font=`900 ${S*.1}px -apple-system,Arial,sans-serif`;
+  c.fillText(lives>0?'💥 Ouch! −1 ❤️':'💥 Out of lives!',cx,cy-S*.24);c.fillStyle='#fff';c.font=`900 ${S*.15}px -apple-system,Arial,sans-serif`;c.fillText(hitMsg,cx,cy-S*.06)}}
+function loop(now){const dt=Math.min(.05,(now-(lastT||now))/1000);lastT=now;
+ if(phase==='ready'&&now-readyT>=1800)go();
+ if(phase==='play'&&leg){leg.trav+=leg.v*dt;const f=Math.min(1,leg.trav/leg.dist);ball.x=leg.sx+(leg.ex-leg.sx)*f;ball.y=leg.sy+(leg.ey-leg.sy)*f;if(f>=1)hit()}
+ draw(now);requestAnimationFrame(loop)}
+// ---------- menu / leaderboard ----------
+function renderMenu(){$('#players').innerHTML=D.names.map((n,i)=>`<button data-p="${i}" class="${D.player===i?'on':''}">${esc(n)||'P'+(i+1)}<small>P${i+1}</small></button>`).join('');
+ $$('#players button').forEach(b=>b.onclick=()=>{D.player=+b.dataset.p;save();renderMenu()});
+ const inp=$('#nameinp');if(document.activeElement!==inp)inp.value=D.names[D.player];
+ $('#levels').innerHTML=[1,2,3,4,5].map(l=>`<button data-l="${l}" class="${D.level===l?'on':''}"><span>${l}. ${LV[l].name}<small>${LV[l].desc}</small></span><span class="best">${D.best[D.player][l]?'best '+D.best[D.player][l]:''}</span></button>`).join('');
+ $$('#levels button').forEach(b=>b.onclick=()=>{D.level=+b.dataset.l;save();renderMenu()})}
+$('#nameinp').addEventListener('input',e=>{D.names[D.player]=e.target.value.slice(0,12);save();
+ const b=$(`#players button[data-p="${D.player}"]`);if(b)b.innerHTML=`${esc(D.names[D.player])||'P'+(D.player+1)}<small>P${D.player+1}</small>`});
+$('#nameinp').addEventListener('blur',()=>{if(!D.names[D.player].trim()){D.names[D.player]='Player '+(D.player+1);save();renderMenu()}});
+let lbLevel=1;
+function renderLB(){$('#lbtabs').innerHTML=[1,2,3,4,5].map(l=>`<button data-l="${l}" class="${l===lbLevel?'on':''}">L${l}</button>`).join('');
+ $$('#lbtabs button').forEach(b=>b.onclick=()=>{lbLevel=+b.dataset.l;renderLB()});
+ const B=D.board[lbLevel]||[];
+ $('#lbtable').innerHTML=`<div style="text-align:center;color:var(--mute);font-size:13px;margin-bottom:4px">Level ${lbLevel}: ${LV[lbLevel].name} (${LV[lbLevel].desc})</div>`+(B.length?`<table><tr><th>#</th><th>Player</th><th class="n">Score</th><th class="n">✔</th><th class="n">Date</th></tr>`+
+  B.map((e,i)=>`<tr class="${e.p===D.player?'me':''}"><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${esc(D.names[e.p]||e.n)}</td><td class="n">${e.s}</td><td class="n">${e.c}</td><td class="n" style="font-size:12px;color:var(--mute)">${e.d.slice(5)}</td></tr>`).join('')+'</table>':'<div class="empty">No games yet on this level.</div>');
+ $('#pbtable').innerHTML=`<table><tr><th>Player</th>${[1,2,3,4,5].map(l=>`<th class="n">L${l}</th>`).join('')}</tr>`+D.names.map((n,i)=>`<tr class="${i===D.player?'me':''}"><td>${esc(n)}</td>${[1,2,3,4,5].map(l=>`<td class="n">${D.best[i][l]||'–'}</td>`).join('')}</tr>`).join('')+'</table>'}
+function showLB(l){lbLevel=l||D.level;renderLB();$('#lb').classList.add('show')}
+function toMenu(){phase='menu';probs=[];leg=null;$$('.overlay').forEach(o=>o.classList.remove('show'));renderMenu();$('#menu').classList.add('show');$('#q').textContent='';$('#typed').textContent=''}
+function pause(){if(phase!=='play'&&phase!=='ready')return;phase='paused';$('#pause').classList.add('show')}
+$('#startbtn').onclick=()=>{if(!D.seenHelp){D.seenHelp=1;save();$('#help').classList.add('show');$('#help').dataset.then='start';return}startGame()};
+$('#helpbtn').onclick=()=>{$('#help').dataset.then='';$('#help').classList.add('show')};
+$('#helpok').onclick=()=>{$('#help').classList.remove('show');if($('#help').dataset.then==='start'){$('#help').dataset.then='';startGame()}};
+$('#lbbtn').onclick=()=>showLB();$('#lbclose').onclick=()=>$('#lb').classList.remove('show');
+$('#pausebtn').onclick=pause;
+$('#resume').onclick=()=>{$('#pause').classList.remove('show');lastT=0;if(leg)phase='play';else{phase='ready';readyT=performance.now()}};
+$('#restart').onclick=startGame;$('#quit').onclick=toMenu;
+$('#again').onclick=startGame;$('#ovmenu').onclick=toMenu;$('#ovlb').onclick=()=>showLB(level);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+$$('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();press(b.dataset.k)}));
+document.addEventListener('keydown',e=>{if(document.activeElement===$('#nameinp'))return;if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('back');else if(e.key==='Escape')pause()});
+resize();renderMenu();hud();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
