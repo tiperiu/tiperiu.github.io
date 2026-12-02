@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1530">
+<title>DFS Rush · COMP 352</title>
+<style>
+:root{--bg:#0b1530;--panel:#15234d;--panel2:#1c2d5e;--ink:#e8eefc;--muted:#93a3c6;--acc:#facc15;--tree:#2dd4bf;--back:#f87171;--fwd:#60a5fa;--cross:#c084fc;--plain:#6b7ab0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1530;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+body{background:radial-gradient(120% 70% at 50% 0%,#2a2470 0%,#0b1530 65%) fixed}
+#app{height:100vh;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px)}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- home ---------- */
+#home{overflow:auto;gap:12px;padding-bottom:6px}
+.logo{display:flex;align-items:center;gap:12px;margin-top:8px}
+.logo h1{margin:0;font-size:34px;letter-spacing:.5px;line-height:1}
+.logo h1 span{color:var(--acc)}
+.tag{color:var(--muted);margin:2px 0 0;font-size:15px}
+.rules{background:var(--panel);border-radius:16px;padding:12px 14px;font-size:14.5px}
+.rules b{color:var(--acc)}
+.rules ol{margin:6px 0 0;padding-left:20px}
+.rules li{margin:4px 0}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-1px;margin:0 2px;border:2px solid #cbd5e1}
+.dot.w{background:#f1f5f9}.dot.g{background:#9ca3af}.dot.b{background:#05070d}
+.lvl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;background:var(--panel2);border-radius:16px;padding:14px;border:2px solid transparent;transition:transform .1s}
+.lvl:active{transform:scale(.98)}
+.lvl .sym{flex:0 0 46px;height:46px;display:grid;place-items:center}
+.lvl .nm{font-weight:800;font-size:19px}
+.lvl .ds{font-size:13px;color:var(--muted)}
+.lvl .best{margin-left:auto;text-align:right;font-size:12px;color:var(--muted)}
+.lvl .best b{display:block;font-size:17px;color:var(--acc)}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:auto}
+
+/* ---------- game ---------- */
+.top{display:flex;align-items:center;gap:8px}
+.ib{all:unset;cursor:pointer;width:38px;height:38px;border-radius:11px;background:var(--panel);display:grid;place-items:center}
+.ib svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round}
+.chip{white-space:nowrap;font-weight:800;font-size:14px;padding:6px 10px;border-radius:999px;background:var(--panel);display:flex;align-items:center;gap:6px}
+.score{margin-left:auto;text-align:right;line-height:1.05}
+.score b{font-size:22px;color:var(--acc)}
+.score small{display:block;font-size:11px;color:var(--muted);letter-spacing:.5px}
+.timer{position:relative;height:30px;border-radius:12px;background:var(--panel);margin:8px 0 6px;overflow:hidden}
+.timer i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#22c55e,#a3e635);border-radius:12px}
+.timer.low i{background:linear-gradient(90deg,#ef4444,#f97316)}
+.timer.low{animation:pulse 1s infinite}
+.timer.hit{animation:hit .35s}
+.timer span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:16px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+@keyframes pulse{50%{box-shadow:0 0 0 3px rgba(239,68,68,.45)}}
+@keyframes hit{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.prompt{background:var(--panel);border-radius:14px;padding:8px 12px;text-align:center;min-height:62px}
+.prompt .p1{font-weight:800;font-size:18px}
+.prompt .p1 em{font-style:normal;color:var(--acc)}
+.prompt .p2{font-size:13.5px;color:var(--muted)}
+.prompt .p2 b{color:var(--ink)}
+.prompt .p2.err{color:#fca5a5;font-weight:700}
+.board{flex:1;min-height:0;position:relative;margin:6px 0}
+.board svg{width:100%;height:100%;display:block;touch-action:manipulation}
+.strip{background:var(--panel);border-radius:14px;padding:8px 10px;min-height:52px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:13px}
+.strip .lab{color:var(--muted);font-weight:700;margin-right:2px}
+.clock{font-weight:900;font-size:14px;background:var(--acc);color:#1f2937;border-radius:8px;padding:3px 8px;margin-right:4px}
+.q{min-width:26px;height:26px;padding:0 5px;border-radius:7px;background:#9ca3af;color:#0b1530;display:grid;place-items:center;font-weight:800;font-size:14px}
+.q.top{outline:3px solid var(--acc)}
+.q.blank{background:none;border:2px dashed #4b5b8e;color:#6b7bab}
+.arrow{color:var(--muted);font-weight:800;font-size:11px}
+.legend span{font-weight:800}
+
+/* ---------- graph ---------- */
+.edge{stroke:var(--plain);stroke-width:3;stroke-linecap:round;fill:none}
+.edge.tree{stroke:var(--tree);stroke-width:5.5}
+.edge.back{stroke:var(--back);stroke-dasharray:7 5}
+.edge.forward{stroke:var(--fwd);stroke-dasharray:2 5}
+.edge.cross{stroke:var(--cross);stroke-dasharray:2 5}
+.nd .c{fill:#f1f5f9;stroke:#cbd5e1;stroke-width:3;transition:fill .2s}
+.nd .t{fill:#0b1530;font-weight:800;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.nd.gray .c{fill:#9ca3af;stroke:#e5e7eb}
+.nd.black .c{fill:#05070d;stroke:#94a3b8}
+.nd.black .t{fill:#fff}
+.nd.bad .c{fill:#dc2626 !important;stroke:#fecaca}
+.nd.good .c{stroke:var(--acc)}
+.nd .ring{fill:none;stroke:var(--acc);stroke-width:3;stroke-dasharray:5 5;opacity:0}
+.nd.cur .ring{opacity:1;animation:spin 3s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.df rect{fill:#0b1530;stroke:#93a3c6;stroke-width:1.5}
+.df text{font-weight:800;text-anchor:middle;dominant-baseline:central;pointer-events:none;fill:#fff}
+.df text tspan.d{fill:#facc15} .df text tspan.f{fill:#5eead4}
+.fly{font-weight:900;text-anchor:middle;pointer-events:none;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translateY(-34px);opacity:0}}
+
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,10,30,.72);z-index:10;padding:20px}
+.ov.on{display:flex}
+.big{font-size:96px;font-weight:900;color:var(--acc);text-shadow:0 6px 30px rgba(250,204,21,.4);animation:pop .8s ease-out}
+@keyframes pop{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
+.card{background:var(--panel);border-radius:20px;padding:20px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:pop .3s ease-out}
+.card h2{margin:4px 0 2px;font-size:28px}
+.card .sc{font-size:46px;font-weight:900;color:var(--acc);line-height:1.1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.stats div{background:var(--panel2);border-radius:12px;padding:8px}
+.stats b{display:block;font-size:20px}
+.stats small{color:var(--muted);font-size:12px}
+.btns{display:flex;flex-direction:column;gap:8px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-weight:800;padding:13px;border-radius:14px;background:var(--acc);color:#1f2937}
+.btn.alt{background:var(--panel2);color:var(--ink)}
+.banner{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(21,35,77,.96);border:2px solid var(--tree);border-radius:18px;padding:10px 20px;text-align:center;display:none;animation:pop .25s ease-out;z-index:2;min-width:240px;cursor:pointer}
+.banner.on{display:block}
+.banner b{display:block;font-size:21px;color:var(--tree)}
+.banner small{color:var(--muted)}
+.tip{font-size:13.5px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ================= HOME ================= -->
+  <section class="screen on" id="home">
+    <div class="logo">
+      <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true">
+        <defs><marker id="lm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2dd4bf"/></marker></defs>
+        <g stroke="#2dd4bf" stroke-width="3.5" stroke-linecap="round"><line x1="24" y1="17" x2="15" y2="29" marker-end="url(#lm)"/><line x1="15" y1="38" x2="20" y2="44" marker-end="url(#lm)"/></g>
+        <path d="M37 45 Q50 30 36 15" stroke="#f87171" stroke-width="3" fill="none" stroke-dasharray="4 3"/>
+        <circle cx="29" cy="11" r="8" fill="#9ca3af" stroke="#e5e7eb" stroke-width="2.5"/>
+        <circle cx="12" cy="33" r="7" fill="#05070d" stroke="#94a3b8" stroke-width="2.5"/>
+        <circle cx="27" cy="49" r="6.5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2.5"/>
+      </svg>
+      <div><h1>DFS <span>Rush</span></h1><p class="tag">Discover and finish times, against the clock.</p></div>
+    </div>
+    <div class="rules">
+      <b>How DFS with times works</b>
+      <ol>
+        <li>A clock starts at <b>1</b>. Every tap uses the clock, then it moves on by 1.</li>
+        <li>Tap a <span class="dot w"></span>white vertex to <b>discover</b> it: <b>d</b> = clock. It turns <span class="dot g"></span>gray.</li>
+        <li>From the newest gray vertex, follow its <b>arrows</b> to a white vertex, in <b>alphabetical order</b>.</li>
+        <li>No white vertex left at the end of its arrows? Tap it <b>again</b> to <b>finish</b> it: <b>f</b> = clock. It turns <span class="dot b"></span>black and you go back.</li>
+        <li>Start at <b>A</b>. When no gray vertex is left, <b>restart</b> from the alphabetically first white vertex.</li>
+      </ol>
+      <div style="margin-top:6px">A wrong tap costs seconds. Black vertices can't be tapped.</div>
+    </div>
+    <div id="levels" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="foot">COMP 352 · Data Structures &amp; Algorithms</div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section class="screen" id="game">
+    <div class="top">
+      <button class="ib" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <div class="chip" id="lvChip"></div>
+      <div class="chip" id="gChip"></div>
+      <button class="ib" id="muteBtn" aria-label="Sound"><svg viewBox="0 0 24 24" id="muteIc"></svg></button>
+      <div class="score"><b id="score">0</b><small id="streak">STREAK 0</small></div>
+    </div>
+    <div class="timer" id="timer"><i id="tbar"></i><span id="ttxt"></span></div>
+    <div class="prompt"><div class="p1" id="p1"></div><div class="p2" id="p2"></div></div>
+    <div class="board"><svg id="svg" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="banner" id="banner"><b id="banT"></b><small id="banS"></small></div></div>
+    <div class="strip" id="strip"></div>
+  </section>
+</div>
+
+<div class="ov" id="cd"><div class="big" id="cdn">3</div></div>
+<div class="ov" id="pause"><div class="card"><h2>Paused</h2><p class="tip">The clock is stopped.</p>
+  <div class="btns"><button class="btn" id="resume">Resume</button><button class="btn alt" id="quit">Quit to menu</button></div></div></div>
+<div class="ov" id="result"><div class="card" id="resCard"></div></div>
+
+<script>
+'use strict';
+/* =============== levels =============== */
+const LEVELS = [
+  {name:'Green', shape:'circle',  col:'#22c55e', rows:3, cols:3, n:6,  extra:1, roots:[1, 2], need:{},                 time:75,  puzzles:3, pen:3, hint:true,  r:24, mult:1},
+  {name:'Blue',  shape:'square',  col:'#3b82f6', rows:4, cols:3, n:8,  extra:2, roots:[2, 3], need:{back:1},           time:90,  puzzles:3, pen:4, hint:false, r:22, mult:2},
+  {name:'Black', shape:'diamond', col:'#0f172a', rows:4, cols:4, n:11, extra:3, roots:[2, 3], need:{back:1, other:1},  time:130, puzzles:4, pen:5, hint:false, r:20, mult:3}];
+const best = [0, 0, 0];
+
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+function S(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const rnd = n => Math.floor(Math.random() * n);
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function symbol(L, size){
+  const s = S('svg', {viewBox:'0 0 40 40', width:size, height:size});
+  const st = {fill:L.col, stroke:'#fff', 'stroke-width':L.shape === 'diamond' ? 3 : 0};
+  if (L.shape === 'circle') S('circle', Object.assign({cx:20, cy:20, r:15}, st), s);
+  else if (L.shape === 'square') S('rect', Object.assign({x:6, y:6, width:28, height:28, rx:3}, st), s);
+  else S('path', Object.assign({d:'M20 3L37 20 20 37 3 20z'}, st), s);
+  return s;
+}
+
+/* =============== random planar directed graph on a jittered grid =============== */
+function segCross(p, q, r, s){
+  const o = (a, b, c) => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+  return o(p, q, r) * o(p, q, s) < 0 && o(r, s, p) * o(r, s, q) < 0;
+}
+function segDist(p, a, b){
+  const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+function makeGraph(L){
+  const R = L.rows, C = L.cols, W = 360, cw = W / C, ch = cw * 1.28, H = Math.round(ch * R + 14);
+  for (let tries = 0; tries < 4000; tries++){
+    const key = (r, c) => r * C + c, region = new Set([key(rnd(R), rnd(C))]);
+    while (region.size < L.n){
+      const fr = [];
+      for (const k of region){ const r = Math.floor(k / C), c = k % C;
+        for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const rr = r + dr, cc = c + dc;
+          if (rr >= 0 && rr < R && cc >= 0 && cc < C && !region.has(key(rr, cc))) fr.push(key(rr, cc)); } }
+      region.add(fr[rnd(fr.length)]);
+    }
+    const cells = [...region], id = new Map(cells.map((k, i) => [k, i]));
+    const P = cells.map(k => ({x:(k % C + 0.5) * cw + (Math.random() - 0.5) * 0.3 * cw,
+                               y:(Math.floor(k / C) + 0.45) * ch + (Math.random() - 0.5) * 0.3 * ch}));
+    const cand = [];
+    for (const k of cells){ const r = Math.floor(k / C), c = k % C;
+      if (c + 1 < C && region.has(key(r, c + 1))) cand.push([id.get(k), id.get(key(r, c + 1))]);
+      if (r + 1 < R && region.has(key(r + 1, c))) cand.push([id.get(k), id.get(key(r + 1, c))]);
+      if (r + 1 < R && c + 1 < C){
+        const d1 = region.has(key(r + 1, c + 1)), d2 = region.has(key(r, c + 1)) && region.has(key(r + 1, c));
+        const pick = d1 && d2 ? rnd(2) : d1 ? 0 : d2 ? 1 : -1;
+        if (pick === 0 && Math.random() < 0.6) cand.push([id.get(k), id.get(key(r + 1, c + 1))]);
+        if (pick === 1 && Math.random() < 0.6) cand.push([id.get(key(r, c + 1)), id.get(key(r + 1, c))]);
+      } }
+    shuffle(cand);
+    const par = cells.map((_, i) => i), find = x => par[x] === x ? x : (par[x] = find(par[x]));
+    const E = [], rest = [];
+    for (const [a, b] of cand){ const ra = find(a), rb = find(b); if (ra !== rb){ par[ra] = rb; E.push([a, b]); } else rest.push([a, b]); }
+    if (E.length !== L.n - 1) continue;
+    E.push(...rest.slice(0, L.extra));
+    let ok = true;
+    for (let i = 0; i < E.length && ok; i++){
+      for (let j = i + 1; j < E.length && ok; j++){ const [a, b] = E[i], [c, d] = E[j];
+        if (a !== c && a !== d && b !== c && b !== d && segCross(P[a], P[b], P[c], P[d])) ok = false; }
+      for (let v = 0; v < L.n && ok; v++) if (v !== E[i][0] && v !== E[i][1] && segDist(P[v], P[E[i][0]], P[E[i][1]]) < L.r + 12) ok = false;
+    }
+    if (!ok) continue;
+    const A = E.map(([a, b]) => Math.random() < 0.5 ? [a, b] : [b, a]);       // orient every edge
+    const labels = shuffle('ABCDEFGHIJKLMNOP'.slice(0, L.n).split(''));
+    const out = cells.map(() => []);
+    A.forEach(([a, b]) => out[a].push(b));
+    out.forEach(l => l.sort((x, y) => labels[x].localeCompare(labels[y])));
+    const res = dfs(out, labels);
+    if (res.roots.length < L.roots[0] || res.roots.length > L.roots[1]) continue;
+    const kinds = A.map(([u, v]) => classify(res, u, v));
+    const cnt = k => kinds.filter(x => x === k).length;
+    if ((L.need.back || 0) > cnt('back')) continue;
+    if ((L.need.other || 0) > cnt('forward') + cnt('cross')) continue;
+    if (!kinds.some(k => k !== 'tree')) continue;
+    return Object.assign({W, H, P, A, out, labels, n:L.n, kinds}, res);
+  }
+  throw new Error('could not build a graph');
+}
+function dfs(out, labels){
+  const n = out.length, d = Array(n).fill(0), f = Array(n).fill(0), parent = Array(n).fill(-1), events = [], roots = [];
+  let time = 1;
+  const visit = u => { d[u] = time++; events.push({v:u, t:'d'});
+    for (const v of out[u]) if (!d[v]){ parent[v] = u; visit(v); }
+    f[u] = time++; events.push({v:u, t:'f'}); };
+  const byName = [...Array(n).keys()].sort((a, b) => labels[a].localeCompare(labels[b]));
+  for (const u of byName) if (!d[u]){ roots.push(u); visit(u); }
+  return {d, f, parent, events, roots};
+}
+function classify(g, u, v){
+  if (g.parent[v] === u) return 'tree';
+  if (g.d[v] <= g.d[u] && g.f[u] <= g.f[v]) return 'back';
+  if (g.d[u] < g.d[v] && g.f[v] < g.f[u]) return 'forward';
+  return 'cross';
+}
+
+/* =============== sound & haptics =============== */
+let AC = null, muted = false;
+function beep(f1, f2, dur, type = 'sine', vol = 0.13){
+  if (muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function drawMute(){ $('#muteIc').innerHTML = muted ? '<path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/>' : '<path d="M4 9h4l5-4v14l-5-4H4zM17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/>'; }
+$('#muteBtn').onclick = () => { muted = !muted; drawMute(); };
+drawMute();
+
+/* =============== screens =============== */
+const G = {};
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function home(){
+  show('home');
+  const box = $('#levels'); box.replaceChildren();
+  LEVELS.forEach((L, i) => {
+    const b = document.createElement('button'); b.className = 'lvl'; b.style.borderColor = i === 2 ? '#e5e7eb33' : L.col + '55';
+    const sy = document.createElement('div'); sy.className = 'sym'; sy.append(symbol(L, 40));
+    const tx = document.createElement('div');
+    tx.innerHTML = `<div class="nm">Level ${i + 1} · ${L.name}</div><div class="ds">${L.puzzles} graphs · ${L.n} vertices · ${L.roots[0] > 1 ? 'restarts' : 'maybe a restart'} · ${L.time} s · wrong tap −${L.pen} s</div>`;
+    const bs = document.createElement('div'); bs.className = 'best'; bs.innerHTML = best[i] ? `best<b>${best[i]}</b>` : '';
+    b.append(sy, tx, bs); b.onclick = () => startLevel(i); box.append(b);
+  });
+}
+function startLevel(i){
+  beep(440, 440, 0.01, 'sine', 0.001);
+  const L = LEVELS[i];
+  Object.assign(G, {lv:i, L, p:0, score:0, streak:0, bestStreak:0, right:0, wrong:0, tLeft:L.time, running:false, over:false, busy:false});
+  $('#lvChip').replaceChildren(symbol(L, 16), document.createTextNode(`L${i + 1}`));
+  show('game'); newPuzzle(); updateHud();
+  countdown(() => { G.running = true; G.last = performance.now(); });
+}
+function countdown(done){
+  const ov = $('#cd'), n = $('#cdn'), seq = ['3', '2', '1', 'Go!']; let j = 0;
+  ov.classList.add('on');
+  const step = () => {
+    if (j === seq.length){ ov.classList.remove('on'); done(); return; }
+    const go = j === 3; n.textContent = seq[j]; beep(go ? 660 : 520, go ? 990 : 520, go ? 0.25 : 0.12);
+    n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
+    j++; setTimeout(step, go ? 450 : 700);
+  };
+  step();
+}
+function newPuzzle(){
+  G.g = makeGraph(G.L);
+  G.k = 0;                                   // index of the next event; the clock shows k + 1
+  G.state = Array(G.L.n).fill('white');
+  G.stack = [];
+  G.dShown = Array(G.L.n).fill(0); G.fShown = Array(G.L.n).fill(0);
+  $('#gChip').textContent = `Graph ${G.p + 1}/${G.L.puzzles}`;
+  render(); updatePrompt(); updateStrip();
+}
+
+/* =============== drawing =============== */
+const ECOL = {plain:'#6b7ab0', tree:'#2dd4bf', back:'#f87171', forward:'#60a5fa', cross:'#c084fc'};
+function render(){
+  const g = G.g, L = G.L, svg = $('#svg');
+  svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${g.W} ${g.H}`);
+  const defs = S('defs', {}, svg);
+  for (const [k, c] of Object.entries(ECOL)){
+    const m = S('marker', {id:'ar-' + k, viewBox:'0 0 10 10', refX:9, refY:5, markerWidth:k === 'tree' ? 15 : 12, markerHeight:k === 'tree' ? 15 : 12, markerUnits:'userSpaceOnUse', orient:'auto'}, defs);
+    S('path', {d:'M0 0L10 5L0 10z', fill:c}, m);
+  }
+  G.eEl = {}; G.nEl = [];
+  const eg = S('g', {}, svg), ng = S('g', {}, svg); G.fx = S('g', {}, svg);
+  g.A.forEach(([a, b]) => {
+    const p = g.P[a], q = g.P[b], len = Math.hypot(q.x - p.x, q.y - p.y), ux = (q.x - p.x) / len, uy = (q.y - p.y) / len;
+    const s0 = L.r + 2, s1 = L.r + 4;
+    G.eEl[a + '>' + b] = S('line', {class:'edge', x1:p.x + ux * s0, y1:p.y + uy * s0, x2:q.x - ux * s1, y2:q.y - uy * s1, 'marker-end':'url(#ar-plain)'}, eg);
+  });
+  for (let i = 0; i < L.n; i++){
+    const p = g.P[i], nd = S('g', {class:'nd', 'data-i':i, transform:`translate(${p.x} ${p.y})`}, ng);
+    S('circle', {r:L.r + 11, fill:'transparent'}, nd);
+    S('circle', {class:'ring', r:L.r + 7}, nd);
+    S('circle', {class:'c', r:L.r}, nd);
+    S('text', {class:'t', 'font-size':L.r * 0.95}, nd).textContent = g.labels[i];
+    G.nEl.push(nd);
+  }
+}
+function setEdge(a, b, kind){ const e = G.eEl[a + '>' + b]; e.setAttribute('class', 'edge ' + kind); e.setAttribute('marker-end', `url(#ar-${kind})`); }
+function setNode(i){
+  const nd = G.nEl[i]; nd.classList.remove('white', 'gray', 'black'); nd.classList.add(G.state[i]);
+  const old = nd.querySelector('.df'); if (old) old.remove();
+  if (!G.dShown[i]) return;
+  const L = G.L, b = S('g', {class:'df', transform:`translate(0 ${L.r + 12})`}, nd);
+  const txt = `${G.dShown[i]}/${G.fShown[i] || ''}`, w = Math.max(34, 9 * txt.length + 10);
+  S('rect', {x:-w / 2, y:-10, width:w, height:20, rx:7}, b);
+  const t = S('text', {'font-size':13.5}, b);
+  const a = S('tspan', {class:'d'}, t); a.textContent = G.dShown[i];
+  const sl = S('tspan', {}, t); sl.textContent = '/';
+  const c = S('tspan', {class:'f'}, t); c.textContent = G.fShown[i] || '·';
+}
+function fly(i, txt, col){
+  const p = G.g.P[i];
+  const t = S('text', {class:'fly', x:p.x, y:p.y - G.L.r - 8, 'font-size':20, fill:col}, G.fx); t.textContent = txt;
+  setTimeout(() => t.remove(), 900);
+}
+function flash(i, cls, ms){ const nd = G.nEl[i]; nd.classList.add(cls); setTimeout(() => nd.classList.remove(cls), ms); }
+
+/* =============== HUD =============== */
+function updateHud(){
+  const L = G.L, t = Math.max(0, G.tLeft);
+  $('#tbar').style.width = (100 * t / L.time) + '%';
+  $('#ttxt').textContent = t < 10 ? t.toFixed(1) + ' s' : Math.ceil(t) + ' s';
+  $('#timer').classList.toggle('low', t < 10 && G.running);
+  $('#score').textContent = G.score;
+  $('#streak').textContent = 'STREAK ' + G.streak;
+}
+const stackTop = () => G.stack[G.stack.length - 1];
+function updatePrompt(){
+  const g = G.g, lab = i => g.labels[i];
+  document.querySelectorAll('.nd.cur').forEach(n => n.classList.remove('cur'));
+  $('#p1').innerHTML = `Clock: <em>${G.k + 1}</em>`;
+  const p2 = $('#p2'); p2.classList.remove('err');
+  if (G.k === 0) p2.innerHTML = 'Start the DFS: discover <b>A</b>';
+  else if (!G.stack.length) p2.innerHTML = 'No gray vertex left: <b>restart</b> from the first white vertex (alphabetical)';
+  else {
+    const u = stackTop();
+    if (G.L.hint){ G.nEl[u].classList.add('cur'); p2.innerHTML = `At <b>${lab(u)}</b>: discover its next white out-neighbour, or finish <b>${lab(u)}</b>`; }
+    else p2.innerHTML = 'Discover a white vertex, or finish the newest gray one';
+  }
+}
+function showErr(msg){
+  const p2 = $('#p2'); p2.classList.add('err'); p2.textContent = msg;
+  clearTimeout(G.errT); G.errT = setTimeout(() => { if (!G.busy && !G.over) updatePrompt(); }, 1700);
+}
+function q(txt, cls){ const e = document.createElement('span'); e.className = 'q' + (cls ? ' ' + cls : ''); e.textContent = txt; return e; }
+function updateStrip(){
+  const st = $('#strip'), g = G.g; st.replaceChildren();
+  const ck = document.createElement('span'); ck.className = 'clock'; ck.textContent = 'clock ' + (G.k + 1); st.append(ck);
+  const lab = document.createElement('span'); lab.className = 'lab'; lab.textContent = 'Stack'; st.append(lab);
+  G.stack.forEach((v, j) => { if (j) { const a = document.createElement('span'); a.className = 'arrow'; a.textContent = '→'; st.append(a); }
+    st.append(q(g.labels[v], G.L.hint && j === G.stack.length - 1 ? 'top' : '')); });
+  if (!G.stack.length) st.append(q('–', 'blank'));
+}
+
+/* =============== taps =============== */
+$('#svg').addEventListener('pointerdown', e => {
+  const nd = e.target.closest && e.target.closest('.nd'); if (!nd) return;
+  e.preventDefault(); tap(+nd.getAttribute('data-i'));
+});
+function good(i, kind){
+  G.right++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
+  const pts = (10 + 2 * Math.min(G.streak, 5)) * G.L.mult;
+  G.score += pts; fly(i, `${kind} = ${G.k + 1}`, kind === 'd' ? '#fde047' : '#5eead4'); flash(i, 'good', 250);
+  beep(kind === 'd' ? 620 : 520, kind === 'd' ? 930 : 390, 0.12, 'triangle');
+}
+function bad(i, why){
+  G.wrong++; G.streak = 0; G.tLeft -= G.L.pen;
+  fly(i, `−${G.L.pen} s`, '#fca5a5'); flash(i, 'bad', 420); showErr(why);
+  const t = $('#timer'); t.classList.remove('hit'); void t.offsetWidth; t.classList.add('hit');
+  beep(180, 110, 0.25, 'square', 0.09); buzz(90);
+  if (G.tLeft <= 0) timeUp();
+  updateHud();
+}
+function whyWrong(i){
+  const g = G.g, lab = x => g.labels[x], u = stackTop();
+  if (G.state[i] === 'gray') return i === u ? `${lab(u)} still has a white out-neighbour to discover` : `Only the newest gray vertex (top of the stack) can finish`;
+  if (G.k === 0) return 'The DFS starts at A';
+  if (!G.stack.length) return 'Restart from the alphabetically first white vertex';
+  if (!g.out[u].includes(i)) return `No arrow ${lab(u)} → ${lab(i)}`;
+  return `Alphabetical order: ${lab(u)} has an earlier white out-neighbour`;
+}
+function tap(i){
+  if (!G.running || G.busy || G.over || G.state[i] === 'black') return;
+  const g = G.g, ev = g.events[G.k];
+  if (ev.v !== i) return bad(i, whyWrong(i));
+  good(i, ev.t);
+  if (ev.t === 'd'){
+    G.state[i] = 'gray'; G.dShown[i] = G.k + 1; G.stack.push(i);
+    if (g.parent[i] >= 0) setEdge(g.parent[i], i, 'tree');
+  } else {
+    G.state[i] = 'black'; G.fShown[i] = G.k + 1; G.stack.pop();
+  }
+  setNode(i);
+  G.k++;
+  if (G.k === g.events.length) return puzzleDone();
+  updatePrompt(); updateStrip(); updateHud();
+}
+
+/* =============== end of a graph / level =============== */
+function reveal(){
+  const g = G.g;
+  g.A.forEach(([a, b], j) => setEdge(a, b, g.kinds[j]));
+  for (let i = 0; i < g.n; i++){ G.state[i] = 'black'; G.dShown[i] = g.d[i]; G.fShown[i] = g.f[i]; setNode(i); }
+  document.querySelectorAll('.nd.cur').forEach(n => n.classList.remove('cur'));
+  const c = k => g.kinds.filter(x => x === k).length;
+  $('#p2').classList.remove('err');
+  $('#p2').innerHTML = `<span class="legend"><span style="color:var(--tree)">tree ${c('tree')}</span> · <span style="color:var(--back)">back ${c('back')}</span> · <span style="color:var(--fwd)">forward ${c('forward')}</span> · <span style="color:var(--cross)">cross ${c('cross')}</span></span>`;
+}
+function puzzleDone(){
+  G.busy = true; G.running = false; clearTimeout(G.errT);
+  const bonus = 25 * G.L.mult; G.score += bonus;
+  reveal(); updateHud(); updateStrip();
+  $('#p1').innerHTML = `DFS forest · ${G.g.roots.length} tree${G.g.roots.length > 1 ? 's' : ''}`;
+  G.p++;
+  const last = G.p === G.L.puzzles;
+  $('#banT').textContent = last ? 'All graphs done!' : `Graph ${G.p} done!`;
+  $('#banS').textContent = `+${bonus} · tap to ${last ? 'see your score' : 'continue'}`;
+  $('#banner').classList.add('on'); beep(523, 1046, 0.35);
+  const go = () => {
+    if (!G.busy) return;
+    $('#banner').classList.remove('on'); clearTimeout(G.auto); G.busy = false;
+    if (last) return finish(true);
+    newPuzzle(); G.running = true; G.last = performance.now(); updateHud();
+  };
+  $('#banner').onclick = go; G.auto = setTimeout(go, 4000); G.go = go;
+}
+function timeUp(){
+  G.tLeft = 0; G.running = false; G.over = true; clearTimeout(G.errT); updateHud(); reveal();
+  $('#p1').innerHTML = "<em>Time's up!</em> Here are the d/f times";
+  beep(300, 90, 0.6, 'sawtooth', 0.08); buzz([60, 60, 120]);
+  setTimeout(() => finish(false), 2200);
+}
+function finish(cleared){
+  G.over = true; G.running = false;
+  const L = G.L, tb = cleared ? Math.round(G.tLeft) * 5 * L.mult : 0;
+  G.score += tb;
+  const newBest = G.score > best[G.lv]; if (newBest) best[G.lv] = G.score;
+  const acc = G.right + G.wrong ? Math.round(100 * G.right / (G.right + G.wrong)) : 0;
+  const c = $('#resCard'); c.replaceChildren();
+  const sy = document.createElement('div'); sy.append(symbol(L, 34)); c.append(sy);
+  c.insertAdjacentHTML('beforeend', `<h2>${cleared ? 'Level cleared!' : "Time's up!"}</h2>
+    <div class="tip">Level ${G.lv + 1} · ${L.name}${newBest ? ' · <b style="color:#facc15">new best!</b>' : ''}</div>
+    <div class="sc">${G.score}</div>
+    <div class="stats"><div><b>${G.p}/${L.puzzles}</b><small>graphs</small></div><div><b>${acc}%</b><small>accuracy</small></div>
+    <div><b>${cleared ? Math.round(G.tLeft) + ' s' : '0 s'}</b><small>time left${tb ? ` (+${tb})` : ''}</small></div><div><b>${G.bestStreak}</b><small>best streak</small></div></div>
+    <div class="btns"></div>
+    <div class="tip">${cleared ? (G.lv < 2 ? 'Ready for a harder level?' : 'You are a DFS master.') : 'Tip: a vertex finishes only when every arrow out of it leads to a gray or black vertex.'}</div>`);
+  const btns = c.querySelector('.btns');
+  const mk = (t, cls, f) => { const b = document.createElement('button'); b.className = 'btn' + (cls ? ' ' + cls : ''); b.textContent = t; b.onclick = () => { $('#result').classList.remove('on'); f(); }; btns.append(b); };
+  if (cleared && G.lv < 2) mk(`Next: Level ${G.lv + 2} · ${LEVELS[G.lv + 1].name}`, '', () => startLevel(G.lv + 1));
+  mk('Play again', cleared && G.lv < 2 ? 'alt' : '', () => startLevel(G.lv));
+  mk('Menu', 'alt', home);
+  $('#result').classList.add('on');
+}
+
+/* =============== clock & pause =============== */
+function tick(now){
+  if (G.running && !G.over){ G.tLeft -= (now - G.last) / 1000; if (G.tLeft <= 0) timeUp(); updateHud(); }
+  G.last = now; requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+$('#pauseBtn').onclick = () => { if (G.over) return; G.wasRunning = G.running; G.running = false; $('#pause').classList.add('on'); };
+$('#resume').onclick = () => { $('#pause').classList.remove('on'); if (G.wasRunning){ G.running = true; G.last = performance.now(); } };
+$('#quit').onclick = () => { $('#pause').classList.remove('on'); G.over = true; G.running = false; clearTimeout(G.auto); home(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.running) $('#pauseBtn').onclick(); });
+
+home();
+window.DFSRush = {G, LEVELS, makeGraph, dfs, classify, tap, startLevel};
+</script>
+</body>
+</html>
