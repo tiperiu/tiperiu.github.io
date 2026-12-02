@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1530">
+<title>Dijkstra Rush · COMP 352</title>
+<style>
+:root{--panel:#15234d;--panel2:#1c2d5e;--ink:#e8eefc;--muted:#93a3c6;--acc:#facc15;--tree:#2dd4bf;--fin:#3b82f6;--done:#16a34a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1530;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+body{background:radial-gradient(120% 70% at 50% 0%,#0f4a5c 0%,#0b1530 65%) fixed}
+#app{height:100vh;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px)}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- home ---------- */
+#home{overflow:auto;gap:12px;padding-bottom:6px}
+.logo{display:flex;align-items:center;gap:12px;margin-top:8px}
+.logo h1{margin:0;font-size:32px;letter-spacing:.3px;line-height:1}
+.logo h1 span{color:var(--acc)}
+.tag{color:var(--muted);margin:2px 0 0;font-size:15px}
+.rules{background:var(--panel);border-radius:16px;padding:12px 14px;font-size:14.5px}
+.rules b{color:var(--acc)}
+.rules ol{margin:6px 0 0;padding-left:20px}
+.rules li{margin:4px 0}
+.lvl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;background:var(--panel2);border-radius:16px;padding:14px;border:2px solid transparent;transition:transform .1s}
+.lvl:active{transform:scale(.98)}
+.lvl .sym{flex:0 0 46px;height:46px;display:grid;place-items:center}
+.lvl .nm{font-weight:800;font-size:19px}
+.lvl .ds{font-size:13px;color:var(--muted)}
+.lvl .best{margin-left:auto;text-align:right;font-size:12px;color:var(--muted)}
+.lvl .best b{display:block;font-size:17px;color:var(--acc)}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:auto}
+
+/* ---------- game ---------- */
+.topbar{display:flex;align-items:center;gap:8px}
+.ib{all:unset;cursor:pointer;width:38px;height:38px;border-radius:11px;background:var(--panel);display:grid;place-items:center}
+.ib svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round}
+.chip{white-space:nowrap;font-weight:800;font-size:14px;padding:6px 10px;border-radius:999px;background:var(--panel);display:flex;align-items:center;gap:6px}
+.score{margin-left:auto;text-align:right;line-height:1.05}
+.score b{font-size:22px;color:var(--acc)}
+.score small{display:block;font-size:11px;color:var(--muted);letter-spacing:.5px}
+.timer{position:relative;height:30px;border-radius:12px;background:var(--panel);margin:8px 0 6px;overflow:hidden}
+.timer i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#22c55e,#a3e635);border-radius:12px}
+.timer.low i{background:linear-gradient(90deg,#ef4444,#f97316)}
+.timer.low{animation:pulse 1s infinite}
+.timer.hit{animation:hit .35s}
+.timer span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:16px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+@keyframes pulse{50%{box-shadow:0 0 0 3px rgba(239,68,68,.45)}}
+@keyframes hit{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.prompt{background:var(--panel);border-radius:14px;padding:8px 10px 8px 12px;min-height:64px;display:flex;align-items:center;gap:10px}
+.prompt .txt{flex:1;min-width:0}
+.prompt .p1{font-weight:800;font-size:16.5px;line-height:1.25}
+.prompt .p1 em{font-style:normal;color:var(--acc)}
+.prompt .p2{font-size:13.5px;color:var(--muted)}
+.prompt .p2 b{color:var(--ink)}
+.prompt .p2.err{color:#fca5a5;font-weight:700}
+.done{all:unset;cursor:pointer;flex:0 0 auto;font-weight:900;font-size:16px;background:var(--acc);color:#1f2937;border-radius:12px;padding:12px 14px;visibility:hidden}
+.done.on{visibility:visible}
+.done:active{transform:scale(.96)}
+.board{flex:1;min-height:0;position:relative;margin:6px 0}
+.board svg{width:100%;height:100%;display:block;touch-action:manipulation}
+.pq{background:var(--panel);border-radius:14px;padding:6px 8px 8px}
+.pq .lab{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.4px;margin:0 2px 4px}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:5px}
+.cell{all:unset;cursor:pointer;border-radius:9px;background:#24335f;text-align:center;padding:3px 0 4px;line-height:1.1;border:2px solid transparent}
+.cell b{display:block;font-size:15px}
+.cell span{font-size:14px;font-weight:800;color:var(--muted)}
+.cell.fin{background:#1e3a8a}
+.cell.fin span{color:#fff}
+.cell.out{background:#0f1a3a;opacity:.55}
+.cell.out b{text-decoration:line-through}
+.cell.out span{color:#5eead4}
+.cell.cur{border-color:var(--acc);opacity:1}
+.cell.upd{animation:upd .6s}
+.cell.bad{background:#b91c1c !important}
+@keyframes upd{0%{background:#facc15;color:#1f2937}100%{}}
+
+/* ---------- graph ---------- */
+.edge{stroke:#4a5a8c;stroke-width:3.2;stroke-linecap:round}
+.edge.hot{stroke:var(--acc);stroke-width:4.5}
+.edge.tent{stroke:var(--tree);stroke-width:4;stroke-dasharray:8 6}
+.edge.tree{stroke:var(--tree);stroke-width:6}
+.edge.faded{stroke:#33416b}
+.w rect{fill:#e8eefc;stroke:#0b1530;stroke-width:2}
+.w text{fill:#0b1530;font-weight:900;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.w.hot rect{fill:var(--acc)}
+.nd .c{fill:#22346d;stroke:#8fa2d6;stroke-width:3;transition:fill .2s}
+.nd .t{fill:#fff;font-weight:800;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.nd.fin .c{fill:#1e3a8a;stroke:#93c5fd}
+.nd.out .c{fill:#0f766e;stroke:#5eead4}
+.nd.src .c{stroke:#22c55e;stroke-width:5}
+.nd.bad .c{fill:#b91c1c !important;stroke:#fecaca}
+.nd.good .c{stroke:#fff}
+.nd .ring{fill:none;stroke:var(--acc);stroke-width:3;stroke-dasharray:5 5;opacity:0}
+.nd.cur .ring{opacity:1;stroke-dasharray:none;stroke-width:4}
+.nd.cand .ring{opacity:1;animation:spin 3s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dp rect{fill:#0b1530;stroke:#93a3c6;stroke-width:1.5}
+.dp text{font-weight:900;text-anchor:middle;dominant-baseline:central;pointer-events:none;fill:#e8eefc}
+.dp.upd rect{fill:var(--acc)} .dp.upd text{fill:#1f2937}
+.fly{font-weight:900;text-anchor:middle;pointer-events:none;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translateY(-34px);opacity:0}}
+
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,10,30,.72);z-index:10;padding:20px}
+.ov.on{display:flex}
+.big{font-size:96px;font-weight:900;color:var(--acc);text-shadow:0 6px 30px rgba(250,204,21,.4);animation:pop .8s ease-out}
+@keyframes pop{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
+.card{background:var(--panel);border-radius:20px;padding:20px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:pop .3s ease-out}
+.card h2{margin:4px 0 2px;font-size:28px}
+.card .sc{font-size:46px;font-weight:900;color:var(--acc);line-height:1.1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.stats div{background:var(--panel2);border-radius:12px;padding:8px}
+.stats b{display:block;font-size:20px}
+.stats small{color:var(--muted);font-size:12px}
+.btns{display:flex;flex-direction:column;gap:8px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-weight:800;padding:13px;border-radius:14px;background:var(--acc);color:#1f2937}
+.btn.alt{background:var(--panel2);color:var(--ink)}
+.banner{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(21,35,77,.96);border:2px solid var(--tree);border-radius:18px;padding:10px 20px;text-align:center;display:none;animation:pop .25s ease-out;z-index:2;min-width:240px;cursor:pointer}
+.banner.on{display:block}
+.banner b{display:block;font-size:21px;color:var(--tree)}
+.banner small{color:var(--muted)}
+.tip{font-size:13.5px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ================= HOME ================= -->
+  <section class="screen on" id="home">
+    <div class="logo">
+      <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true">
+        <g stroke="#2dd4bf" stroke-width="4" stroke-linecap="round"><line x1="12" y1="14" x2="44" y2="14"/><line x1="44" y1="14" x2="40" y2="46"/></g>
+        <line x1="12" y1="14" x2="40" y2="46" stroke="#4a5a8c" stroke-width="3"/>
+        <circle cx="12" cy="14" r="8" fill="#0f766e" stroke="#22c55e" stroke-width="3"/>
+        <circle cx="44" cy="14" r="7" fill="#0f766e"/><circle cx="40" cy="46" r="7" fill="#1e3a8a" stroke="#93c5fd" stroke-width="2"/>
+        <rect x="18" y="26" width="14" height="12" rx="4" fill="#e8eefc"/><text x="25" y="33" font-size="9" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#0b1530" font-family="system-ui">9</text>
+      </svg>
+      <div><h1>Dijkstra <span>Rush</span></h1><p class="tag">Pick the minimum, relax the edges, beat the clock.</p></div>
+    </div>
+    <div class="rules">
+      <b>How Dijkstra works</b>
+      <ol>
+        <li>The <b style="color:#22c55e">source</b> (green ring) has distance 0, every other vertex ∞. They all start in the <b>priority queue</b>.</li>
+        <li><b>Extract the minimum</b>: tap the vertex in the queue with the smallest distance (ties → alphabetical).</li>
+        <li><b>Relax its edges</b>: tap every neighbour still in the queue whose distance gets <b>strictly smaller</b> with d(u) + w. The new distance is filled in for you. Then tap <b>Done</b>.</li>
+        <li>Repeat until the queue is empty.</li>
+      </ol>
+      <div style="margin-top:6px">The queue at the bottom stays in A–Z order, so the minimum can be anywhere. A wrong tap costs points <b>and</b> seconds.</div>
+    </div>
+    <div id="levels" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="foot">COMP 352 · Data Structures &amp; Algorithms</div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section class="screen" id="game">
+    <div class="topbar">
+      <button class="ib" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <div class="chip" id="lvChip"></div>
+      <div class="chip" id="gChip"></div>
+      <button class="ib" id="muteBtn" aria-label="Sound"><svg viewBox="0 0 24 24" id="muteIc"></svg></button>
+      <div class="score"><b id="score">0</b><small id="streak">STREAK 0</small></div>
+    </div>
+    <div class="timer" id="timer"><i id="tbar"></i><span id="ttxt"></span></div>
+    <div class="prompt"><div class="txt"><div class="p1" id="p1"></div><div class="p2" id="p2"></div></div><button class="done" id="doneBtn">Done</button></div>
+    <div class="board"><svg id="svg" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="banner" id="banner"><b id="banT"></b><small id="banS"></small></div></div>
+    <div class="pq"><div class="lab">PRIORITY QUEUE · shown in A–Z order</div><div class="cells" id="cells"></div></div>
+  </section>
+</div>
+
+<div class="ov" id="cd"><div class="big" id="cdn">3</div></div>
+<div class="ov" id="pause"><div class="card"><h2>Paused</h2><p class="tip">The clock is stopped.</p>
+  <div class="btns"><button class="btn" id="resume">Resume</button><button class="btn alt" id="quit">Quit to menu</button></div></div></div>
+<div class="ov" id="result"><div class="card" id="resCard"></div></div>
+
+<script>
+'use strict';
+(function(){
+/* =============== levels =============== */
+const LEVELS = [
+  {name:'Green', shape:'circle',  col:'#22c55e', rows:3, cols:3, n:6,  extra:2, minDec:1, time:80,  puzzles:3, pen:3, hint:true,  r:23, mult:1},
+  {name:'Blue',  shape:'square',  col:'#3b82f6', rows:4, cols:3, n:8,  extra:3, minDec:1, time:100, puzzles:3, pen:4, hint:false, r:22, mult:2},
+  {name:'Black', shape:'diamond', col:'#0f172a', rows:4, cols:4, n:10, extra:4, minDec:2, time:130, puzzles:3, pen:5, hint:false, r:20, mult:3}];
+const best = [0, 0, 0];
+const INF = Infinity, show = x => x === INF ? '∞' : String(x);
+
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+function S(tag, attrs, par){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (par) par.appendChild(e); return e; }
+const rnd = n => Math.floor(Math.random() * n);
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function symbol(L, size){
+  const s = S('svg', {viewBox:'0 0 40 40', width:size, height:size});
+  const st = {fill:L.col, stroke:'#fff', 'stroke-width':L.shape === 'diamond' ? 3 : 0};
+  if (L.shape === 'circle') S('circle', Object.assign({cx:20, cy:20, r:15}, st), s);
+  else if (L.shape === 'square') S('rect', Object.assign({x:6, y:6, width:28, height:28, rx:3}, st), s);
+  else S('path', Object.assign({d:'M20 3L37 20 20 37 3 20z'}, st), s);
+  return s;
+}
+
+/* =============== random planar weighted graph =============== */
+function segCross(p, q, r, s){
+  const o = (a, b, c) => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+  return o(p, q, r) * o(p, q, s) < 0 && o(r, s, p) * o(r, s, q) < 0;
+}
+function segDist(p, a, b){
+  const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+function makeGraph(L){
+  const R = L.rows, C = L.cols, W = 360, cw = W / C, ch = cw * 1.22, H = Math.round(ch * R + 10);
+  for (let tries = 0; tries < 6000; tries++){
+    const key = (r, c) => r * C + c, region = new Set([key(rnd(R), rnd(C))]);
+    while (region.size < L.n){
+      const fr = [];
+      for (const k of region){ const r = Math.floor(k / C), c = k % C;
+        for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const rr = r + dr, cc = c + dc;
+          if (rr >= 0 && rr < R && cc >= 0 && cc < C && !region.has(key(rr, cc))) fr.push(key(rr, cc)); } }
+      region.add(fr[rnd(fr.length)]);
+    }
+    const cells = [...region], id = new Map(cells.map((k, i) => [k, i]));
+    const P = cells.map(k => ({x:(k % C + 0.5) * cw + (Math.random() - 0.5) * 0.3 * cw,
+                               y:(Math.floor(k / C) + 0.45) * ch + (Math.random() - 0.5) * 0.3 * ch}));
+    const cand = [];
+    for (const k of cells){ const r = Math.floor(k / C), c = k % C;
+      if (c + 1 < C && region.has(key(r, c + 1))) cand.push([id.get(k), id.get(key(r, c + 1))]);
+      if (r + 1 < R && region.has(key(r + 1, c))) cand.push([id.get(k), id.get(key(r + 1, c))]);
+      if (r + 1 < R && c + 1 < C){
+        const d1 = region.has(key(r + 1, c + 1)), d2 = region.has(key(r, c + 1)) && region.has(key(r + 1, c));
+        const pick = d1 && d2 ? rnd(2) : d1 ? 0 : d2 ? 1 : -1;
+        if (pick === 0 && Math.random() < 0.6) cand.push([id.get(k), id.get(key(r + 1, c + 1))]);
+        if (pick === 1 && Math.random() < 0.6) cand.push([id.get(key(r, c + 1)), id.get(key(r + 1, c))]);
+      } }
+    shuffle(cand);
+    const uf = cells.map((_, i) => i), find = x => uf[x] === x ? x : (uf[x] = find(uf[x]));
+    const E = [], rest = [];
+    for (const [a, b] of cand){ const ra = find(a), rb = find(b); if (ra !== rb){ uf[ra] = rb; E.push([a, b]); } else rest.push([a, b]); }
+    if (E.length !== L.n - 1) continue;
+    E.push(...rest.slice(0, L.extra));
+    let ok = true;
+    for (let i = 0; i < E.length && ok; i++){
+      for (let j = i + 1; j < E.length && ok; j++){ const [a, b] = E[i], [c, d] = E[j];
+        if (a !== c && a !== d && b !== c && b !== d && segCross(P[a], P[b], P[c], P[d])) ok = false; }
+      for (let v = 0; v < L.n && ok; v++) if (v !== E[i][0] && v !== E[i][1] && segDist(P[v], P[E[i][0]], P[E[i][1]]) < L.r + 14) ok = false;
+    }
+    if (!ok) continue;
+    const labels = shuffle('ABCDEFGHIJKLMNOP'.slice(0, L.n).split(''));
+    const wt = E.map(() => 1 + rnd(9));
+    const adj = cells.map(() => []);
+    E.forEach(([a, b], j) => { adj[a].push({v:b, w:wt[j], e:j}); adj[b].push({v:a, w:wt[j], e:j}); });
+    const s = rnd(L.n), sim = dijkstra(adj, labels, s);
+    if (sim.decreases < L.minDec) continue;
+    // the minimum should often not be the leftmost vertex left in the A-Z queue
+    const byName = [...Array(L.n).keys()].sort((a, b) => labels[a].localeCompare(labels[b]));
+    const gone = new Set(); let notLeft = 0;
+    sim.steps.forEach(st => { const left = byName.find(v => !gone.has(v)); if (st.u !== left) notLeft++; gone.add(st.u); });
+    if (notLeft < 0.45 * L.n) continue;
+    if (sim.steps.filter(st => st.upd.length >= 2).length < 1) continue;
+    return Object.assign({W, H, P, E, wt, adj, labels, s, n:L.n, byName}, sim);
+  }
+  throw new Error('could not build a graph');
+}
+function dijkstra(adj, labels, s){
+  const n = adj.length, dist = Array(n).fill(INF), prev = Array(n).fill(-1), prevE = Array(n).fill(-1), out = Array(n).fill(false), steps = [];
+  dist[s] = 0; let decreases = 0;
+  for (let it = 0; it < n; it++){
+    let u = -1;
+    for (let v = 0; v < n; v++) if (!out[v] && dist[v] < INF && (u < 0 || dist[v] < dist[u] || (dist[v] === dist[u] && labels[v] < labels[u]))) u = v;
+    if (u < 0) break;
+    out[u] = true;
+    const nb = adj[u].filter(x => !out[x.v]).map(x => x.v), upd = [];
+    for (const {v, w, e} of adj[u]) if (!out[v] && dist[u] + w < dist[v]){
+      if (dist[v] < INF) decreases++;
+      upd.push({v, old:dist[v], val:dist[u] + w, e}); dist[v] = dist[u] + w; prev[v] = u; prevE[v] = e; }
+    steps.push({u, du:dist[u], nb, upd});
+  }
+  return {dist, prev, prevE, steps, decreases};
+}
+
+/* =============== sound & haptics =============== */
+let AC = null, muted = false;
+function beep(f1, f2, dur, type = 'sine', vol = 0.13){
+  if (muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function drawMute(){ $('#muteIc').innerHTML = muted ? '<path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/>' : '<path d="M4 9h4l5-4v14l-5-4H4zM17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/>'; }
+$('#muteBtn').onclick = () => { muted = !muted; drawMute(); };
+drawMute();
+
+/* =============== screens =============== */
+const G = {};
+function screen(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function home(){
+  screen('home');
+  const box = $('#levels'); box.replaceChildren();
+  LEVELS.forEach((L, i) => {
+    const b = document.createElement('button'); b.className = 'lvl'; b.style.borderColor = i === 2 ? '#e5e7eb33' : L.col + '55';
+    const sy = document.createElement('div'); sy.className = 'sym'; sy.append(symbol(L, 40));
+    const tx = document.createElement('div');
+    tx.innerHTML = `<div class="nm">Level ${i + 1} · ${L.name}</div><div class="ds">${L.puzzles} graphs · ${L.n} vertices · ${L.time} s · wrong tap −${L.pen} s and −${5 * L.mult} points</div>`;
+    const bs = document.createElement('div'); bs.className = 'best'; bs.innerHTML = best[i] ? `best<b>${best[i]}</b>` : '';
+    b.append(sy, tx, bs); b.onclick = () => startLevel(i); box.append(b);
+  });
+}
+function startLevel(i){
+  beep(440, 440, 0.01, 'sine', 0.001);
+  const L = LEVELS[i];
+  Object.assign(G, {lv:i, L, p:0, score:0, streak:0, bestStreak:0, right:0, wrong:0, tLeft:L.time, running:false, over:false, busy:false});
+  $('#lvChip').replaceChildren(symbol(L, 16), document.createTextNode(`L${i + 1}`));
+  screen('game'); newPuzzle(); updateHud();
+  countdown(() => { G.running = true; G.last = performance.now(); });
+}
+function countdown(done){
+  const ov = $('#cd'), n = $('#cdn'), seq = ['3', '2', '1', 'Go!']; let j = 0;
+  ov.classList.add('on');
+  const step = () => {
+    if (j === seq.length){ ov.classList.remove('on'); done(); return; }
+    const go = j === 3; n.textContent = seq[j]; beep(go ? 660 : 520, go ? 990 : 520, go ? 0.25 : 0.12);
+    n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
+    j++; setTimeout(step, go ? 450 : 700);
+  };
+  step();
+}
+function newPuzzle(){
+  const g = G.g = makeGraph(G.L);
+  G.si = 0; G.phase = 'ext';
+  G.d = Array(g.n).fill(INF); G.d[g.s] = 0;
+  G.out = Array(g.n).fill(false);
+  G.tent = Array(g.n).fill(-1);                // edge currently giving the tentative distance
+  G.tapped = new Set();
+  $('#gChip').textContent = `Graph ${G.p + 1}/${G.L.puzzles}`;
+  render(); refresh();
+}
+
+/* =============== drawing =============== */
+function render(){
+  const g = G.g, L = G.L, svg = $('#svg');
+  svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${g.W} ${g.H}`);
+  G.eEl = []; G.wEl = []; G.nEl = [];
+  const eg = S('g', {}, svg), wg = S('g', {}, svg), ng = S('g', {}, svg); G.fx = S('g', {}, svg);
+  g.E.forEach(([a, b], j) => {
+    G.eEl.push(S('line', {class:'edge', x1:g.P[a].x, y1:g.P[a].y, x2:g.P[b].x, y2:g.P[b].y}, eg));
+    const mx = (g.P[a].x + g.P[b].x) / 2, my = (g.P[a].y + g.P[b].y) / 2, w = S('g', {class:'w', transform:`translate(${mx} ${my})`}, wg);
+    S('rect', {x:-11, y:-10, width:22, height:20, rx:6}, w); S('text', {'font-size':13.5}, w).textContent = g.wt[j];
+    G.wEl.push(w);
+  });
+  for (let i = 0; i < L.n; i++){
+    const p = g.P[i], nd = S('g', {class:'nd' + (i === g.s ? ' src' : ''), 'data-i':i, transform:`translate(${p.x} ${p.y})`}, ng);
+    S('circle', {r:L.r + 11, fill:'transparent'}, nd);
+    S('circle', {class:'ring', r:L.r + 7}, nd);
+    S('circle', {class:'c', r:L.r}, nd);
+    S('text', {class:'t', 'font-size':L.r * 0.95}, nd).textContent = g.labels[i];
+    const dp = S('g', {class:'dp', transform:`translate(0 ${L.r + 12})`}, nd);
+    S('rect', {x:-17, y:-10, width:34, height:20, rx:7}, dp); S('text', {'font-size':13.5}, dp);
+    G.nEl.push(nd);
+  }
+  const cells = $('#cells'); cells.replaceChildren(); G.cEl = [];
+  g.byName.forEach(v => { const c = document.createElement('button'); c.className = 'cell'; c.dataset.i = v;
+    c.innerHTML = `<b>${g.labels[v]}</b><span></span>`; c.onclick = () => tap(v); cells.append(c); G.cEl[v] = c; });
+}
+function refresh(){
+  const g = G.g;
+  const u = G.phase === 'rel' ? g.steps[G.si].u : -1;
+  for (let v = 0; v < g.n; v++){
+    const nd = G.nEl[v], c = G.cEl[v], fin = G.d[v] < INF;
+    nd.classList.toggle('fin', fin && !G.out[v]); nd.classList.toggle('out', G.out[v]); nd.classList.toggle('cur', v === u);
+    nd.classList.toggle('cand', G.L.hint && u >= 0 && !G.out[v] && g.adj[u].some(x => x.v === v) && !G.tapped.has(v));
+    nd.querySelector('.dp text').textContent = show(G.d[v]);
+    c.className = 'cell' + (G.out[v] ? ' out' : fin ? ' fin' : '') + (v === u ? ' cur' : '');
+    c.querySelector('span').textContent = show(G.d[v]);
+  }
+  g.E.forEach((_, j) => {
+    const [a, b] = g.E[j];
+    let cls = 'edge';
+    if ((G.out[a] && G.tent[a] === j) || (G.out[b] && G.tent[b] === j)) cls = 'edge tree';
+    else if (G.tent[a] === j || G.tent[b] === j) cls = 'edge tent';
+    if (u >= 0 && (a === u || b === u) && !G.out[a === u ? b : a]) cls = 'edge hot';
+    G.eEl[j].setAttribute('class', cls);
+    G.wEl[j].setAttribute('class', 'w' + (cls === 'edge hot' ? ' hot' : ''));
+  });
+  updatePrompt(); updateHud();
+}
+function fly(i, txt, col){
+  const p = G.g.P[i];
+  const t = S('text', {class:'fly', x:p.x, y:p.y - G.L.r - 8, 'font-size':19, fill:col}, G.fx); t.textContent = txt;
+  setTimeout(() => t.remove(), 900);
+}
+function flash(i, cls, ms){ const a = G.nEl[i], b = G.cEl[i]; a.classList.add(cls); b.classList.add(cls); setTimeout(() => { a.classList.remove(cls); b.classList.remove(cls); }, ms); }
+
+/* =============== HUD =============== */
+function updateHud(){
+  const L = G.L, t = Math.max(0, G.tLeft);
+  $('#tbar').style.width = (100 * t / L.time) + '%';
+  $('#ttxt').textContent = t < 10 ? t.toFixed(1) + ' s' : Math.ceil(t) + ' s';
+  $('#timer').classList.toggle('low', t < 10 && G.running);
+  $('#score').textContent = G.score;
+  $('#streak').textContent = 'STREAK ' + G.streak;
+}
+function updatePrompt(){
+  const g = G.g, lab = i => g.labels[i], p2 = $('#p2');
+  p2.classList.remove('err');
+  if (G.busy || G.over) return;
+  if (G.phase === 'ext'){
+    $('#p1').innerHTML = '<em>Extract</em> the minimum';
+    p2.innerHTML = 'Tap the queue vertex with the smallest distance · ties → alphabetical';
+    $('#doneBtn').classList.remove('on');
+  } else {
+    const st = g.steps[G.si];
+    $('#p1').innerHTML = `<em>Relax</em> the edges of ${lab(st.u)} <span style="color:var(--muted);font-size:14px;white-space:nowrap">d(${lab(st.u)}) = ${st.du}</span>`;
+    p2.innerHTML = `Tap the neighbours that get a <b>smaller</b> distance, then <b>Done</b>`;
+    $('#doneBtn').classList.add('on');
+  }
+}
+function showErr(msg){
+  const p2 = $('#p2'); p2.classList.add('err'); p2.textContent = msg;
+  clearTimeout(G.errT); G.errT = setTimeout(() => updatePrompt(), 2000);
+}
+
+/* =============== taps =============== */
+$('#svg').addEventListener('pointerdown', e => {
+  const nd = e.target.closest && e.target.closest('.nd'); if (!nd) return;
+  e.preventDefault(); tap(+nd.getAttribute('data-i'));
+});
+$('#doneBtn').onclick = () => done();
+function good(i, txt, col){
+  G.right++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
+  const pts = (10 + 2 * Math.min(G.streak, 5)) * G.L.mult;
+  G.score += pts; if (i >= 0){ fly(i, txt || '+' + pts, col || '#86efac'); flash(i, 'good', 250); }
+  beep(620 + 30 * Math.min(G.streak, 10), 900 + 30 * Math.min(G.streak, 10), 0.12, 'triangle');
+}
+function bad(i, why){
+  G.wrong++; G.streak = 0; G.tLeft -= G.L.pen;
+  const lose = 5 * G.L.mult; G.score = Math.max(0, G.score - lose);
+  if (i >= 0){ fly(i, `−${G.L.pen} s`, '#fca5a5'); flash(i, 'bad', 420); }
+  showErr(`${why}  (−${G.L.pen} s, −${lose})`);
+  const t = $('#timer'); t.classList.remove('hit'); void t.offsetWidth; t.classList.add('hit');
+  beep(180, 110, 0.25, 'square', 0.09); buzz(90);
+  if (G.tLeft <= 0) timeUp();
+  updateHud();
+}
+function tap(i){
+  if (!G.running || G.busy || G.over) return;
+  const g = G.g, st = g.steps[G.si], lab = x => g.labels[x];
+  if (G.out[i]) return;                                       // already out of the queue: ignored
+  if (G.phase === 'ext'){
+    if (i !== st.u){
+      if (G.d[i] === INF) return bad(i, `${lab(i)} is still ∞: it can't be the minimum`);
+      if (G.d[i] === G.d[st.u]) return bad(i, `Tie at ${G.d[i]}: take the alphabetically first`);
+      return bad(i, `Not the minimum: a smaller distance is in the queue`);
+    }
+    G.out[i] = true; good(i, `out: ${G.d[i]}`, '#5eead4');
+    if (!st.nb.length) return nextStep(`${lab(i)} has no neighbours left in the queue`);
+    G.phase = 'rel'; G.tapped = new Set();
+    return refresh();
+  }
+  // relax phase
+  if (G.tapped.has(i)) return;
+  const u = st.u, edge = g.adj[u].find(x => x.v === i);
+  if (!edge) return bad(i, `${lab(i)} is not a neighbour of ${lab(u)}`);
+  const up = st.upd.find(x => x.v === i);
+  if (!up) return bad(i, `${lab(u)}→${lab(i)}: ${st.du} + ${edge.w} = ${st.du + edge.w} is not smaller than ${show(G.d[i])}`);
+  G.tapped.add(i); G.d[i] = up.val; G.tent[i] = up.e;
+  good(i, `${show(up.old)} → ${up.val}`, '#fde047');
+  const c = G.cEl[i]; c.classList.remove('upd'); void c.offsetWidth; c.classList.add('upd');
+  refresh();
+}
+function done(){
+  if (!G.running || G.busy || G.over || G.phase !== 'rel') return;
+  const st = G.g.steps[G.si], miss = st.upd.length - G.tapped.size;
+  if (miss > 0) return bad(-1, `Not yet: ${miss} more distance${miss > 1 ? 's get' : ' gets'} smaller`);
+  good(-1); nextStep();
+}
+function nextStep(note){
+  G.si++; G.phase = 'ext';
+  if (G.si === G.g.steps.length) return puzzleDone();
+  refresh();
+  if (note){ $('#p2').innerHTML = `<b>${note}</b>: extract the next minimum`; }
+}
+
+/* =============== end of a graph / level =============== */
+function reveal(){
+  const g = G.g;
+  for (let v = 0; v < g.n; v++){ G.out[v] = true; G.d[v] = g.dist[v]; G.tent[v] = g.prevE[v]; }
+  G.phase = 'ext';
+  refresh();
+  g.E.forEach((_, j) => { if (g.prevE.indexOf(j) < 0) G.eEl[j].setAttribute('class', 'edge faded'); });
+  $('#doneBtn').classList.remove('on');
+}
+function puzzleDone(){
+  G.busy = true; G.running = false; clearTimeout(G.errT);
+  const bonus = 25 * G.L.mult; G.score += bonus;
+  reveal(); updateHud();
+  $('#p1').innerHTML = 'Shortest-path tree';
+  $('#p2').innerHTML = `Teal = the edge each vertex was last reached by · distances from <b>${G.g.labels[G.g.s]}</b>`;
+  G.p++;
+  const last = G.p === G.L.puzzles;
+  $('#banT').textContent = last ? 'All graphs done!' : `Graph ${G.p} done!`;
+  $('#banS').textContent = `+${bonus} · tap to ${last ? 'see your score' : 'continue'}`;
+  $('#banner').classList.add('on'); beep(523, 1046, 0.35);
+  const go = () => {
+    if (!G.busy) return;
+    $('#banner').classList.remove('on'); clearTimeout(G.auto); G.busy = false;
+    if (last) return finish(true);
+    newPuzzle(); G.running = true; G.last = performance.now(); updateHud();
+  };
+  $('#banner').onclick = go; G.auto = setTimeout(go, 4000); G.go = go;
+}
+function timeUp(){
+  G.tLeft = 0; G.running = false; G.over = true; clearTimeout(G.errT); updateHud(); reveal();
+  $('#p1').innerHTML = "<em>Time's up!</em>"; $('#p2').textContent = 'Here are the final distances and the shortest-path tree.';
+  beep(300, 90, 0.6, 'sawtooth', 0.08); buzz([60, 60, 120]);
+  setTimeout(() => finish(false), 2200);
+}
+function finish(cleared){
+  G.over = true; G.running = false;
+  const L = G.L, tb = cleared ? Math.round(G.tLeft) * 5 * L.mult : 0;
+  G.score += tb;
+  const newBest = G.score > best[G.lv]; if (newBest) best[G.lv] = G.score;
+  const acc = G.right + G.wrong ? Math.round(100 * G.right / (G.right + G.wrong)) : 0;
+  const c = $('#resCard'); c.replaceChildren();
+  const sy = document.createElement('div'); sy.append(symbol(L, 34)); c.append(sy);
+  c.insertAdjacentHTML('beforeend', `<h2>${cleared ? 'Level cleared!' : "Time's up!"}</h2>
+    <div class="tip">Level ${G.lv + 1} · ${L.name}${newBest ? ' · <b style="color:#facc15">new best!</b>' : ''}</div>
+    <div class="sc">${G.score}</div>
+    <div class="stats"><div><b>${G.p}/${L.puzzles}</b><small>graphs</small></div><div><b>${acc}%</b><small>accuracy</small></div>
+    <div><b>${cleared ? Math.round(G.tLeft) + ' s' : '0 s'}</b><small>time left${tb ? ` (+${tb})` : ''}</small></div><div><b>${G.bestStreak}</b><small>best streak</small></div></div>
+    <div class="btns"></div>
+    <div class="tip">${cleared ? (G.lv < 2 ? 'Ready for a harder level?' : 'Dijkstra would be proud.') : 'Tip: a distance changes only if d(u) + w is strictly smaller than what the vertex has now.'}</div>`);
+  const btns = c.querySelector('.btns');
+  const mk = (t, cls, f) => { const b = document.createElement('button'); b.className = 'btn' + (cls ? ' ' + cls : ''); b.textContent = t; b.onclick = () => { $('#result').classList.remove('on'); f(); }; btns.append(b); };
+  if (cleared && G.lv < 2) mk(`Next: Level ${G.lv + 2} · ${LEVELS[G.lv + 1].name}`, '', () => startLevel(G.lv + 1));
+  mk('Play again', cleared && G.lv < 2 ? 'alt' : '', () => startLevel(G.lv));
+  mk('Menu', 'alt', home);
+  $('#result').classList.add('on');
+}
+
+/* =============== clock & pause =============== */
+function tick(now){
+  if (G.running && !G.over){ G.tLeft -= (now - G.last) / 1000; if (G.tLeft <= 0) timeUp(); updateHud(); }
+  G.last = now; requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+$('#pauseBtn').onclick = () => { if (G.over) return; G.wasRunning = G.running; G.running = false; $('#pause').classList.add('on'); };
+$('#resume').onclick = () => { $('#pause').classList.remove('on'); if (G.wasRunning){ G.running = true; G.last = performance.now(); } };
+$('#quit').onclick = () => { $('#pause').classList.remove('on'); G.over = true; G.running = false; clearTimeout(G.auto); home(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.running) $('#pauseBtn').onclick(); });
+
+home();
+window.DijkstraRush = {G, LEVELS, makeGraph, dijkstra, tap, done, startLevel};
+})();
+</script>
+</body>
+</html>
