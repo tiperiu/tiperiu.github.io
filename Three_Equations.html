@@ -1,1 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Three Equations</title>
+<style>
+:root{--bg:#1f2430;--panel:#2a3142;--ink:#fff;--mute:#a9b0c2;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b;--accent:#4f7cff;--x:#facc15;--y:#38bdf8;--z:#f472b6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:19px;margin:0}
+h1 span{color:var(--z)}
+.hr{display:flex;align-items:center;gap:8px}
+.stats{font-size:12px;color:var(--mute);text-align:right;line-height:1.3;white-space:nowrap}
+.howbtn{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--warn);background:transparent;color:var(--warn);font-size:19px;font-weight:900;padding:0}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 4px}
+.levels button{border:2px solid #3a4359;background:var(--panel);color:var(--ink);border-radius:10px;padding:6px 2px;font-size:14px;font-weight:700}
+.levels button.on{border-color:var(--warn);background:#3a3420}
+.info{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin:0 2px 3px}
+.info b{color:#fff}
+.board{flex:1;min-height:120px;overflow-y:auto;background:var(--panel);border-radius:14px;padding:6px 8px;display:flex;flex-direction:column}
+.hist{margin-top:auto}
+.hsys{font-size:14px;color:#aeb5c6;line-height:1.35;border-left:3px solid #4a5370;padding-left:8px;margin:2px auto;width:fit-content}
+.hop{text-align:center;font-size:13px;color:var(--warn);font-weight:700;padding:1px 0 3px}
+.hop::before{content:"↓ "}
+.cur{margin-top:4px}
+.eq{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:10px;border:2px solid transparent;font-size:min(6.2vw,26px);font-weight:900;font-variant-numeric:tabular-nums;justify-content:center;cursor:pointer;white-space:nowrap}
+.eq .lab{font-size:13px;color:var(--mute);font-weight:700;min-width:26px}
+.eq.sel{border-color:var(--warn);background:rgba(245,158,11,.08)}
+.eq.other{border-color:#5b6478;border-style:dashed}
+.eq.done{color:var(--good)}
+.cur.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.vx{color:var(--x)}.vy{color:var(--y)}.vz{color:var(--z)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;font-size:.6em;line-height:1.05;vertical-align:middle;margin:0 .06em}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 .12em}
+.msg{min-height:22px;font-size:15px;font-weight:700;text-align:center;margin:4px 0 2px}
+.msg.good{color:var(--good)}.msg.bad{color:var(--bad)}.msg.hint{color:var(--warn)}
+.compose{display:flex;align-items:center;justify-content:center;gap:6px;font-size:18px;font-weight:800;min-height:38px;background:#161a23;border-radius:10px;margin:3px 0 5px;padding:3px 8px;flex-wrap:wrap}
+.compose .tg{border:0;border-radius:8px;padding:4px 9px;font-weight:800;font-size:15px;background:#3a4359;color:#fff}
+.compose .tg.on{background:var(--warn);color:#1f2430}
+.compose .tg.oj{background:#e5e7eb;color:#1f2430}
+.compose .val{color:#cfe0ff}
+.compose .sm{color:var(--mute);font-weight:600;font-size:13px}
+.ops{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ops button{border:0;border-radius:12px;height:min(11vw,46px);font-size:min(6.5vw,26px);font-weight:900;color:#1f2430;background:#e5e7eb;box-shadow:0 3px 0 #9ca3af;padding:0}
+.ops button.wide{font-size:min(3.4vw,13.5px);background:#a78bfa;box-shadow:0 3px 0 #6d4fd1;color:#1f1240}
+.ops button.on{background:var(--warn);box-shadow:0 3px 0 #8a5603}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.pad button{border:0;border-radius:12px;height:min(10.5vw,44px);font-size:min(6.5vw,25px);font-weight:900;color:#fff;background:linear-gradient(180deg,#4f7cff,#3557d1);box-shadow:0 3px 0 #233a94;padding:0}
+.pad button.gray{background:linear-gradient(180deg,#5b6478,#444c5e);box-shadow:0 3px 0 #2c3140;font-size:min(4.2vw,17px)}
+.pad button.apply{grid-column:span 3;background:linear-gradient(180deg,#22c55e,#169a47);box-shadow:0 3px 0 #0f6b31;font-size:min(5vw,20px)}
+.pad button:active,.ops button:active{transform:translateY(2px);box-shadow:none}
+.overlay{position:fixed;inset:0;background:rgba(15,18,26,.9);display:none;align-items:center;justify-content:center;padding:14px;z-index:5;overflow:auto}
+.overlay.show{display:flex}
+.card{background:var(--panel);border-radius:18px;padding:18px 14px;max-width:440px;width:100%;text-align:center;margin:auto 0}
+.card h2{margin:0;font-size:26px;color:var(--good)}
+.card .stars{font-size:38px;letter-spacing:6px;margin:4px 0}
+.card .sub{color:var(--mute);font-size:15px;line-height:1.5}
+.card .check{margin-top:10px;font-size:15px;font-weight:700;line-height:1.55}
+.card .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.card .row button,.btnfull{border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:800}
+.again,.btnfull{background:var(--warn);color:#1f2430}.menu{background:#3a4359;color:#fff}
+.help .card{text-align:left;font-size:15px;line-height:1.5}
+.help h3{margin:0 0 6px;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>Three <span>Equations</span></h1><div class="hr"><div class="stats" id="stats"></div><button class="howbtn" id="howbtn">?</button></div></header>
+  <div class="levels" id="levels"><button data-l="1" class="on">Easy</button><button data-l="2">Medium</button><button data-l="3">Hard</button></div>
+  <div class="info"><span>Moves: <b id="mv">0</b> · Goal: <b id="par">0</b></span><span>⏱ <b id="clock">0.0</b> s</span></div>
+  <div class="board" id="board"><div class="hist" id="hist"></div><div class="cur" id="cur"></div></div>
+  <div class="msg" id="msg"></div>
+  <div class="compose" id="compose"></div>
+  <div class="ops" id="ops">
+    <button data-o="mul">×</button><button data-o="div">÷</button><button data-o="plus">+ eq</button><button data-o="minus">− eq</button><button data-o="plug" class="wide">Plug in</button>
+  </div>
+  <div class="pad" id="pad">
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button class="gray" data-k="back">⌫</button>
+    <button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button class="gray" data-k="sign">±</button>
+    <button data-k="9">9</button><button data-k="0">0</button><button class="gray" data-k="frac">a/b</button><button class="gray" data-k="clear">Clear</button><button class="gray" data-k="new">New</button>
+    <button class="gray" data-k="hint">Hint</button><button class="gray" data-k="undo">Undo</button><button class="apply" data-k="apply">Apply ✓</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov"><div class="card">
+  <h2>🎉 Solved!</h2><div class="stars" id="ovstars"></div><div class="sub" id="ovs"></div>
+  <div class="check" id="ovcheck"></div>
+  <div class="row"><button class="again" id="next">Next system</button><button class="menu" id="close">See my steps</button></div>
+</div></div>
+
+<div class="overlay help" id="helpov"><div class="card"><h3>How to play</h3>
+<p style="margin:0 0 8px"><b>Goal:</b> turn the three equations into <b><span class="vx">x</span> = …</b>, <b><span class="vy">y</span> = …</b> and <b><span class="vz">z</span> = …</b> by <b>elimination</b>. Every move keeps all three equations true.</p>
+1. Tap equation <b>(1)</b>, <b>(2)</b> or <b>(3)</b> to choose which one to change.<br>
+2. <b>×</b> or <b>÷</b> multiplies or divides both sides of it by a number.<br>
+3. <b>+ eq</b> / <b>− eq</b> adds or subtracts <i>another</i> equation. Pick which one with the white button, and type a number first to use, for example, 2 × that equation.<br>
+4. Press <b>Apply ✓</b>.<br><br>
+<b>The plan:</b> make letters disappear until one equation has a single letter, like <b>3<span class="vz">z</span> = 12</b>. Divide to get <b><span class="vz">z</span> = 4</b>, then press <b>Plug in</b>: 4 goes in place of <span class="vz">z</span> in the other equations. Repeat!<br><br>
+<b>Hint</b> suggests a move, <b>Undo</b> takes one back, <b>New</b> gives a new system. Try to match the <b>Goal</b> number of moves for ★★★.
+<button class="btnfull" id="helpok" style="width:100%;margin-top:12px">Let's go!</button></div></div>
+
+<script>
+// ---------- fractions ----------
+const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
+function F(n,d=1){if(d<0){n=-n;d=-d}const k=g(n,d);return {n:n/k,d:d/k}}
+const add=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d),sub=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d),mul=(a,b)=>F(a.n*b.n,a.d*b.d),div=(a,b)=>F(a.n*b.d,a.d*b.n);
+const Z=F(0),ONE=F(1),isZ=a=>a.n===0,isOne=a=>a.n===1&&a.d===1,eqF=(a,b)=>a.n===b.n&&a.d===b.d,neg=a=>F(-a.n,a.d),absF=a=>F(Math.abs(a.n),a.d),isInt=a=>a.d===1;
+const fS=v=>(v.d===1?String(v.n):`${v.n}/${v.d}`).replace('-','−');
+const VARS=['x','y','z'];
+// equation: {c:[Fx,Fy,Fz], r:F}  meaning cx*x + cy*y + cz*z = r
+const E=(a,b,c,r)=>({c:[F(a),F(b),F(c)],r:F(r)});
+const eMul=(e,k)=>({c:e.c.map(v=>mul(v,k)),r:mul(e.r,k)});
+const eAdd=(e,f,k)=>({c:e.c.map((v,i)=>add(v,mul(k,f.c[i]))),r:add(e.r,mul(k,f.r))});
+const supp=e=>e.c.reduce((s,v)=>s+(isZ(v)?0:1),0);
+function solvedEq(e){if(supp(e)!==1)return null;const v=e.c.findIndex(q=>!isZ(q));return isOne(e.c[v])?{v,val:e.r}:null}
+function isSolved(st){const s=st.map(solvedEq);return s.every(Boolean)&&new Set(s.map(q=>q.v)).size===3}
+function det3(st){const m=st.map(e=>e.c);const t=(a,b,c)=>mul(mul(a,b),c);
+ let d=sub(t(m[0][0],m[1][1],m[2][2]),t(m[0][0],m[1][2],m[2][1]));d=sub(d,sub(t(m[0][1],m[1][0],m[2][2]),t(m[0][1],m[1][2],m[2][0])));
+ return add(d,sub(t(m[0][2],m[1][0],m[2][1]),t(m[0][2],m[1][1],m[2][0])))}
+// moves: {t:'mul'|'div',i,k} {t:'comb',i,j,k}  (i) + k*(j)   {t:'plug',i}  plug the solved equation i into every other equation that has its letter
+function apply(st,mv){const s=st.map(e=>({c:[...e.c],r:e.r}));let label='';const n=`(${mv.i+1})`;
+ if(mv.t==='mul'||mv.t==='div'){if(isZ(mv.k))return {err:mv.t==='div'?'You can never divide by 0!':'Multiplying by 0 wipes out the equation (0 = 0)!'};
+  const k=mv.t==='mul'?mv.k:div(ONE,mv.k);if(isOne(k))return {err:'That changes nothing.'};s[mv.i]=eMul(s[mv.i],k);label=`${n} ${mv.t==='mul'?'×':'÷'} ${mv.k.n<0?'('+fS(mv.k)+')':fS(mv.k)}`}
+ else if(mv.t==='comb'){if(mv.j===mv.i)return {err:'Pick the other equation to add.'};if(isZ(mv.k))return {err:'Type a number first.'};s[mv.i]=eAdd(s[mv.i],s[mv.j],mv.k);
+  const A=absF(mv.k);label=`${n} ${mv.k.n<0?'−':'+'} ${isOne(A)?'':fS(A)+' × '}(${mv.j+1})`}
+ else if(mv.t==='plug'){let src=mv.i;let so=solvedEq(s[src]);
+  if(!so){src=[0,1,2].find(q=>{const z=solvedEq(s[q]);return z&&s.some((e,w)=>w!==q&&!isZ(e.c[z.v]))});if(src===undefined)return {err:'First get an equation like x = 3 (only one letter, with nothing in front of it).'};so=solvedEq(s[src])}
+  const tg=[0,1,2].filter(w=>w!==src&&!isZ(s[w].c[so.v]));if(!tg.length)return {err:'The other equations don’t have that letter any more.'};
+  tg.forEach(w=>{const k=s[w].c[so.v];s[w]={c:s[w].c.map((v,i)=>i===so.v?Z:v),r:sub(s[w].r,mul(k,so.val))}});
+  label=`Plug ${VARS[so.v]} = ${fS(so.val)} into ${tg.map(w=>'('+(w+1)+')').join(' and ')}`}
+ for(const e of s)if(supp(e)===0)return {err:'That would make an equation lose all its letters. Try something else.'};
+ if(isZ(det3(s)))return {err:'That would make the equations say the same thing twice. Try something else.'};
+ return {st:s,label}}
+// ---------- strategy ----------
+function cands(st){if(isSolved(st))return [];const out=[];
+ // 1) plug any solved equation; 2) divide single-letter equations
+ for(let i=0;i<3;i++){const so=solvedEq(st[i]);if(so&&st.some((e,w)=>w!==i&&!isZ(e.c[so.v])))out.push({t:'plug',i})}
+ for(let i=0;i<3;i++){if(supp(st[i])===1){const v=st[i].c.findIndex(q=>!isZ(q));if(!isOne(st[i].c[v]))out.push({t:'div',i,k:st[i].c[v]})}}
+ if(out.length)return out;
+ for(let i=0;i<3;i++)for(let j=0;j<3;j++){if(i===j)continue;const si=supp(st[i]);
+  for(let v=0;v<3;v++){const ti=st[i].c[v],tj=st[j].c[v];if(isZ(ti)||isZ(tj))continue;
+   // the combination must not make (i) longer
+   const q=div(ti,tj),res=eAdd(st[i],st[j],neg(q));if(supp(res)>si-1&&supp(res)>=si)continue;
+   if(isInt(q))out.push({t:'comb',i,j,k:neg(q)});
+   else if(isInt(ti)&&isInt(tj)){out.push({t:'mul',i,k:F(Math.abs(tj.n)/g(ti.n,tj.n))})}
+   else out.push({t:'comb',i,j,k:neg(q)})}}
+ return out}
+const skey=st=>st.map(e=>e.c.map(fS).join(',')+'='+fS(e.r)).join('|');
+let NODE_CAP=Infinity;
+function solve(st,maxD,cap=NODE_CAP){// iterative deepening: fewest moves, and the first move of such a solution
+ const fail=new Map();let nodes=0;
+ const lb=s=>{let a=0,u=0;for(const e of s){a+=supp(e)-1;if(supp(e)===1&&!solvedEq(e))u++}return Math.ceil(a/2)+u};
+ function within(s,d){if(++nodes>cap)throw 'cap';if(isSolved(s))return true;if(d<=0||lb(s)>d)return false;const k=skey(s);if((fail.get(k)??-1)>=d)return false;
+  for(const mv of cands(s)){const r=apply(s,mv);if(!r.err&&within(r.st,d-1))return true}fail.set(k,d);return false}
+ if(isSolved(st))return {cost:0,move:null};
+ try{for(let D=Math.max(1,lb(st));D<=maxD;D++)for(const mv of cands(st)){const r=apply(st,mv);if(!r.err&&within(r.st,D-1))return {cost:D,move:mv,nodes}}}catch(e){if(e!=='cap')throw e;return {cost:Infinity,move:null,capped:true,nodes}}
+ return {cost:Infinity,move:null,nodes}}
+const GEN_CAP=30000;
+// ---------- generators ----------
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
+function gen(lv){for(let t=0;t<400;t++){const sol=lv===1?[rnd(1,6),rnd(1,6),rnd(1,6)]:[rnd(-4,7),rnd(-4,7),rnd(-4,7)];
+  if(lv>1&&sol.some(v=>v===0)&&Math.random()<.7)continue;
+  const pool=lv===1?[0,1,1,1,1,-1,-1]:lv===2?[0,1,1,-1,2,-2,3,1,-1]:[-5,-4,-3,-2,-1,1,2,3,4,5,6,2,-2,3,0];
+  const rows=[0,1,2].map(()=>[0,1,2].map(()=>pick(pool)));
+  if(rows.some(r=>r.filter(v=>v).length<2))continue;
+  if(lv===1&&rows.every(r=>r.filter(v=>v).length===2))continue;
+  if(lv===3&&rows.flat().filter(v=>Math.abs(v)===1).length>2)continue;
+  const st=rows.map(r=>E(r[0],r[1],r[2],r[0]*sol[0]+r[1]*sol[1]+r[2]*sol[2]));
+  if(isZ(det3(st)))continue;
+  const lim=lv===1?9:lv===2?11:13;const s=solve(st,lim,GEN_CAP);if(s.cost===Infinity)continue;
+  return {sys:st,sol,par:s.cost}}
+ return {sys:[E(1,1,1,6),E(1,-1,1,2),E(1,1,-1,0)],sol:[1,2,3],par:6}}
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function fH(a){if(a.d===1)return String(a.n).replace('-','−');return `${a.n<0?'−':''}<span class="frac"><span>${Math.abs(a.n)}</span><span>${a.d}</span></span>`}
+const LET=['<span class="vx">x</span>','<span class="vy">y</span>','<span class="vz">z</span>'];
+function eqH(e){let h='';e.c.forEach((k,v)=>{if(isZ(k))return;const A=absF(k),body=(isOne(A)?'':fH(A))+LET[v];h+=h===''?(k.n<0?'−':'')+body:(k.n<0?' − ':' + ')+body});return `${h||'0'} = ${fH(e.r)}`}
+// ---------- state ----------
+let level=1,st,orig,sol,hist=[],moves=0,par=0,sel=0,oj=1,op='',val='',t0=0,timer=0,hints=0,solved=false;
+const store={get(k,v){try{const x=localStorage.getItem('sys3_'+k);return x===null?v:JSON.parse(x)}catch(e){return v}},set(k,v){try{localStorage.setItem('sys3_'+k,JSON.stringify(v))}catch(e){}}};
+let stats=store.get('stats',{solved:0,stars:0,perfect:0});
+function showStats(){$('#stats').innerHTML=`Solved ${stats.solved}<br>★ ${stats.stars} · Perfect ${stats.perfect}`}
+const others=i=>[0,1,2].filter(q=>q!==i);
+function setSel(i){sel=i;if(oj===sel)oj=others(sel)[0]}
+function render(){$('#hist').innerHTML=hist.map(h=>`<div class="hsys">${h.st.map(e=>`<div>${eqH(e)}</div>`).join('')}</div><div class="hop">${h.label}</div>`).join('');
+ const comb=op==='plus'||op==='minus';
+ $('#cur').innerHTML=st.map((e,k)=>`<div class="eq ${sel===k&&!solved?'sel':''} ${comb&&oj===k&&!solved?'other':''} ${solvedEq(e)?'done':''}" data-i="${k}"><span class="lab">(${k+1})</span><span>${eqH(e)}</span></div>`).join('');
+ $$('.eq').forEach(x=>x.addEventListener('pointerdown',e=>{e.preventDefault();const i=+x.dataset.i;if(comb&&i!==sel&&!solved){oj=i}else setSel(i);render()}));
+ $('#mv').textContent=moves;$('#par').textContent=par;$('#board').scrollTop=1e9;
+ const tg=[0,1,2].map(i=>`<button class="tg ${sel===i?'on':''}" data-t="${i}">(${i+1})</button>`).join('');const v=(val||'').replace('-','−');let comp;
+ if(!op)comp=`Change ${tg} <span class="sm">pick an operation</span>`;
+ else if(comb)comp=`<button class="tg on" data-t="${sel}">(${sel+1})</button> <span>${op==='plus'?'+':'−'}</span> <span class="val">${v||'1'}</span> × ${others(sel).map(j=>`<button class="tg ${oj===j?'oj':''}" data-j="${j}">(${j+1})</button>`).join('')}`;
+ else comp=`${tg} <span>${op==='mul'?'×':'÷'}</span> <span class="val">${v||'_'}</span> <span class="sm">both sides</span>`;
+ $('#compose').innerHTML=comp;
+ $$('#compose .tg').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.dataset.j!==undefined)oj=+b.dataset.j;else if(!comb)setSel(+b.dataset.t);render()}));
+ $$('#ops button').forEach(b=>b.classList.toggle('on',b.dataset.o===op))}
+function say(t,c){$('#msg').innerHTML=t;$('#msg').className='msg '+(c||'')}
+function shake(){const c=$('#cur');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
+function newGame(){const G=gen(level);st=G.sys;orig=G.sys.map(e=>({c:[...e.c],r:e.r}));sol=G.sol;par=G.par;hist=[];moves=0;hints=0;setSel(0);op='';val='';solved=false;
+ t0=performance.now();clearInterval(timer);timer=setInterval(()=>$('#clock').textContent=((performance.now()-t0)/1000).toFixed(1),100);
+ say('Make letters disappear until you get x = …, y = …, z = …');render()}
+function parseVal(){const t=val;if(t===''||t==='-'||t.endsWith('/'))return null;const [p,q]=t.split('/');if(q!==undefined&&+q===0)return 'z';return F(+p,q===undefined?1:+q)}
+function buildMove(){if(!op)return {err:'Pick an operation first.'};
+ if(op==='plus'||op==='minus'){const k=val===''||val==='-'?F(val==='-'?-1:1):parseVal();if(k===null||k==='z')return {err:'Type a number (or nothing for 1).'};return {t:'comb',i:sel,j:oj,k:op==='minus'?neg(k):k}}
+ const k=parseVal();if(k===null)return {err:'Type a number.'};if(k==='z')return {err:'A fraction can’t have 0 on the bottom!'};return {t:op,i:sel,k}}
+function doMove(mv){if(solved)return;if(mv.err){say(mv.err,'bad');shake();return}const r=apply(st,mv);if(r.err){say(r.err,'bad');shake();return}
+ hist.push({st,label:r.label});st=r.st;moves++;op='';val='';
+ if(isSolved(st))win();else{say('Good, all three equations are still true. Keep going!','good');render()}}
+function bestMove(){const s=solve(st,16,150000);if(s.move)return s.move;// fallback if the search gives up: any useful move
+ for(const mv of cands(st)){const r=apply(st,mv);if(!r.err)return mv}return null}
+function moveToUI(m){setSel(m.i);val='';
+ if(m.t==='comb'){op=m.k.n<0?'minus':'plus';oj=m.j;const A=absF(m.k);val=isOne(A)?'':(A.d===1?String(A.n):`${A.n}/${A.d}`)}
+ else if(m.t==='mul'||m.t==='div'){op=m.t;val=m.k.d===1?String(m.k.n):`${m.k.n}/${m.k.d}`}
+ else op=''}
+function hintText(m){const n=`(${m.i+1})`;
+ if(m.t==='plug'){const so=solvedEq(st[m.i]);return `You know ${LET[so.v]} = ${fH(so.val)}. Press <b>Plug in</b> to put it in the other equations.`}
+ if(m.t==='comb')return `Try <b>${n} ${m.k.n<0?'−':'+'} ${isOne(absF(m.k))?'':fS(absF(m.k))+' × '}(${m.j+1})</b>. That makes a letter disappear!`;
+ if(m.t==='mul')return `Try <b>${n} × ${fS(m.k)}</b> so a letter can be cancelled next.`;
+ return `Try <b>${n} ÷ ${m.k.n<0?'('+fS(m.k)+')':fS(m.k)}</b> to get the letter alone.`}
+function key(k){if(solved&&k!=='new')return;
+ if(k==='new'){newGame();return}
+ if(k==='clear'){op='';val='';render();return}
+ if(k==='back'){val=val.slice(0,-1);render();return}
+ if(k==='undo'){if(!hist.length)return;const h=hist.pop();st=h.st;moves++;say('Undone. (Undo counts as a move.)');render();return}
+ if(k==='hint'){const m=bestMove();hints++;if(m){moveToUI(m);say('Hint: '+hintText(m),'hint')}render();return}
+ if(k==='apply'){doMove(buildMove());return}
+ if(!op){say('Pick an operation first.','bad');return}
+ if(k==='sign'){val=val.startsWith('-')?val.slice(1):'-'+val;render();return}
+ if(k==='frac'){if(!/[0-9]$/.test(val)||val.includes('/'))return;val+='/';render();return}
+ if(/^[0-9]$/.test(k)){if(val.replace(/[-/]/g,'').length>=6)return;val=(val==='0'?'':val==='-0'?'-':val)+k;render()}}
+$$('#ops button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(solved)return;const o=b.dataset.o;
+ if(o==='plug'){doMove({t:'plug',i:sel});return}op=o;if((op==='plus'||op==='minus')&&oj===sel)oj=others(sel)[0];render()}));
+$$('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();key(b.dataset.k)}));
+document.addEventListener('keydown',e=>{if(e.key==='Enter')key('apply');else if(e.key==='Backspace')key('back');else if(/^[0-9]$/.test(e.key))key(e.key)});
+function win(){solved=true;clearInterval(timer);render();const secs=(performance.now()-t0)/1000;
+ const s3=moves<=par&&hints===0?3:moves<=par+1?2:1;stats.solved++;stats.stars+=s3;if(s3===3)stats.perfect++;store.set('stats',stats);showStats();
+ const val3=[0,1,2].map(v=>st.map(solvedEq).find(q=>q.v===v).val);
+ $('#ovstars').textContent='★'.repeat(s3)+'☆'.repeat(3-s3);
+ $('#ovs').innerHTML=`<b style="color:#fff;font-size:22px">${val3.map((q,v)=>`${LET[v]} = ${fH(q)}`).join(', &nbsp;')}</b><br>${moves} move${moves===1?'':'s'} (goal: ${par}) · ${secs.toFixed(1)} s${hints?` · ${hints} hint${hints>1?'s':''}`:''}`;
+ $('#ovcheck').innerHTML='Check in the original equations:<br>'+orig.map((e,k)=>{const l=e.c.reduce((s,c,v)=>add(s,mul(c,val3[v])),Z);
+  return `<span style="color:var(--mute);font-weight:600">(${k+1}) ${eqH(e)}</span><br>${fH(l)} = ${fH(e.r)} ${eqF(l,e.r)?'✔':'✘'}`}).join('<br>');
+ setTimeout(()=>{if(solved)$('#ov').classList.add('show')},500)}
+$('#howbtn').onclick=()=>$('#helpov').classList.add('show');
+$('#helpok').onclick=()=>{$('#helpov').classList.remove('show');store.set('seen',1)};
+$$('#levels button').forEach(b=>b.onclick=()=>{level=+b.dataset.l;$$('#levels button').forEach(x=>x.classList.toggle('on',x===b));newGame()});
+$('#next').onclick=()=>{$('#ov').classList.remove('show');newGame()};
+$('#close').onclick=()=>{$('#ov').classList.remove('show');say('Solved! Press New for another system.','good')};
+showStats();newGame();if(!store.get('seen',0))$('#helpov').classList.add('show');
+</script>
+</body>
+</html>
 
