@@ -1,27 +1,78 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Hyperlink Example</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Alexis's Math Games</title>
+<style>
+:root{--bg:#1f2430;--panel:#2a3142;--ink:#fff;--mute:#a9b0c2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom))}
+.hero{text-align:center;padding:10px 0 6px}
+.hero h1{margin:0;font-size:30px;letter-spacing:.3px}
+.hero h1 .a{background:linear-gradient(90deg,#facc15,#f472b6,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.filters{display:flex;gap:6px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters button{flex:none;border:2px solid #3a4359;background:var(--panel);color:#fff;border-radius:20px;padding:7px 14px;font-size:14px;font-weight:800}
+.filters button.on{border-color:#facc15;background:#3a3420}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin:18px 4px 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{position:relative;display:flex;gap:14px;align-items:center;text-decoration:none;color:#fff;border-radius:20px;padding:14px;overflow:hidden;
+ background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 6px 0 rgba(0,0,0,.28),0 10px 24px rgba(0,0,0,.25);transition:transform .12s}
+.card:active{transform:translateY(4px) scale(.99);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.card::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.10)}
+.icon{flex:none;width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.txt{flex:1;min-width:0;position:relative;z-index:1}
+.txt b{display:block;font-size:19px;line-height:1.2}
+.txt span{display:block;font-size:13.5px;line-height:1.35;opacity:.92;margin-top:3px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.tags i{font-style:normal;font-size:11px;font-weight:800;background:rgba(0,0,0,.22);border-radius:10px;padding:3px 8px}
+.go{flex:none;font-size:22px;opacity:.8;position:relative;z-index:1}
+.hidden{display:none}
+footer{text-align:center;color:#6b7386;font-size:12px;margin-top:26px}
+</style>
 </head>
 <body>
-
-  <!-- Basic link to an external website -->
-  <p>  <a href="https://tiperiu.github.io/prime_factor_race.html"> Prime Factor Race  </a> </p>
-
-  
-  <p>  <a href="https://tiperiu.github.io/divisible_game.html">  Divisible Game </a> </p>
-
-  <p>  <a href="https://tiperiu.github.io/times_tables_race.html">  Time Table Race </a> </p>
-
-   <p>  <a href="https://tiperiu.github.io/fraction_reducer.html">  Fraction Reducer </a> </p>
-
-   <p>  <a href="https://tiperiu.github.io/equation_solver.html">  Equation Solver </a> </p>
-
-  <p>  <a href="https://tiperiu.github.io/system_solver.html">  System Solver </a> </p>
-
-  <p>  <a href="https://tiperiu.github.io/Hexa_Ball.html">  Hexa-Ball </a> </p>
-  
-
+<div class="wrap">
+  <div class="hero">
+    <h1><span class="a">Math Games</span> 🎮</h1>
+    <p>Pick a game and beat your best score!</p>
+  </div>
+  <div class="filters" id="filters">
+    <button data-f="all" class="on">All</button>
+    <button data-f="mult">✖️ Multiplication</button>
+    <button data-f="fact">🔢 Factors</button>
+    <button data-f="frac">➗ Fractions</button>
+    <button data-f="eq">⚖️ Equations</button>
+  </div>
+  <div id="list"></div>
+  <footer>Works best on a phone · scores are saved on this device</footer>
+</div>
+<script>
+const GAMES=[
+ {s:'mult',file:'times_tables_race.html',icon:'7×8',title:'Times Tables Race',desc:'How many 1-digit multiplications can you do in 30 seconds? Reverse mode too: 56 = ? × ?',tags:['30 s','Reverse mode'],c:['#f97316','#dc2626']},
+ {s:'mult',file:'hexa_ball.html',icon:'⬡',title:'Hexa Ball ×',desc:'Solve the green side before the ball hits it. It gets faster every time!',tags:['5 levels','3 lives','Leaderboard'],c:['#22c55e','#0f766e']},
+ {s:'fact',file:'prime_factor_race.html',icon:'2·3',title:'Prime Factor Race',desc:'Break a number into 2, 3, 5, 7 and 11 before the clock runs out.',tags:['Timer','3 levels'],c:['#6366f1','#4338ca']},
+ {s:'fact',file:'divisible_game.html',icon:'÷?',title:'Is It Divisible?',desc:'Is this big number divisible by 2, 3, 4, 5, 6 or 9? Use the divisibility rules!',tags:['Timer','3 levels'],c:['#0ea5e9','#1d4ed8']},
+ {s:'fact',file:'gcd_lcm.html',icon:'GCD',title:'GCD & LCM',desc:'Build the greatest common divisor or the least common multiple from prime factors.',tags:['2 modes','3 levels','3 lives'],c:['#a855f7','#7e22ce']},
+ {s:'frac',file:'fraction_reducer.html',icon:'⁶⁄₉',title:'Fraction Reducer',desc:'Divide top and bottom by 2, 3 or 5 until the fraction can’t be reduced any more.',tags:['Timer','3 levels'],c:['#ec4899','#be185d']},
+ {s:'eq',file:'equation_solver.html',icon:'x=?',title:'Balance the Equation',desc:'Do the same thing to both sides until you get x = a number.',tags:['Hint','Goal & stars'],c:['#f59e0b','#b45309']},
+ {s:'eq',file:'system_solver.html',icon:'x,y',title:'Two Equations',desc:'Solve a system with two unknowns by elimination or substitution.',tags:['2 methods','Graph','Goal & stars'],c:['#14b8a6','#0369a1']},
+ {s:'eq',file:'three_equations.html',icon:'xyz',title:'Three Equations',desc:'Three equations, three unknowns: eliminate letters until you find x, y and z.',tags:['Elimination','Goal & stars'],c:['#e11d48','#7c3aed']}];
+const SECT={mult:'✖️ Multiplication',fact:'🔢 Factors & divisibility',frac:'➗ Fractions',eq:'⚖️ Equations'};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let filter='all';try{filter=localStorage.getItem('hub_filter')||'all'}catch(e){}
+function render(){$('#list').innerHTML=Object.keys(SECT).filter(s=>filter==='all'||filter===s).map(s=>
+  `<h2>${SECT[s]}</h2><div class="grid">`+GAMES.filter(g=>g.s===s).map(g=>
+   `<a class="card" href="${g.file}" style="--c1:${g.c[0]};--c2:${g.c[1]}"><div class="icon"${[...g.icon].length===1?' style="font-size:40px"':''}>${esc(g.icon)}</div><div class="txt"><b>${esc(g.title)}</b><span>${esc(g.desc)}</span><div class="tags">${g.tags.map(t=>`<i>${esc(t)}</i>`).join('')}</div></div><div class="go">›</div></a>`).join('')+'</div>').join('');
+ document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('on',b.dataset.f===filter))}
+function $(s){return document.querySelector(s)}
+document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;try{localStorage.setItem('hub_filter',filter)}catch(e){}render()});
+render();
+</script>
 </body>
 </html>
