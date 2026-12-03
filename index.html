@@ -52,15 +52,15 @@ h1 span{color:var(--warn)}
 <script>
 // c1/c2 = gradient, c3 = the darker 3D edge (same button style as the game keypads)
 const GAMES=[
- {s:'mult',file:'times_tables_race.html',icon:'7×8',title:'Times Tables Race',desc:'How many in 30 s? Reverse mode too.',c:['#fb923c','#ea580c','#9a3412']},
- {s:'mult',file:'hexa_ball.html',icon:'⬡',big:1,title:'Hexa Ball ×',desc:'Beat the ball to the green side.',c:['#22c55e','#169a47','#0f6b31']},
- {s:'fact',file:'prime_factor_race.html',icon:'2·3·5',title:'Prime Factor Race',desc:'Break a number into primes.',c:['#4f7cff','#3557d1','#233a94']},
- {s:'fact',file:'divisible_game.html',icon:'÷ ?',title:'Is It Divisible?',desc:'By 2, 3, 4, 5, 6 or 9?',c:['#38bdf8','#0b8fc7','#075b80']},
- {s:'fact',file:'gcd_lcm.html',icon:'GCD',title:'GCD & LCM',desc:'Build them from prime factors.',c:['#a78bfa','#7c5ce0','#4c35a8']},
- {s:'frac',file:'fraction_reducer.html',icon:'6⁄9',title:'Fraction Reducer',desc:'Reduce with 2, 3 and 5.',c:['#f472b6','#db2777','#9d174d']},
- {s:'eq',file:'equation_solver.html',icon:'x = ?',title:'Balance the Equation',desc:'Same move on both sides.',c:['#facc15','#d4a90a','#8a6d05'],dark:1},
- {s:'eq',file:'system_solver.html',icon:'x, y',title:'Two Equations',desc:'Elimination or substitution.',c:['#2dd4bf','#0d9488','#115e59']},
- {s:'eq',file:'three_equations.html',icon:'x y z',title:'Three Equations',desc:'Find x, y and z.',c:['#fb7185','#e11d48','#9f1239']}];
+ {s:'mult',file:'Times_Tables_Race.html',icon:'7×8',title:'Times Tables Race',desc:'How many in 30 s? Reverse mode too.',c:['#fb923c','#ea580c','#9a3412']},
+ {s:'mult',file:'Hexa_Ball.html',icon:'⬡',big:1,title:'Hexa Ball ×',desc:'Beat the ball to the green side.',c:['#22c55e','#169a47','#0f6b31']},
+ {s:'fact',file:'Prime_Factor_Race.html',icon:'2·3·5',title:'Prime Factor Race',desc:'Break a number into primes.',c:['#4f7cff','#3557d1','#233a94']},
+ {s:'fact',file:'Divisible_Game.html',icon:'÷ ?',title:'Is It Divisible?',desc:'By 2, 3, 4, 5, 6 or 9?',c:['#38bdf8','#0b8fc7','#075b80']},
+ {s:'fact',file:'GCD_LCM_Game.html',icon:'GCD',title:'GCD & LCM',desc:'Build them from prime factors.',c:['#a78bfa','#7c5ce0','#4c35a8']},
+ {s:'frac',file:'Fraction_Reducer.html',icon:'6⁄9',title:'Fraction Reducer',desc:'Reduce with 2, 3 and 5.',c:['#f472b6','#db2777','#9d174d']},
+ {s:'eq',file:'Equation_Solver.html',icon:'x = ?',title:'Balance the Equation',desc:'Same move on both sides.',c:['#facc15','#d4a90a','#8a6d05'],dark:1},
+ {s:'eq',file:'System_Solver.html',icon:'x, y',title:'Two Equations',desc:'Elimination or substitution.',c:['#2dd4bf','#0d9488','#115e59']},
+ {s:'eq',file:'Three_Equations.html',icon:'x y z',title:'Three Equations',desc:'Find x, y and z.',c:['#fb7185','#e11d48','#9f1239']}];
 const SECT={mult:'× Multiplication',fact:'Factors & divisibility',frac:'Fractions',eq:'Equations'};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let filter='all';try{filter=localStorage.getItem('hub_filter')||'all'}catch(e){}
