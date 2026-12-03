@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>GCD & LCM</title>
+<style>
+:root{--bg:#1f2430;--panel:#2a3142;--ink:#fff;--mute:#a9b0c2;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b;--accent:#4f7cff;
+ --p2:#4f7cff;--p3:#22c55e;--p5:#f59e0b;--p7:#a78bfa;--p11:#f472b6;--p13:#14b8a6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
+.app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:0}
+h1 span{color:var(--warn)}
+.howbtn{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--warn);background:transparent;color:var(--warn);font-size:18px;font-weight:900;padding:0}
+.switch{display:grid;grid-template-columns:1fr 1fr;background:#161a23;border-radius:12px;padding:3px;margin:6px 0 4px}
+.switch button{border:0;border-radius:10px;padding:8px 4px;font-size:15px;font-weight:800;background:transparent;color:var(--mute)}
+.switch button.on{background:var(--accent);color:#fff}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 6px}
+.levels button{border:2px solid #3a4359;background:var(--panel);color:var(--ink);border-radius:10px;padding:5px 2px;font-size:14px;font-weight:700}
+.levels button.on{border-color:var(--warn);background:#3a3420}
+.hud{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--mute);margin:0 2px}
+.hud b{color:#fff;font-size:18px}
+.lives{font-size:18px;letter-spacing:1px}
+.bar{height:10px;background:#161a23;border-radius:6px;overflow:hidden;margin:5px 0 6px;position:relative}
+.bar>div{height:100%;width:100%;background:var(--good);transition:background .3s}
+.bar.low>div{background:var(--bad)}
+.tleft{position:absolute;right:6px;top:-1px;font-size:10px;font-weight:800;color:#fff}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px;position:relative}
+.num{background:var(--panel);border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:10px}
+.num .big{font-size:min(10vw,40px);font-weight:900;min-width:2.6em;text-align:right;font-variant-numeric:tabular-nums}
+.num .eq{color:var(--mute);font-size:22px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:5px;flex:1}
+.chip{min-width:36px;height:36px;padding:0 7px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;border:2px solid currentColor;background:transparent;transition:all .15s}
+.chip.used{color:#fff!important}
+.chip.used.c2{background:var(--p2)}.chip.used.c3{background:var(--p3)}.chip.used.c5{background:var(--p5)}.chip.used.c7{background:var(--p7)}.chip.used.c11{background:var(--p11)}.chip.used.c13{background:var(--p13)}
+.c2{color:var(--p2)}.c3{color:var(--p3)}.c5{color:var(--p5)}.c7{color:var(--p7)}.c11{color:var(--p11)}.c13{color:var(--p13)}
+.pw{font-size:13px;color:var(--mute);width:100%;margin-top:2px}
+.pw sup{font-size:10px}
+.result{background:#161a23;border-radius:14px;padding:10px;text-align:center;font-size:min(6.4vw,26px);font-weight:900;min-height:56px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}
+.result .lab{color:var(--warn)}
+.result .val{color:#fff}
+.result.shake{animation:shake .35s}
+.result.good{background:#173d27}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.msg{min-height:22px;font-size:15px;font-weight:700;text-align:center}
+.msg.good{color:var(--good)}.msg.bad{color:var(--bad)}.msg.info{color:var(--warn)}
+.float{position:absolute;left:50%;top:40%;transform:translateX(-50%);font-size:34px;font-weight:900;pointer-events:none;animation:up .9s forwards}
+@keyframes up{to{transform:translate(-50%,-60px);opacity:0}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:6px}
+.pad button{border:0;border-radius:14px;height:min(13vw,56px);font-size:min(8vw,30px);font-weight:900;color:#fff;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.pad button.f2{background:var(--p2)}.pad button.f3{background:var(--p3)}.pad button.f5{background:var(--p5)}.pad button.f7{background:var(--p7)}.pad button.f11{background:var(--p11)}.pad button.f13{background:var(--p13)}
+.pad button.gray{background:#5b6478;font-size:min(5vw,20px)}
+.pad button.done{background:linear-gradient(180deg,#22c55e,#169a47);grid-column:span 2;font-size:min(5.5vw,22px)}
+.pad button:active{transform:translateY(3px);box-shadow:none}
+.overlay{position:fixed;inset:0;background:rgba(15,18,26,.93);display:none;align-items:center;justify-content:center;padding:14px;z-index:5;overflow:auto}
+.overlay.show{display:flex}
+.card{background:var(--panel);border-radius:18px;padding:18px 14px;max-width:440px;width:100%;text-align:center;margin:auto 0}
+.card h2{margin:0 0 6px;font-size:26px}
+.card .sub{color:var(--mute);font-size:15px;line-height:1.55}
+.card .sub b{color:#fff}
+.card .bigscore{font-size:54px;font-weight:900;color:var(--warn);line-height:1.1}
+.btnfull{width:100%;border:0;border-radius:12px;padding:14px;font-size:18px;font-weight:900;background:var(--good);color:#06240f;margin-top:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.row button{border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;background:#3a4359;color:#fff}
+.help .card{text-align:left;font-size:15px;line-height:1.5}
+.help h2{text-align:center}
+.bests{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:4px 10px;font-size:14px;margin-top:10px;text-align:right}
+.bests div:nth-child(4n+1){text-align:left;color:var(--mute)}
+.bests .h{color:var(--mute);font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>GCD <span>&amp;</span> LCM</h1><button class="howbtn" id="howbtn">?</button></header>
+  <div class="switch" id="modes"><button data-m="gcd" class="on">GCD</button><button data-m="lcm">LCM (LCD)</button></div>
+  <div class="levels" id="levels"><button data-l="1" class="on">Easy</button><button data-l="2">Medium</button><button data-l="3">Hard</button></div>
+  <div class="hud"><span class="lives" id="lives">❤️❤️❤️</span><span>Score <b id="score">0</b></span><span>✔ <b id="solved">0</b></span><span>Best <b id="best">0</b></span></div>
+  <div class="bar" id="bar"><div id="barfill"></div><span class="tleft" id="tleft"></span></div>
+  <div class="main" id="main">
+    <div class="num"><div class="big" id="na"></div><div class="eq">=</div><div class="chips" id="ca"></div></div>
+    <div class="num"><div class="big" id="nb"></div><div class="eq">=</div><div class="chips" id="cb"></div></div>
+    <div class="result" id="result"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="pad" id="pad">
+    <button class="f2" data-k="2">2</button><button class="f3" data-k="3">3</button><button class="f5" data-k="5">5</button>
+    <button class="f7" data-k="7">7</button><button class="f11" data-k="11">11</button><button class="f13" data-k="13">13</button>
+    <button class="gray" data-k="undo">↶ Undo</button><button class="done" data-k="done">Done ✓</button>
+  </div>
+</div>
+
+<div class="overlay show" id="start"><div class="card">
+  <h2>GCD <span style="color:var(--warn)">&amp;</span> LCM</h2>
+  <div class="sub" id="startsub"></div>
+  <button class="btnfull" id="go">▶ Play</button>
+  <div class="row"><button id="helpbtn">? How to play</button><button id="pausehint" disabled style="opacity:.0"></button></div>
+  <div class="bests" id="bests"></div>
+</div></div>
+
+<div class="overlay" id="over"><div class="card">
+  <h2>Game over</h2><div class="bigscore" id="ovscore">0</div><div class="sub" id="ovsub"></div>
+  <button class="btnfull" id="again">↻ Play again</button>
+  <div class="row"><button id="tomenu">☰ Menu</button><button id="ovhelp">? How to play</button></div>
+</div></div>
+
+<div class="overlay help" id="help"><div class="card"><h2>How to play</h2>
+<p>Each number is shown with its <b>prime factors</b>, like 84 = 2 · 2 · 3 · 7.</p>
+<p><b>GCD</b> (greatest common divisor): take the factors the two numbers <b>share</b>. Each shared factor counts as many times as it appears in <i>both</i>.<br>
+84 = 2·2·3·7 and 90 = 2·3·3·5 share one 2 and one 3, so GCD = 2 × 3 = <b>6</b>.</p>
+<p><b>LCM</b> (least common multiple, also the LCD, the lowest common denominator of fractions): take <b>every</b> factor, as many times as it appears in the number that has the most of it.<br>
+84 and 90 → 2·2 · 3·3 · 5 · 7 = <b>1260</b>.</p>
+<p>Tap the factor buttons to build your answer. The chips light up as you use them. <b>Undo</b> removes the last factor. When you are sure, press <b>Done ✓</b>. If the numbers share no factor at all, the GCD is 1: press <b>Done</b> with nothing typed.</p>
+<p>✅ Correct: points. The faster you are, the more you get.<br>❌ Wrong: the clock jumps ahead <b>5 seconds</b>. Fix it and press Done again.<br>⏰ Time runs out: you lose a ❤️. You have 3.</p>
+<button class="btnfull" id="helpok">Got it!</button></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const PR=[2,3,5,7,11,13];
+// level: primes used, max exponent, size limits, seconds per problem, points multiplier
+const LV=[null,
+ {name:'Easy',  primes:[2,3,5,7],          emax:2,max:60,  minF:2,time:40,mult:1,lcmMax:420},
+ {name:'Medium',primes:[2,3,5,7,11],       emax:3,max:200, minF:3,time:35,mult:2,lcmMax:2500},
+ {name:'Hard',  primes:[2,3,5,7,11,13],    emax:4,max:1000,minF:3,time:30,mult:3,lcmMax:20000}];
+const PENALTY=5;
+const store={get(k,v){try{const x=localStorage.getItem('gcd_'+k);return x===null?v:JSON.parse(x)}catch(e){return v}},set(k,v){try{localStorage.setItem('gcd_'+k,JSON.stringify(v))}catch(e){}}};
+let mode=store.get('mode','gcd'),level=store.get('level',1),best=store.get('best',{}),
+    lives=3,score=0,solved=0,cur=null,taps=[],tLeft=0,tMax=0,phase='menu',lastT=0,lock=false;
+const fact=n=>{const f={};for(const p of PR)while(n%p===0){f[p]=(f[p]||0)+1;n/=p}return f};
+const flat=f=>PR.flatMap(p=>Array(f[p]||0).fill(p));
+const gcd=(a,b)=>{while(b)[a,b]=[b,a%b];return a};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function gen(){const L=LV[level];for(let t=0;t<2000;t++){
+  const ea={},eb={};let A=1,B=1;
+  for(const p of L.primes){const pr=p<=3?.7:p<=7?.45:.3;
+   ea[p]=Math.random()<pr?rnd(1,p<=3?L.emax:Math.min(2,L.emax)):0;eb[p]=Math.random()<pr?rnd(1,p<=3?L.emax:Math.min(2,L.emax)):0;
+   A*=p**ea[p];B*=p**eb[p]}
+  if(A===B||A<4||B<4||A>L.max||B>L.max)continue;
+  const fa=flat(fact(A)).length,fb=flat(fact(B)).length;if(fa<L.minF-1||fb<L.minF-1||fa+fb<2*L.minF)continue;
+  const G=gcd(A,B),M=A/G*B;if(mode==='lcm'&&M>L.lcmMax)continue;
+  if(G===1&&Math.random()<.85)continue;              // a GCD of 1 sometimes, but rarely
+  if((A%B===0||B%A===0)&&Math.random()<.7)continue;  // one dividing the other: allowed, but rarely
+  if(mode==='gcd'&&flat(fact(G)).length<(level===1?1:2)&&Math.random()<.6)continue;
+  return {A,B,G,M}}
+ return {A:84,B:90,G:6,M:1260}}
+const target=()=>mode==='gcd'?cur.G:cur.M;
+const prod=()=>taps.reduce((a,b)=>a*b,1);
+function powStr(n){const f=fact(n);const s=PR.filter(p=>f[p]).map(p=>f[p]>1?`${p}<sup>${f[p]}</sup>`:`${p}`).join(' · ');return s||'1'}
+function chipsHTML(n){const f=fact(n),cnt={};taps.forEach(p=>cnt[p]=(cnt[p]||0)+1);
+ return PR.flatMap(p=>[...Array(f[p]||0)].map((_,i)=>`<span class="chip c${p} ${i<(cnt[p]||0)?'used':''}">${p}</span>`)).join('')+`<div class="pw">= ${powStr(n)}</div>`}
+function render(){if(!cur)return;$('#na').textContent=cur.A;$('#nb').textContent=cur.B;$('#ca').innerHTML=chipsHTML(cur.A);$('#cb').innerHTML=chipsHTML(cur.B);
+ const lab=mode==='gcd'?'GCD':'LCM';
+ $('#result').innerHTML=`<span class="lab">${lab} =</span> `+(taps.length?`<span>${[...taps].sort((a,b)=>a-b).join(' × ')}</span>${taps.length>1?` <span class="lab">=</span> <span class="val">${prod()}</span>`:''}`:'<span style="color:#5b6478">tap the factors</span>');
+ hud()}
+function hud(){$('#lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(Math.max(0,3-lives));$('#score').textContent=score;$('#solved').textContent=solved;$('#best').textContent=best[mode+level]||0}
+function bar(){const f=Math.max(0,tLeft/tMax);$('#barfill').style.width=(f*100)+'%';$('#bar').classList.toggle('low',tLeft<=8);$('#tleft').textContent=Math.ceil(Math.max(0,tLeft))+' s'}
+function say(t,c){$('#msg').innerHTML=t;$('#msg').className='msg '+(c||'')}
+function floatTxt(t,col){const d=document.createElement('div');d.className='float';d.textContent=t;d.style.color=col;$('#main').appendChild(d);setTimeout(()=>d.remove(),900)}
+function next(){cur=gen();taps=[];tMax=tLeft=LV[level].time;lock=false;$('#result').classList.remove('good');
+ say(mode==='gcd'?'Which factors do they <b>share</b>?':'Use <b>every</b> factor, the most times it appears','info');render();bar()}
+function startGame(){lives=3;score=0;solved=0;$$('.overlay').forEach(o=>o.classList.remove('show'));phase='play';lastT=0;next()}
+function press(k){if(phase!=='play'||lock)return;
+ if(k==='undo'){taps.pop();render();return}
+ if(k==='done'){check();return}
+ const p=+k;if(taps.length>=16)return;taps.push(p);render();try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
+function check(){const v=prod(),T=target(),A=cur.A,B=cur.B;
+ if(v===T){const pts=LV[level].mult*(10+Math.ceil(tLeft));score+=pts;solved++;lock=true;$('#result').classList.add('good');
+  say(`✅ ${mode==='gcd'?'GCD':'LCM'}(${A}, ${B}) = ${T}`,'good');floatTxt('+'+pts,'#86efac');render();setTimeout(()=>{if(phase==='play')next()},1100);return}
+ let why;
+ if(mode==='gcd'){if(A%v)why=`${v} does not divide ${A}`;else if(B%v)why=`${v} does not divide ${B}`;else why=`${v} divides both, but there is a <b>bigger</b> common divisor`}
+ else{if(v%A)why=`${A} does not go into ${v}`;else if(v%B)why=`${B} does not go into ${v}`;else why=`${v} is a common multiple, but not the <b>smallest</b>`}
+ tLeft-=PENALTY;say('❌ '+why,'bad');floatTxt(`⏩ −${PENALTY} s`,'#fca5a5');const r=$('#result');r.classList.remove('shake');void r.offsetWidth;r.classList.add('shake');
+ try{navigator.vibrate&&navigator.vibrate(90)}catch(e){}bar();if(tLeft<=0)timeout()}
+function timeout(){lives--;lock=true;hud();const T=target();
+ say(`⏰ Time! ${mode==='gcd'?'GCD':'LCM'}(${cur.A}, ${cur.B}) = ${powStr(T)} = ${T}`,'bad');
+ taps=flat(fact(T));render();try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}
+ setTimeout(()=>{if(phase!=='play')return;if(lives<=0)gameOver();else next()},2600)}
+function gameOver(){phase='over';const k=mode+level,old=best[k]||0,nb=score>old;if(nb){best[k]=score;store.set('best',best)}
+ $('#ovscore').textContent=score;
+ $('#ovsub').innerHTML=`${mode==='gcd'?'GCD':'LCM'} · ${LV[level].name}<br>Solved <b>${solved}</b> · Best <b>${Math.max(old,score)}</b>${nb&&score>0?'<br><b style="color:var(--good)">⭐ New best!</b>':''}`;
+ $('#over').classList.add('show');hud()}
+function loop(now){const dt=lastT?Math.min(.1,(now-lastT)/1000):0;lastT=now;
+ if(phase==='play'&&!lock){tLeft-=dt;bar();if(tLeft<=0){tLeft=0;bar();timeout()}}
+ requestAnimationFrame(loop)}
+function menu(){phase='menu';cur=null;$$('.overlay').forEach(o=>o.classList.remove('show'));
+ $('#startsub').innerHTML=`Mode: <b>${mode==='gcd'?'GCD (greatest common divisor)':'LCM / LCD (least common multiple)'}</b><br>Level: <b>${LV[level].name}</b>, ${LV[level].time} s per problem<br><span style="font-size:13px">Change mode or level with the buttons at the top.</span>`;
+ $('#bests').innerHTML='<div class="h">Best</div><div class="h">Easy</div><div class="h">Medium</div><div class="h">Hard</div>'+['gcd','lcm'].map(m=>`<div>${m.toUpperCase()}</div>`+[1,2,3].map(l=>`<div>${best[m+l]||'–'}</div>`).join('')).join('');
+ $('#start').classList.add('show');hud()}
+function setMode(m){mode=m;store.set('mode',m);$$('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));menu()}
+function setLevel(l){level=l;store.set('level',l);$$('#levels button').forEach(b=>b.classList.toggle('on',+b.dataset.l===l));menu()}
+$$('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$$('#levels button').forEach(b=>b.onclick=()=>setLevel(+b.dataset.l));
+$$('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();press(b.dataset.k)}));
+document.addEventListener('keydown',e=>{const m={'2':'2','3':'3','5':'5','7':'7','Backspace':'undo','Enter':'done'};if(m[e.key])press(m[e.key])});
+let helpReturn=null;
+function showHelp(){helpReturn=phase;if(phase==='play')phase='paused';$('#help').classList.add('show')}
+$('#howbtn').onclick=showHelp;$('#helpbtn').onclick=showHelp;$('#ovhelp').onclick=showHelp;
+$('#helpok').onclick=()=>{$('#help').classList.remove('show');store.set('seen',1);if(helpReturn==='play'){phase='play';lastT=0}else if(helpReturn==='start')startGame()};
+$('#go').onclick=()=>{if(!store.get('seen',0)){store.set('seen',1);helpReturn='start';$('#help').classList.add('show');return}startGame()};
+$('#again').onclick=startGame;$('#tomenu').onclick=menu;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play'){phase='paused';helpReturn='play';$('#help').classList.add('show')}});
+setMode(mode);setLevel(level);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
