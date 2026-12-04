@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1530">
+<title>What is it? · COMP 352</title>
+<style>
+:root{--panel:#15234d;--panel2:#1c2d5e;--ink:#e8eefc;--muted:#93a3c6;--acc:#facc15;--ok:#22c55e;--bad:#ef4444;--tree:#2dd4bf}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1530;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+body{background:radial-gradient(120% 70% at 50% 0%,#4a2a12 0%,#0b1530 65%) fixed}
+#app{height:100vh;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px)}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- home ---------- */
+#home{overflow:auto;gap:12px;padding-bottom:6px}
+.logo{display:flex;align-items:center;gap:12px;margin-top:8px}
+.logo h1{margin:0;font-size:32px;line-height:1}
+.logo h1 span{color:var(--acc)}
+.tag{color:var(--muted);margin:2px 0 0;font-size:15px}
+.rules{background:var(--panel);border-radius:16px;padding:12px 14px;font-size:14.5px}
+.rules b{color:var(--acc)}
+.rules dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+.rules dt{font-weight:900}
+.rules dd{margin:0;color:#c3cde6}
+.lvl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;background:var(--panel2);border-radius:16px;padding:14px;border:2px solid transparent;transition:transform .1s}
+.lvl:active{transform:scale(.98)}
+.lvl .sym{flex:0 0 46px;height:46px;display:grid;place-items:center}
+.lvl .nm{font-weight:800;font-size:19px}
+.lvl .ds{font-size:13px;color:var(--muted)}
+.lvl .best{margin-left:auto;text-align:right;font-size:12px;color:var(--muted)}
+.lvl .best b{display:block;font-size:17px;color:var(--acc)}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:auto}
+
+/* ---------- game ---------- */
+.topbar{display:flex;align-items:center;gap:8px}
+.ib{all:unset;cursor:pointer;width:38px;height:38px;border-radius:11px;background:var(--panel);display:grid;place-items:center}
+.ib svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round}
+.chip{white-space:nowrap;font-weight:800;font-size:14px;padding:6px 10px;border-radius:999px;background:var(--panel);display:flex;align-items:center;gap:6px}
+.score{margin-left:auto;text-align:right;line-height:1.05}
+.score b{font-size:22px;color:var(--acc)}
+.score small{display:block;font-size:11px;color:var(--muted);letter-spacing:.5px}
+.timer{position:relative;height:26px;border-radius:12px;background:var(--panel);margin:8px 0 4px;overflow:hidden}
+.timer i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#22c55e,#a3e635);border-radius:12px}
+.timer.low i{background:linear-gradient(90deg,#ef4444,#f97316)}
+.timer.low{animation:pulse 1s infinite}
+.timer span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:14.5px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+@keyframes pulse{50%{box-shadow:0 0 0 3px rgba(239,68,68,.45)}}
+.prompt{text-align:center;padding:2px 4px}
+.prompt .p1{font-weight:800;font-size:16.5px}
+.prompt .p1 em{font-style:normal;color:var(--acc)}
+.prompt .p2{font-size:13px;color:var(--muted)}
+.board{flex:1;min-height:150px;position:relative}
+.board svg{width:100%;height:100%;display:block}
+.enote{position:absolute;right:4px;bottom:0;font-size:10.5px;color:#7182ad;font-style:italic}
+.edge{stroke:#5b6ea8;stroke-width:3.5;stroke-linecap:round}
+.nd .c{fill:#22346d;stroke:#8fa2d6;stroke-width:3}
+.nd .t{fill:#fff;font-weight:900;text-anchor:middle;dominant-baseline:central}
+.nd.bad .c{fill:#b91c1c;stroke:#fecaca}
+.nd.warn .c{fill:#b45309;stroke:#fde68a}
+.ghostslot{fill:none;stroke:#f87171;stroke-width:2.5;stroke-dasharray:5 4}
+.ghosttxt{fill:#f87171;font-weight:900;font-size:13px;text-anchor:middle;dominant-baseline:central}
+.bal{font-weight:900;font-size:11px;text-anchor:middle;fill:#93a3c6}
+.bal.bad{fill:#f87171}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;border-radius:14px;background:var(--panel);border:2px solid #2e3f72;padding:9px 10px 8px;position:relative;transition:transform .08s,background .15s}
+.opt:active{transform:scale(.97)}
+.opt b{display:block;font-size:16.5px}
+.opt small{display:block;font-size:11.5px;color:var(--muted);line-height:1.25;margin-top:1px}
+.opt.on{background:#facc15;border-color:#fde68a;color:#1f2937;box-shadow:inset 0 3px 8px rgba(0,0,0,.25);transform:translateY(1px)}
+.opt.on small{color:#5b4a0e}
+.opt .mk{position:absolute;top:7px;right:9px;font-weight:900;font-size:16px}
+.opt.right{border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);animation:hit .35s}
+.opt.last{grid-column:1 / -1}
+.opt.bare{padding:13px 10px;text-align:center}
+.opt.bare b{font-size:17.5px}
+.opt.done{pointer-events:none}
+@keyframes hit{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.go{all:unset;box-sizing:border-box;cursor:pointer;display:block;text-align:center;font-weight:900;font-size:17px;padding:13px;border-radius:14px;background:var(--acc);color:#1f2937;margin-top:8px}
+.go.next{background:var(--tree)}
+.why{background:var(--panel);border-radius:14px;padding:8px 12px;margin-top:8px;font-size:13.5px;display:none;max-height:28vh;overflow:auto}
+.why.on{display:block}
+.why div{padding:3px 0;border-top:1px solid #24335f}
+.why div:first-child{border-top:0}
+.why b{display:inline-block;min-width:70px}
+.why .y{color:#86efac} .why .n{color:#fca5a5}
+.fly{position:fixed;z-index:31;font-weight:900;font-size:24px;pointer-events:none;animation:fly 1s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes fly{to{transform:translate(-50%,-160%);opacity:0}}
+
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,10,30,.72);z-index:10;padding:20px}
+.ov.on{display:flex}
+.big{font-size:96px;font-weight:900;color:var(--acc);text-shadow:0 6px 30px rgba(250,204,21,.4);animation:pop .8s ease-out}
+@keyframes pop{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
+.rcard{background:var(--panel);border-radius:20px;padding:20px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:pop .3s ease-out}
+.rcard h2{margin:4px 0 2px;font-size:28px}
+.rcard .sc{font-size:46px;font-weight:900;color:var(--acc);line-height:1.1}
+.ptab{display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-align:left;background:var(--panel2);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:14.5px}
+.ptab b{text-align:right}
+.btns{display:flex;flex-direction:column;gap:8px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-weight:800;padding:13px;border-radius:14px;background:var(--acc);color:#1f2937}
+.btn.alt{background:var(--panel2);color:var(--ink)}
+.tip{font-size:13.5px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ================= HOME ================= -->
+  <section class="screen on" id="home">
+    <div class="logo">
+      <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true">
+        <g stroke="#5b6ea8" stroke-width="3.5" stroke-linecap="round"><line x1="29" y1="14" x2="15" y2="34"/><line x1="29" y1="14" x2="43" y2="34"/></g>
+        <circle cx="29" cy="14" r="9" fill="#22346d" stroke="#8fa2d6" stroke-width="2.5"/><circle cx="15" cy="34" r="8" fill="#22346d" stroke="#8fa2d6" stroke-width="2.5"/><circle cx="43" cy="34" r="8" fill="#22346d" stroke="#8fa2d6" stroke-width="2.5"/>
+        <circle cx="44" cy="46" r="10" fill="#facc15"/><text x="44" y="47" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="900" fill="#1f2937" font-family="system-ui">?</text>
+      </svg>
+      <div><h1>What <span>is it?</span></h1><p class="tag">One binary tree, six questions. Quick!</p></div>
+    </div>
+    <div class="rules">
+      <b>Press every word that is true for the tree, then Submit.</b> A pressed button stays down; press it again to release it. Pressing none means "none of them".
+      <dl>
+        <dt>Full</dt><dd>every node has 0 or 2 children (also called <i>proper</i>)</dd>
+        <dt>Complete</dt><dd>every level is full except maybe the last, which is filled from the left</dd>
+        <dt>Min-heap</dt><dd>complete <b>and</b> every parent is smaller than its children (the minimum is at the root)</dd>
+        <dt>Max-heap</dt><dd>complete <b>and</b> every parent is larger than its children (the maximum is at the root)</dd>
+        <dt>BST</dt><dd>for every node: all keys in its left subtree are smaller, all in its right subtree larger</dd>
+        <dt>AVL</dt><dd>a BST where, at every node, the heights of the two subtrees differ by at most 1</dd>
+      </dl>
+      <div style="margin-top:8px"><b>Note:</b> search trees are drawn <b>without their external (null) leaf nodes</b>, so Full refers only to the nodes you see.</div>
+      <div style="margin-top:8px">+10 for each word you judge right, +20 if all six are right, plus a time bonus. The clock runs for each tree.</div>
+    </div>
+    <div id="levels" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="foot">COMP 352 · Data Structures &amp; Algorithms</div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section class="screen" id="game">
+    <div class="topbar">
+      <button class="ib" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <div class="chip" id="lvChip"></div>
+      <div class="chip" id="qChip"></div>
+      <button class="ib" id="muteBtn" aria-label="Sound"><svg viewBox="0 0 24 24" id="muteIc"></svg></button>
+      <div class="score"><b id="score">0</b><small id="sub">POINTS</small></div>
+    </div>
+    <div class="timer" id="timer"><i id="tbar"></i><span id="ttxt"></span></div>
+    <div class="prompt"><div class="p1" id="p1">What is it?</div><div class="p2" id="p2">Press every word that is true</div></div>
+    <div class="board"><svg id="svg" viewBox="0 0 360 230" preserveAspectRatio="xMidYMid meet"></svg><div class="enote">external (null) leaves of search trees are not drawn</div></div>
+    <div class="opts" id="opts"></div>
+    <div class="why" id="why"></div>
+    <button class="go" id="goBtn">Submit</button>
+  </section>
+</div>
+
+<div class="ov" id="cd"><div class="big" id="cdn">3</div></div>
+<div class="ov" id="pause"><div class="rcard"><h2>Paused</h2><p class="tip">The clock is stopped.</p>
+  <div class="btns"><button class="btn" id="resume">Resume</button><button class="btn alt" id="quit">Quit to menu</button></div></div></div>
+<div class="ov" id="result"><div class="rcard" id="resCard"></div></div>
+
+<script>
+'use strict';
+(function(){
+/* =============== levels =============== */
+const LEVELS = [
+  {name:'Green', shape:'circle',  col:'#22c55e', trees:8, sec:30, nMin:5, nMax:7,  traps:false, mult:1, maxDepth:3},
+  {name:'Blue',  shape:'square',  col:'#3b82f6', trees:8, sec:20, nMin:6, nMax:10, traps:true,  mult:2, maxDepth:3},
+  {name:'Black', shape:'diamond', col:'#0f172a', trees:8, sec:13, nMin:7, nMax:13, traps:true,  mult:3, maxDepth:3}];
+const PROPS = [
+  {id:'full',     name:'Full',     sub:'0 or 2 children'},
+  {id:'complete', name:'Complete', sub:'levels filled left to right'},
+  {id:'minheap',  name:'Min-heap', sub:'complete + parent < children'},
+  {id:'maxheap',  name:'Max-heap', sub:'complete + parent > children'},
+  {id:'bst',      name:'BST',      sub:'left < node < right'},
+  {id:'avl',      name:'AVL',      sub:'BST + balanced (±1)'}];
+const best = [0, 0, 0];
+
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+function S(tag, attrs, par){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (par) par.appendChild(e); return e; }
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function symbol(L, size){
+  const s = S('svg', {viewBox:'0 0 40 40', width:size, height:size});
+  const st = {fill:L.col, stroke:'#fff', 'stroke-width':L.shape === 'diamond' ? 3 : 0};
+  if (L.shape === 'circle') S('circle', Object.assign({cx:20, cy:20, r:15}, st), s);
+  else if (L.shape === 'square') S('rect', Object.assign({x:6, y:6, width:28, height:28, rx:3}, st), s);
+  else S('path', Object.assign({d:'M20 3L37 20 20 37 3 20z'}, st), s);
+  return s;
+}
+
+/* =============== trees as heap-indexed maps (1 = root, 2i / 2i+1 = children) =============== */
+const MAXI = 15;                                   // depth ≤ 3 so it fits on a phone
+const has = (T, i) => T.has(i);
+const depthOf = i => Math.floor(Math.log2(i));
+function height(T, i){ return has(T, i) ? 1 + Math.max(height(T, 2 * i), height(T, 2 * i + 1)) : 0; }
+function inorder(T, i = 1, out = []){ if (!has(T, i)) return out; inorder(T, 2 * i, out); out.push(i); inorder(T, 2 * i + 1, out); return out; }
+function levelOrder(T){ return [...T.keys()].sort((a, b) => a - b); }
+
+/* ---------- the six checks, each with a reason ---------- */
+function analyse(T){
+  const ids = levelOrder(T), n = ids.length, R = {}, bad = {};
+  // full
+  const one = ids.find(i => has(T, 2 * i) !== has(T, 2 * i + 1));
+  R.full = one == null; bad.full = one == null ? [] : [one];
+  R.fullWhy = R.full ? 'every node has 0 or 2 children' : `${T.get(one)} has only one child`;
+  // complete: the positions are exactly 1..n
+  const gap = [...Array(n)].map((_, k) => k + 1).find(k => !has(T, k));
+  R.complete = gap == null;
+  R.gap = gap;
+  if (R.complete) R.completeWhy = 'levels are filled from the left with no gaps';
+  else { const p = Math.floor(gap / 2); R.completeWhy = gap === 1 ? 'no root?' : `there is a gap: ${T.get(p)} is missing its ${gap % 2 ? 'right' : 'left'} child, but a node comes after it`; }
+  // perfect: full and every leaf at the same depth (then n = 2^h - 1)
+  const leaves = ids.filter(i => !has(T, 2 * i) && !has(T, 2 * i + 1)), ld = leaves.map(depthOf);
+  const sameDepth = ld.every(x => x === ld[0]);
+  R.perfect = R.full && sameDepth;
+  if (R.perfect) R.perfectWhy = `every level is full: ${n} = 2^${ld[0] + 1} − 1 nodes`;
+  else if (!R.full) R.perfectWhy = `${T.get(one)} has only one child`;
+  else { const a = leaves[ld.indexOf(Math.min(...ld))], b = leaves[ld.indexOf(Math.max(...ld))];
+    R.perfectWhy = `leaves at different depths: ${T.get(a)} (depth ${depthOf(a)}) and ${T.get(b)} (depth ${depthOf(b)})`; bad.perfect = [a, b]; }
+  bad.perfect = bad.perfect || (R.full ? [] : [one]);
+  // min-heap / max-heap: complete and every parent smaller (min) or larger (max) than its children
+  const minBad = ids.find(i => i > 1 && T.get(i) < T.get(Math.floor(i / 2)));
+  const maxBad = ids.find(i => i > 1 && T.get(i) > T.get(Math.floor(i / 2)));
+  for (const [id, viol, word, rel] of [['minheap', minBad, 'min', 'smaller'], ['maxheap', maxBad, 'max', 'larger']]){
+    R[id] = R.complete && viol == null;
+    if (R[id]) R[id + 'Why'] = `complete, and every parent is ${rel} than its children`;
+    else if (viol != null){ const pp = Math.floor(viol / 2);
+      R[id + 'Why'] = `${T.get(viol)} is ${rel === 'smaller' ? 'smaller' : 'larger'} than its parent ${T.get(pp)}`; bad[id] = [viol, pp]; }
+    else R[id + 'Why'] = `the keys are in ${word}-heap order, but the tree is not complete`;
+    bad[id] = bad[id] || [];
+  }
+  R.heap = R.minheap || R.maxheap;
+  // BST: every key within the bounds set by its ancestors
+  let bstBad = null;
+  const walk = (i, lo, hi, loAnc, hiAnc) => { if (!has(T, i) || bstBad) return; const k = T.get(i);
+    if (k <= lo || k >= hi){ bstBad = {i, anc:k <= lo ? loAnc : hiAnc, side:k <= lo ? 'right' : 'left'}; return; }
+    walk(2 * i, lo, k, loAnc, i); walk(2 * i + 1, k, hi, i, hiAnc); };
+  walk(1, -Infinity, Infinity, null, null);
+  R.bst = !bstBad;
+  if (R.bst) R.bstWhy = 'the inorder traversal is increasing';
+  else { const a = bstBad.anc; R.bstWhy = `${T.get(bstBad.i)} is in the ${bstBad.side} subtree of ${T.get(a)}, but it is ${bstBad.side === 'left' ? 'larger' : 'smaller'}`; bad.bst = [bstBad.i, a]; }
+  bad.bst = bad.bst || [];
+  // AVL
+  const unbal = ids.find(i => Math.abs(height(T, 2 * i) - height(T, 2 * i + 1)) > 1);
+  R.balanced = unbal == null;
+  R.avl = R.bst && R.balanced;
+  if (R.avl) R.avlWhy = 'a BST, and every node is balanced';
+  else if (!R.bst && R.balanced) R.avlWhy = 'balanced, but it is not a BST';
+  else { const hl = height(T, 2 * unbal), hr = height(T, 2 * unbal + 1);
+    R.avlWhy = `${T.get(unbal)} is out of balance: its subtrees have heights ${hl} and ${hr}` + (R.bst ? '' : ' (and it is not a BST)'); bad.avl = [unbal]; }
+  bad.avl = bad.avl || [];
+  R.bad = bad; R.unbal = unbal;
+  return R;
+}
+
+/* ---------- shapes ---------- */
+function shapeComplete(n){ const T = new Map(); for (let i = 1; i <= n; i++) T.set(i, 0); return T; }
+function shapePerfect(n){ const m = n >= 11 ? 15 : n >= 5 ? 7 : 3; return shapeComplete(m); }   // 3, 7 or 15 nodes
+function shapeRandom(n){
+  const T = new Map([[1, 0]]);
+  while (T.size < n){ const free = []; for (const i of T.keys()) for (const c of [2 * i, 2 * i + 1]) if (c <= MAXI && !T.has(c)) free.push(c); T.set(pick(free), 0); }
+  return T;
+}
+function shapeFull(n){                               // n odd
+  const T = new Map([[1, 0]]);
+  while (T.size + 2 <= n){ const leaves = [...T.keys()].filter(i => !T.has(2 * i) && 2 * i + 1 <= MAXI); if (!leaves.length) break; const l = pick(leaves); T.set(2 * l, 0); T.set(2 * l + 1, 0); }
+  return T;
+}
+function shapeBalanced(n){ for (let t = 0; t < 300; t++){ const T = shapeRandom(n); if ([...T.keys()].every(i => Math.abs(height(T, 2 * i) - height(T, 2 * i + 1)) <= 1)) return T; } return shapeComplete(n); }
+function shapeUnbalanced(n){ for (let t = 0; t < 300; t++){ const T = shapeRandom(n); if ([...T.keys()].some(i => Math.abs(height(T, 2 * i) - height(T, 2 * i + 1)) > 1)) return T; } return shapeRandom(n); }
+/* ---------- keys ---------- */
+function distinct(n, lo = 1, hi = 99){ const s = new Set(); while (s.size < n) s.add(lo + rnd(hi - lo + 1)); return [...s]; }
+function keysBST(T){ const v = distinct(T.size).sort((a, b) => a - b); inorder(T).forEach((i, k) => T.set(i, v[k])); return T; }
+function keysHeap(T, max){
+  const assign = (i, vals) => { if (!has(T, i)) return; vals.sort((a, b) => max ? b - a : a - b); T.set(i, vals[0]);
+    const rest = shuffle(vals.slice(1)), nl = countSub(T, 2 * i); assign(2 * i, rest.slice(0, nl)); assign(2 * i + 1, rest.slice(nl)); };
+  assign(1, distinct(T.size)); return T;
+}
+function countSub(T, i){ return has(T, i) ? 1 + countSub(T, 2 * i) + countSub(T, 2 * i + 1) : 0; }
+function keysRandom(T){ const v = shuffle(distinct(T.size)); [...T.keys()].forEach((i, k) => T.set(i, v[k])); return T; }
+function swapParentChild(T){ const c = pick([...T.keys()].filter(i => i > 1)), p = Math.floor(c / 2), a = T.get(c); T.set(c, T.get(p)); T.set(p, a); return T; }
+function bstTrap(T){
+  // a leaf that is fine with its parent but breaks the rule of a higher ancestor
+  const leaves = shuffle([...T.keys()].filter(i => i >= 4 && !has(T, 2 * i) && !has(T, 2 * i + 1)));
+  const used = new Set(T.values());
+  for (const v of leaves){
+    const p = Math.floor(v / 2), kp = T.get(p), left = v % 2 === 0;
+    // true bounds from all ancestors except the parent
+    let lo = -Infinity, hi = Infinity, i = v;
+    while (i > 1){ const a = Math.floor(i / 2); if (a !== p){ if (i % 2 === 0) hi = Math.min(hi, T.get(a)); else lo = Math.max(lo, T.get(a)); } i = a; }
+    const cand = [];
+    for (let k = 1; k <= 99; k++){ if (used.has(k)) continue; const local = left ? k < kp : k > kp; const ok = k > lo && k < hi; if (local && !ok) cand.push(k); }
+    if (cand.length){ T.set(v, pick(cand)); return T; }
+  }
+  return null;
+}
+
+const TEMPLATES = {
+  easy:[
+    n => keysHeap(shapeComplete(n), false), n => keysHeap(shapeComplete(n), true),
+    n => keysHeap(shapeComplete(n), false), n => keysHeap(shapeComplete(n), true),   // heaps come up often enough
+    n => keysBST(shapeBalanced(n)), n => keysBST(shapeUnbalanced(n)),
+    n => keysRandom(shapeRandom(n)), n => keysBST(shapeComplete(n)), n => keysRandom(shapeComplete(n)),
+    n => keysBST(shapeFull(n % 2 ? n : n + 1)),
+    n => keysBST(shapePerfect(n)), n => keysHeap(shapePerfect(n), Math.random() < 0.5), n => keysRandom(shapePerfect(n))],
+  trap:[
+    n => swapParentChild(keysHeap(shapeComplete(n), Math.random() < 0.5)),   // complete, almost a heap
+    n => keysHeap(shapeRandom(n), Math.random() < 0.5),                       // heap order, but not complete
+    n => bstTrap(keysBST(shapeBalanced(n))),                                  // looks like a BST locally
+    n => bstTrap(keysBST(shapeComplete(n))),
+    n => keysBST(shapeFull(n % 2 ? n : n + 1)),
+    n => keysHeap(shapeFull(n % 2 ? n : n + 1), false),
+    n => keysHeap(shapeComplete(n), Math.random() < 0.5),
+    n => bstTrap(keysBST(shapePerfect(n))),                                   // perfect, almost a BST
+    n => swapParentChild(keysHeap(shapePerfect(n), Math.random() < 0.5))]};
+function makeTree(L, recent){
+  for (let t = 0; t < 400; t++){
+    const n = L.nMin + rnd(L.nMax - L.nMin + 1);
+    const pool = L.traps && Math.random() < 0.55 ? TEMPLATES.trap : TEMPLATES.easy;
+    const T = pick(pool)(n);
+    if (!T || T.size < 3 || height(T, 1) > L.maxDepth + 1 || T.size > Math.max(L.nMax, 7) + 2) continue;
+    const R = analyse(T), key = PROPS.map(p => +R[p.id]).join('');
+    if (recent.filter(k => k === key).length >= 2) continue;      // variety: same answer at most twice in a row-ish
+    return {T, R, key};
+  }
+  const T = keysRandom(shapeRandom(L.nMin)); const R = analyse(T); return {T, R, key:PROPS.map(p => +R[p.id]).join('')};
+}
+
+/* =============== sound =============== */
+let AC = null, muted = false;
+function beep(f1, f2, dur, type = 'sine', vol = 0.13){
+  if (muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function drawMute(){ $('#muteIc').innerHTML = muted ? '<path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/>' : '<path d="M4 9h4l5-4v14l-5-4H4zM17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/>'; }
+$('#muteBtn').onclick = () => { muted = !muted; drawMute(); };
+drawMute();
+
+/* =============== screens =============== */
+const G = {};
+function screen(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function home(){
+  screen('home');
+  const box = $('#levels'); box.replaceChildren();
+  LEVELS.forEach((L, i) => {
+    const b = document.createElement('button'); b.className = 'lvl'; b.style.borderColor = i === 2 ? '#e5e7eb33' : L.col + '55';
+    const sy = document.createElement('div'); sy.className = 'sym'; sy.append(symbol(L, 40));
+    const tx = document.createElement('div');
+    tx.innerHTML = `<div class="nm">Level ${i + 1} · ${L.name}</div><div class="ds">${L.trees} trees · ${L.nMin}–${L.nMax} nodes · ${L.sec} s per tree${L.traps ? ' · tricky trees' : ''}</div>`;
+    const bs = document.createElement('div'); bs.className = 'best'; bs.innerHTML = best[i] ? `best<b>${best[i]}</b>` : '';
+    b.append(sy, tx, bs); b.onclick = () => startLevel(i); box.append(b);
+  });
+}
+function startLevel(i){
+  beep(440, 440, 0.01, 'sine', 0.001);
+  const L = LEVELS[i];
+  Object.assign(G, {lv:i, L, q:0, score:0, perfect:0, running:false, over:false, phase:'ask', recent:[], stats:Object.fromEntries(PROPS.map(p => [p.id, 0]))});
+  $('#lvChip').replaceChildren(symbol(L, 16), document.createTextNode(`L${i + 1}`));
+  screen('game'); newQuestion(); hud();
+  countdown(() => { G.running = true; G.last = performance.now(); });
+}
+function countdown(done){
+  const ov = $('#cd'), n = $('#cdn'), seq = ['3', '2', '1', 'Go!']; let j = 0;
+  ov.classList.add('on');
+  const step = () => {
+    if (j === seq.length){ ov.classList.remove('on'); done(); return; }
+    const go = j === 3; n.textContent = seq[j]; beep(go ? 660 : 520, go ? 990 : 520, go ? 0.25 : 0.12);
+    n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
+    j++; setTimeout(step, go ? 450 : 700);
+  };
+  step();
+}
+function newQuestion(){
+  const Q = makeTree(G.L, G.recent.slice(-3));
+  G.T = Q.T; G.R = Q.R; G.recent.push(Q.key);
+  G.ans = new Set(); G.phase = 'ask'; G.tLeft = G.L.sec;
+  $('#qChip').textContent = `Tree ${G.q + 1}/${G.L.trees}`;
+  $('#p1').innerHTML = 'What <em>is</em> it?'; $('#p2').textContent = 'Press every word that is true, then Submit';
+  $('#why').classList.remove('on'); $('#why').replaceChildren();
+  const g = $('#goBtn'); g.textContent = 'Submit'; g.classList.remove('next');
+  drawTree(); drawOpts(); hud();
+}
+
+/* ---------- drawing ---------- */
+function drawTree(marks){
+  const T = G.T, svg = $('#svg'); svg.replaceChildren();
+  const W = 360, rowH = 62, pos = i => { const d = depthOf(i), k = i - (1 << d), span = W / (1 << d); return {x:(k + 0.5) * span, y:26 + d * rowH}; };
+  const r = 18;
+  const eg = S('g', {}, svg), ng = S('g', {}, svg);
+  for (const i of T.keys()) if (i > 1){ const a = pos(Math.floor(i / 2)), b = pos(i); S('line', {class:'edge', x1:a.x, y1:a.y, x2:b.x, y2:b.y}, eg); }
+  if (marks && marks.gap){ const p = pos(marks.gap), a = pos(Math.floor(marks.gap / 2));
+    S('line', {x1:a.x, y1:a.y, x2:p.x, y2:p.y, stroke:'#f87171', 'stroke-width':2, 'stroke-dasharray':'4 4'}, eg);
+    S('circle', {class:'ghostslot', cx:p.x, cy:p.y, r}, ng); S('text', {class:'ghosttxt', x:p.x, y:p.y}, ng).textContent = '?'; }
+  for (const i of T.keys()){
+    const p = pos(i), cls = marks && marks.bad && marks.bad.includes(i) ? ' bad' : '';
+    const g = S('g', {class:'nd' + cls, transform:`translate(${p.x} ${p.y})`}, ng);
+    S('circle', {class:'c', r}, g);
+    S('text', {class:'t', 'font-size':15}, g).textContent = T.get(i);
+    if (marks && marks.bal){ const b = height(T, 2 * i) - height(T, 2 * i + 1);
+      S('text', {class:'bal' + (Math.abs(b) > 1 ? ' bad' : ''), x:r + 9, y:-r + 4}, g).textContent = (b > 0 ? '+' : '') + b; }
+  }
+}
+function drawOpts(){
+  const box = $('#opts'); box.replaceChildren();
+  PROPS.forEach((p, k) => {
+    const b = document.createElement('button'); b.className = 'opt' + (PROPS.length % 2 && k === PROPS.length - 1 ? ' last' : ''); b.dataset.id = p.id;
+    // the short definitions under each word are shown on the Green level only
+    b.innerHTML = `<b>${p.name}</b>${G.lv === 0 ? `<small>${p.sub}</small>` : ''}<span class="mk"></span>`;
+    if (G.lv > 0) b.classList.add('bare');
+    b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => { if (G.phase !== 'ask' || !G.running) return;
+      if (G.ans.has(p.id)) G.ans.delete(p.id); else G.ans.add(p.id);
+      b.classList.toggle('on', G.ans.has(p.id)); b.setAttribute('aria-pressed', String(G.ans.has(p.id)));
+      beep(G.ans.has(p.id) ? 520 : 380, G.ans.has(p.id) ? 700 : 300, 0.06, 'triangle', 0.08); };
+    box.append(b);
+  });
+}
+function hud(){
+  const L = G.L, t = Math.max(0, G.tLeft);
+  $('#tbar').style.width = (100 * t / L.sec) + '%';
+  $('#ttxt').textContent = G.phase === 'ask' ? (t < 10 ? t.toFixed(1) : Math.ceil(t)) + ' s' : 'review';
+  $('#timer').classList.toggle('low', G.phase === 'ask' && t < 5 && G.running);
+  $('#score').textContent = G.score;
+}
+function flyAt(el, txt, col){
+  const r = el.getBoundingClientRect(), f = document.createElement('div');
+  f.className = 'fly'; f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + r.height / 2) + 'px'; f.style.color = col; f.textContent = txt;
+  document.body.append(f); setTimeout(() => f.remove(), 1000);
+}
+
+/* ---------- submit and review ---------- */
+function submit(timeout){
+  if (G.phase !== 'ask') return;
+  G.phase = 'review';
+  const R = G.R, L = G.L;
+  let right = 0;
+  const why = $('#why'); why.replaceChildren();
+  const marks = {bad:[]};
+  PROPS.forEach(p => {
+    const said = G.ans.has(p.id), truth = R[p.id], ok = said === truth;
+    if (ok){ right++; G.stats[p.id]++; }
+    const b = document.querySelector(`.opt[data-id="${p.id}"]`);
+    b.classList.add('done', ok ? 'right' : 'wrong'); b.classList.toggle('on', truth);
+    b.querySelector('.mk').textContent = ok ? '✓' : '✗'; b.querySelector('.mk').style.color = ok ? '#16a34a' : '#dc2626';
+    const d = document.createElement('div');
+    d.innerHTML = `<b class="${truth ? 'y' : 'n'}">${truth ? 'Yes' : 'No'} · ${p.name}</b> ${esc(R[p.id + 'Why'])}${ok ? '' : ' <span class="n">(you said ' + (said ? 'yes' : 'no') + ')</span>'}`;
+    why.append(d);
+    if (!truth) marks.bad.push(...(R.bad[p.id] || []));
+  });
+  if (!R.complete) marks.gap = R.gap;
+  if (!R.balanced) marks.bal = true;
+  drawTree(marks);
+  const all = right === PROPS.length;
+  const bonus = all ? 20 + Math.round(G.tLeft) * 2 : 0;
+  const pts = (right * 10 + bonus) * L.mult;
+  G.score += pts; if (all) G.perfect++;
+  why.classList.add('on');
+  $('#p1').innerHTML = all ? '<em>All six right!</em>' : timeout ? "<em>Time's up!</em>" : `<em>${right}/${PROPS.length}</em> right`;
+  $('#p2').textContent = `+${pts} points` + (all ? ` (incl. ${bonus * L.mult} bonus)` : '');
+  flyAt($('#svg'), `+${pts}`, all ? '#facc15' : '#86efac');
+  if (all) beep(523, 1046, 0.35); else if (right >= 3){ beep(520, 700, 0.15, 'triangle'); } else { beep(180, 110, 0.3, 'square', 0.09); buzz(90); }
+  const g = $('#goBtn'); g.textContent = G.q + 1 === L.trees ? 'See your score' : 'Next tree →'; g.classList.add('next');
+  hud();
+}
+function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+$('#goBtn').onclick = () => {
+  if (!G.running && G.phase === 'ask') return;
+  if (G.phase === 'ask') return submit(false);
+  G.q++;
+  if (G.q === G.L.trees) return finish();
+  newQuestion();
+};
+function finish(){
+  G.over = true; G.running = false;
+  const L = G.L, newBest = G.score > best[G.lv]; if (newBest) best[G.lv] = G.score;
+  const c = $('#resCard'); c.replaceChildren();
+  const sy = document.createElement('div'); sy.append(symbol(L, 34)); c.append(sy);
+  c.insertAdjacentHTML('beforeend', `<h2>${G.perfect === L.trees ? 'Flawless!' : 'Level done!'}</h2>
+    <div class="tip">Level ${G.lv + 1} · ${L.name}${newBest ? ' · <b style="color:#facc15">new best!</b>' : ''}</div>
+    <div class="sc">${G.score}</div>
+    <div class="tip">${G.perfect}/${L.trees} trees fully right</div>
+    <div class="ptab">${PROPS.map(p => `<span>${p.name}</span><b>${G.stats[p.id]}/${L.trees}</b>`).join('')}</div>
+    <div class="btns"></div>
+    <div class="tip">${weakest()}</div>`);
+  const btns = c.querySelector('.btns');
+  const mk = (t, cls, f) => { const b = document.createElement('button'); b.className = 'btn' + (cls ? ' ' + cls : ''); b.textContent = t; b.onclick = () => { $('#result').classList.remove('on'); f(); }; btns.append(b); };
+  if (G.lv < 2) mk(`Next: Level ${G.lv + 2} · ${LEVELS[G.lv + 1].name}`, '', () => startLevel(G.lv + 1));
+  mk('Play again', G.lv < 2 ? 'alt' : '', () => startLevel(G.lv));
+  mk('Menu', 'alt', home);
+  $('#result').classList.add('on');
+}
+function weakest(){
+  const w = PROPS.slice().sort((a, b) => G.stats[a.id] - G.stats[b.id])[0];
+  if (G.stats[w.id] === G.L.trees) return 'Every word right every time. Try the next level!';
+  const tips = {full:'Full: look for any node with exactly one child.', complete:'Complete: read the levels left to right; a gap before the last node breaks it.',
+    minheap:'Min-heap: it must be complete first, then every parent must be smaller than both children.', maxheap:'Max-heap: it must be complete first, then every parent must be larger than both children.', bst:'BST: check each key against ALL its ancestors, not just its parent.',
+    avl:'AVL: it must be a BST first; then compare subtree heights at every node.'};
+  return 'To practise: ' + tips[w.id];
+}
+
+/* =============== clock & pause =============== */
+function tick(now){
+  if (G.running && !G.over && G.phase === 'ask'){ G.tLeft -= (now - G.last) / 1000; if (G.tLeft <= 0){ G.tLeft = 0; submit(true); } hud(); }
+  G.last = now; requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+$('#pauseBtn').onclick = () => { if (G.over) return; G.wasRunning = G.running; G.running = false; $('#pause').classList.add('on'); };
+$('#resume').onclick = () => { $('#pause').classList.remove('on'); if (G.wasRunning){ G.running = true; G.last = performance.now(); } };
+$('#quit').onclick = () => { $('#pause').classList.remove('on'); G.over = true; G.running = false; home(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.running) $('#pauseBtn').onclick(); });
+
+home();
+window.WhatIsIt = {G, LEVELS, analyse, makeTree, submit, startLevel};
+})();
+</script>
+</body>
+</html>
