@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1530">
+<title>Closure Rush · COMP 352</title>
+<style>
+:root{--panel:#15234d;--panel2:#1c2d5e;--ink:#e8eefc;--muted:#93a3c6;--acc:#facc15;--ok:#22c55e;--bad:#ef4444;--k1:#f472b6;--k2:#38bdf8;--k3:#a3e635;--k4:#fb923c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1530;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+body{background:radial-gradient(120% 70% at 50% 0%,#3d1a4a 0%,#0b1530 65%) fixed}
+#app{height:100vh;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px)}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- home ---------- */
+#home{overflow:auto;gap:12px;padding-bottom:6px}
+.logo{display:flex;align-items:center;gap:12px;margin-top:8px}
+.logo h1{margin:0;font-size:32px;line-height:1}
+.logo h1 span{color:var(--acc)}
+.tag{color:var(--muted);margin:2px 0 0;font-size:15px}
+.rules{background:var(--panel);border-radius:16px;padding:12px 14px;font-size:14.5px}
+.rules b{color:var(--acc)}
+.rules ul{margin:6px 0 0;padding-left:18px}
+.rules li{margin:3px 0}
+.rules code{font:700 13.5px ui-monospace,Menlo,monospace;background:#0b1530;padding:1px 5px;border-radius:5px}
+.lvl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;background:var(--panel2);border-radius:16px;padding:14px;border:2px solid transparent;transition:transform .1s}
+.lvl:active{transform:scale(.98)}
+.lvl .sym{flex:0 0 46px;height:46px;display:grid;place-items:center}
+.lvl .nm{font-weight:800;font-size:19px}
+.lvl .ds{font-size:13px;color:var(--muted)}
+.lvl .best{margin-left:auto;text-align:right;font-size:12px;color:var(--muted)}
+.lvl .best b{display:block;font-size:17px;color:var(--acc)}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:auto}
+
+/* ---------- game ---------- */
+.topbar{display:flex;align-items:center;gap:8px}
+.ib{all:unset;cursor:pointer;width:38px;height:38px;border-radius:11px;background:var(--panel);display:grid;place-items:center}
+.ib svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round}
+.chip{white-space:nowrap;font-weight:800;font-size:14px;padding:6px 10px;border-radius:999px;background:var(--panel);display:flex;align-items:center;gap:6px}
+.score{margin-left:auto;text-align:right;line-height:1.05}
+.score b{font-size:22px;color:var(--acc)}
+.score small{display:block;font-size:11px;color:var(--muted);letter-spacing:.5px}
+.timer{position:relative;height:30px;border-radius:12px;background:var(--panel);margin:8px 0 6px;overflow:hidden}
+.timer i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#22c55e,#a3e635);border-radius:12px}
+.timer.fast i{background:linear-gradient(90deg,#f59e0b,#f97316)}
+.timer.low i{background:linear-gradient(90deg,#ef4444,#f97316)}
+.timer.low{animation:pulse 1s infinite}
+.timer.hit{animation:hit .35s}
+.timer span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.timer .spd{font-size:12.5px;background:#0b1530aa;border-radius:6px;padding:1px 6px;color:#fdba74}
+@keyframes pulse{50%{box-shadow:0 0 0 3px rgba(239,68,68,.45)}}
+@keyframes hit{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.prompt{background:var(--panel);border-radius:14px;padding:8px 12px;text-align:center;min-height:60px}
+.prompt .p1{font-weight:800;font-size:17px}
+.prompt .p1 em{font-style:normal}
+.prompt .p2{font-size:13.5px;color:var(--muted)}
+.prompt .p2 b{color:var(--ink)}
+.prompt .p2.err{color:#fca5a5;font-weight:700}
+.prompt .p2.good{color:#86efac;font-weight:700}
+.board{flex:1;min-height:0;position:relative;margin:6px 0}
+.board svg{width:100%;height:100%;display:block;touch-action:none}
+.edge{fill:none;stroke-linecap:round}
+.nd .c{fill:#22346d;stroke:#8fa2d6;stroke-width:3}
+.nd .t{fill:#fff;font-weight:900;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.nd.src .c{stroke:#fff;stroke-width:4;fill:#334a8f}
+.nd.hov .c{stroke:var(--acc);stroke-width:5;fill:#3b4f99}
+.nd.bad .c{fill:#b91c1c;stroke:#fecaca}
+.nd.nb .c{stroke-dasharray:4 3;stroke:#fde68a}
+.pivot{fill:none;stroke-width:4}
+.ktag{font-weight:900;font-size:12px;text-anchor:middle}
+.stages{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.stg{white-space:nowrap;font-weight:800;font-size:12.5px;padding:4px 8px;border-radius:999px;background:var(--panel);color:var(--muted);display:flex;align-items:center;gap:6px;border:2px solid transparent}
+.stg i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.stg.cur{color:var(--ink);border-color:var(--acc)}
+.stg.past{color:var(--ink)}
+.bar{display:flex;gap:8px;margin-top:8px}
+.done{all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;font-weight:900;font-size:17px;padding:13px;border-radius:14px;background:var(--acc);color:#1f2937}
+.fly{position:fixed;z-index:31;font-weight:900;font-size:22px;pointer-events:none;animation:fly .9s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes fly{to{transform:translate(-50%,-150%);opacity:0}}
+
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,10,30,.72);z-index:10;padding:20px}
+.ov.on{display:flex}
+.big{font-size:96px;font-weight:900;color:var(--acc);text-shadow:0 6px 30px rgba(250,204,21,.4);animation:pop .8s ease-out}
+@keyframes pop{from{transform:scale(1.5);opacity:0}to{transform:scale(1);opacity:1}}
+.rcard{background:var(--panel);border-radius:20px;padding:20px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:pop .3s ease-out}
+.rcard h2{margin:4px 0 2px;font-size:28px}
+.rcard .sc{font-size:46px;font-weight:900;color:var(--acc);line-height:1.1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.grid2 div{background:var(--panel2);border-radius:12px;padding:8px}
+.grid2 b{display:block;font-size:20px}
+.grid2 small{color:var(--muted);font-size:12px}
+.btns{display:flex;flex-direction:column;gap:8px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-weight:800;padding:13px;border-radius:14px;background:var(--acc);color:#1f2937}
+.btn.alt{background:var(--panel2);color:var(--ink)}
+.tip{font-size:13.5px;color:var(--muted);margin-top:8px}
+.banner{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:rgba(21,35,77,.96);border:2px solid var(--ok);border-radius:18px;padding:10px 20px;text-align:center;display:none;animation:pop .25s ease-out;z-index:2;min-width:230px;cursor:pointer}
+.banner.on{display:block}
+.banner b{display:block;font-size:20px;color:#86efac}
+.banner small{color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ================= HOME ================= -->
+  <section class="screen on" id="home">
+    <div class="logo">
+      <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true">
+        <defs><marker id="lm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fa2d6"/></marker>
+          <marker id="lk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f472b6"/></marker></defs>
+        <line x1="14" y1="40" x2="25" y2="17" stroke="#8fa2d6" stroke-width="3" marker-end="url(#lm)"/><line x1="33" y1="17" x2="44" y2="40" stroke="#8fa2d6" stroke-width="3" marker-end="url(#lm)"/>
+        <line x1="17" y1="47" x2="40" y2="47" stroke="#f472b6" stroke-width="3" stroke-dasharray="5 4" marker-end="url(#lk)"/>
+        <circle cx="12" cy="46" r="7" fill="#22346d" stroke="#8fa2d6" stroke-width="2.5"/><circle cx="29" cy="11" r="8" fill="#22346d" stroke="#f472b6" stroke-width="3"/><circle cx="47" cy="46" r="7" fill="#22346d" stroke="#8fa2d6" stroke-width="2.5"/>
+      </svg>
+      <div><h1>Closure <span>Rush</span></h1><p class="tag">Warshall's transitive closure, one vertex at a time.</p></div>
+    </div>
+    <div class="rules">
+      <b>How it works</b>
+      <ul>
+        <li>The vertices are numbered 1, 2, 3, … At <b>stage k</b> you may go <b>through vertex k</b>.</li>
+        <li>Add every new edge <code>i → j</code> such that there is already an edge <code>i → k</code> and an edge <code>k → j</code> (counting the edges added in earlier stages).</li>
+        <li><b>Drag</b> from i to j to draw an edge (or tap i, then tap j). Then press <b>Done</b>. A stage may add nothing at all!</li>
+        <li>Level 1 graphs are <b>undirected</b> (add i – j when both are joined to k); levels 2 and 3 are <b>directed</b>. We stop after stage 4 so the drawing stays readable.</li>
+        <li>One clock for the whole level. A <b>wrong edge</b> (or Done too early) makes the clock run <b>faster</b>.</li>
+      </ul>
+    </div>
+    <div id="levels" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="foot">COMP 352 · Data Structures &amp; Algorithms</div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section class="screen" id="game">
+    <div class="topbar">
+      <button class="ib" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <div class="chip" id="lvChip"></div>
+      <div class="chip" id="gChip"></div>
+      <button class="ib" id="muteBtn" aria-label="Sound"><svg viewBox="0 0 24 24" id="muteIc"></svg></button>
+      <div class="score"><b id="score">0</b><small>POINTS</small></div>
+    </div>
+    <div class="timer" id="timer"><i id="tbar"></i><span><b id="ttxt"></b><em class="spd" id="spd" hidden></em></span></div>
+    <div class="prompt"><div class="p1" id="p1"></div><div class="p2" id="p2"></div></div>
+    <div class="board"><svg id="svg" viewBox="0 0 360 340" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="banner" id="banner"><b id="banT"></b><small id="banS"></small></div></div>
+    <div class="stages" id="stages"></div>
+    <div class="bar"><button class="done" id="doneBtn">Done with this stage</button></div>
+  </section>
+</div>
+
+<div class="ov" id="cd"><div class="big" id="cdn">3</div></div>
+<div class="ov" id="pause"><div class="rcard"><h2>Paused</h2><p class="tip">The clock is stopped.</p>
+  <div class="btns"><button class="btn" id="resume">Resume</button><button class="btn alt" id="quit">Quit to menu</button></div></div></div>
+<div class="ov" id="result"><div class="rcard" id="resCard"></div></div>
+
+<script>
+'use strict';
+(function(){
+/* =============== levels =============== */
+const LEVELS = [
+  {name:'Green', shape:'circle',  col:'#22c55e', n:5, m:[4, 5], directed:false, K:3, graphs:2, time:100, hint:true,  addMin:3, addMax:7,  mult:1},
+  {name:'Blue',  shape:'square',  col:'#3b82f6', n:6, m:[6, 7], directed:true,  K:4, graphs:2, time:130, hint:false, addMin:4, addMax:9,  mult:2},
+  {name:'Black', shape:'diamond', col:'#0f172a', n:7, m:[7, 9], directed:true,  K:4, graphs:3, time:170, hint:false, addMin:5, addMax:11, mult:3}];
+const KCOL = ['#f472b6', '#38bdf8', '#a3e635', '#fb923c'];
+const SPEEDUP = 0.25, MAXSPEED = 3;
+const best = [0, 0, 0];
+
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+function S(tag, attrs, par){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (par) par.appendChild(e); return e; }
+const rnd = n => Math.floor(Math.random() * n);
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function symbol(L, size){
+  const s = S('svg', {viewBox:'0 0 40 40', width:size, height:size});
+  const st = {fill:L.col, stroke:'#fff', 'stroke-width':L.shape === 'diamond' ? 3 : 0};
+  if (L.shape === 'circle') S('circle', Object.assign({cx:20, cy:20, r:15}, st), s);
+  else if (L.shape === 'square') S('rect', Object.assign({x:6, y:6, width:28, height:28, rx:3}, st), s);
+  else S('path', Object.assign({d:'M20 3L37 20 20 37 3 20z'}, st), s);
+  return s;
+}
+
+/* =============== graphs and Warshall's stages =============== */
+// vertices 0..n-1 are shown as 1..n; A[i][j] = 1 if the edge i → j exists (symmetric when undirected)
+function stagesOf(A, n, K, directed){
+  const T = A.map(r => r.slice()), add = [];
+  for (let k = 0; k < K; k++){
+    const now = [];
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){
+      if (i === j || T[i][j] || !T[i][k] || !T[k][j]) continue;
+      if (!directed && j < i) continue;
+      now.push([i, j]);
+    }
+    now.forEach(([i, j]) => { T[i][j] = 1; if (!directed) T[j][i] = 1; });
+    add.push(now);
+  }
+  return add;
+}
+function makeGraph(L){
+  const n = L.n;
+  for (let t = 0; t < 5000; t++){
+    const A = [...Array(n)].map(() => Array(n).fill(0));
+    const m = L.m[0] + rnd(L.m[1] - L.m[0] + 1);
+    let placed = 0, guard = 0;
+    while (placed < m && guard++ < 500){
+      const i = rnd(n), j = rnd(n);
+      if (i === j || A[i][j] || (!L.directed && A[j][i])) continue;
+      if (L.directed && A[j][i] && Math.random() < 0.7) continue;          // a few 2-cycles only
+      A[i][j] = 1; if (!L.directed) A[j][i] = 1; placed++;
+    }
+    // every vertex touches at least one edge
+    if ([...Array(n).keys()].some(v => !A[v].some(x => x) && !A.some(r => r[v]))) continue;
+    const add = stagesOf(A, n, L.K, L.directed), total = add.reduce((s, a) => s + a.length, 0);
+    if (total < L.addMin || total > L.addMax) continue;
+    if (add.filter(a => a.length).length < Math.min(3, L.K)) continue;       // most stages add something
+    if (add.some(a => a.length > 4)) continue;                               // keep each stage readable
+    return {A, n, add};
+  }
+  throw new Error('no graph');
+}
+
+/* =============== sound =============== */
+let AC = null, muted = false;
+function beep(f1, f2, dur, type = 'sine', vol = 0.13){
+  if (muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function drawMute(){ $('#muteIc').innerHTML = muted ? '<path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/>' : '<path d="M4 9h4l5-4v14l-5-4H4zM17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/>'; }
+$('#muteBtn').onclick = () => { muted = !muted; drawMute(); };
+drawMute();
+
+/* =============== screens =============== */
+const G = {};
+function screen(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function home(){
+  screen('home');
+  const box = $('#levels'); box.replaceChildren();
+  LEVELS.forEach((L, i) => {
+    const b = document.createElement('button'); b.className = 'lvl'; b.style.borderColor = i === 2 ? '#e5e7eb33' : L.col + '55';
+    const sy = document.createElement('div'); sy.className = 'sym'; sy.append(symbol(L, 40));
+    const tx = document.createElement('div');
+    tx.innerHTML = `<div class="nm">Level ${i + 1} · ${L.name}</div><div class="ds">${L.directed ? 'directed' : 'undirected'} · ${L.graphs} graphs · ${L.n} vertices · stages 1–${L.K} · ${L.time} s in total</div>`;
+    const bs = document.createElement('div'); bs.className = 'best'; bs.innerHTML = best[i] ? `best<b>${best[i]}</b>` : '';
+    b.append(sy, tx, bs); b.onclick = () => startLevel(i); box.append(b);
+  });
+}
+function startLevel(i){
+  cancelDrag();
+  beep(440, 440, 0.01, 'sine', 0.001);
+  const L = LEVELS[i];
+  Object.assign(G, {lv:i, L, gi:0, score:0, speed:1, wrong:0, right:0, tLeft:L.time, running:false, over:false, busy:false, sel:-1});
+  $('#lvChip').replaceChildren(symbol(L, 16), document.createTextNode(`L${i + 1}`));
+  screen('game'); newGraph(); hud();
+  countdown(() => { G.running = true; G.last = performance.now(); });
+}
+function countdown(done){
+  const ov = $('#cd'), n = $('#cdn'), seq = ['3', '2', '1', 'Go!']; let j = 0;
+  ov.classList.add('on');
+  const step = () => {
+    if (j === seq.length){ ov.classList.remove('on'); done(); return; }
+    const go = j === 3; n.textContent = seq[j]; beep(go ? 660 : 520, go ? 990 : 520, go ? 0.25 : 0.12);
+    n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
+    j++; setTimeout(step, go ? 450 : 700);
+  };
+  step();
+}
+function newGraph(){
+  const L = G.L, g = G.g = makeGraph(L);
+  G.k = 0;                                          // current stage (0-based: stage k+1 goes through vertex k+1)
+  G.E = g.A.map(r => r.slice());                    // current edges
+  G.stageOf = {};                                   // "i,j" -> stage in which the edge was added
+  G.found = new Set();
+  const R = 128, cx = 180, cy = 168;
+  G.P = [...Array(g.n)].map((_, v) => ({x:cx + R * Math.sin(2 * Math.PI * v / g.n), y:cy - R * Math.cos(2 * Math.PI * v / g.n)}));
+  $('#gChip').textContent = `Graph ${G.gi + 1}/${L.graphs}`;
+  render(); stagesBar(); prompt();
+}
+const key = (i, j) => G.L.directed ? i + ',' + j : Math.min(i, j) + ',' + Math.max(i, j);
+
+/* ---------- drawing ---------- */
+function render(rubber){
+  const g = G.g, L = G.L, svg = $('#svg'), r = 20, P = G.P;
+  svg.replaceChildren();
+  const defs = S('defs', {}, svg);
+  const cols = {base:'#8fa2d6'}; KCOL.forEach((c, k) => cols['k' + k] = c);
+  for (const [id, c] of Object.entries(cols)){
+    const m = S('marker', {id:'ar-' + id, viewBox:'0 0 10 10', refX:9, refY:5, markerWidth:13, markerHeight:13, markerUnits:'userSpaceOnUse', orient:'auto'}, defs);
+    S('path', {d:'M0 0L10 5L0 10z', fill:c}, m);
+  }
+  const eg = S('g', {}, svg), ng = S('g', {}, svg); G.fx = S('g', {}, svg);
+  const n = g.n;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){
+    if (!G.E[i][j] || (!L.directed && j < i)) continue;
+    const st = G.stageOf[key(i, j)], col = st == null ? cols.base : KCOL[st];
+    const both = L.directed && G.E[j][i];
+    S('path', {class:'edge', d:arc(P[i], P[j], both ? 16 : 0, r, L.directed), stroke:col, 'stroke-width':st == null ? 3 : 3.5,
+               'stroke-dasharray':st == null ? '' : '7 5', 'marker-end':L.directed ? `url(#ar-${st == null ? 'base' : 'k' + st})` : ''}, eg);
+  }
+  if (rubber){ S('line', {x1:P[rubber.from].x, y1:P[rubber.from].y, x2:rubber.x, y2:rubber.y, stroke:'#facc15', 'stroke-width':3, 'stroke-dasharray':'6 5', 'stroke-linecap':'round'}, eg); }
+  const k = G.k;
+  const nb = new Set();
+  if (L.hint && k < L.K) for (let v = 0; v < n; v++) if (v !== k && (G.E[v][k] || G.E[k][v])) nb.add(v);
+  G.nEl = [];
+  for (let v = 0; v < n; v++){
+    const cls = 'nd' + (v === G.sel || (rubber && v === rubber.from) ? ' src' : '') + (rubber && v === rubber.over ? ' hov' : '') + (nb.has(v) ? ' nb' : '');
+    const gEl = S('g', {class:cls, transform:`translate(${P[v].x} ${P[v].y})`, 'data-v':v}, ng);
+    if (v === k && k < L.K){ S('circle', {class:'pivot', r:r + 7, stroke:KCOL[k]}, gEl); S('text', {class:'ktag', y:-r - 13, fill:KCOL[k]}, gEl).textContent = 'k'; }
+    S('circle', {class:'c', r}, gEl);
+    S('text', {class:'t', 'font-size':17}, gEl).textContent = v + 1;
+    G.nEl.push(gEl);
+  }
+}
+function arc(a, b, bend, r, arrow){
+  const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+  const c = {x:(a.x + b.x) / 2 + nx * bend, y:(a.y + b.y) / 2 + ny * bend};
+  const trim = (p, q, d) => { const ex = q.x - p.x, ey = q.y - p.y, l = Math.hypot(ex, ey); return {x:p.x + ex / l * d, y:p.y + ey / l * d}; };
+  const s = trim(a, c, r + 2), e = trim(b, c, arrow ? r + 4 : r + 2);
+  return `M${s.x.toFixed(1)} ${s.y.toFixed(1)} Q${c.x.toFixed(1)} ${c.y.toFixed(1)} ${e.x.toFixed(1)} ${e.y.toFixed(1)}`;
+}
+function stagesBar(){
+  const L = G.L, box = $('#stages'); box.replaceChildren();
+  for (let k = 0; k < L.K; k++){
+    const s = document.createElement('span'); s.className = 'stg' + (k === G.k ? ' cur' : k < G.k ? ' past' : '');
+    const cnt = k < G.k ? ` +${G.g.add[k].length}` : '';
+    s.innerHTML = `<i style="background:${KCOL[k]}"></i>k=${k + 1}${cnt}`;
+    box.append(s);
+  }
+}
+function prompt(msg, cls){
+  const L = G.L, k = G.k, p1 = $('#p1'), p2 = $('#p2');
+  p1.innerHTML = `Stage <em style="color:${KCOL[k]}">${k + 1}</em>: paths through vertex <em style="color:${KCOL[k]}">${k + 1}</em>`;
+  p2.className = 'p2' + (cls ? ' ' + cls : '');
+  p2.innerHTML = msg || `Add every ${L.directed ? 'edge i → j with i → ' + (k + 1) + ' and ' + (k + 1) + ' → j' : 'edge i – j where i and j are both joined to ' + (k + 1)} · <b>${G.found.size}</b> added`;
+}
+function hud(){
+  const L = G.L, t = Math.max(0, G.tLeft);
+  $('#tbar').style.width = (100 * t / L.time) + '%';
+  $('#ttxt').textContent = t < 10 ? t.toFixed(1) + ' s' : Math.ceil(t) + ' s';
+  const sp = $('#spd'); sp.hidden = G.speed <= 1; sp.textContent = `×${G.speed.toFixed(2).replace(/0$/, '')} speed`;
+  $('#timer').classList.toggle('fast', G.speed > 1);
+  $('#timer').classList.toggle('low', t < 12 && G.running);
+  $('#score').textContent = G.score;
+}
+function flyAt(el, txt, col){
+  const r = el.getBoundingClientRect(), f = document.createElement('div');
+  f.className = 'fly'; f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + r.height / 2) + 'px'; f.style.color = col; f.textContent = txt;
+  document.body.append(f); setTimeout(() => f.remove(), 900);
+}
+
+/* ---------- adding an edge ---------- */
+function speedUp(){ G.speed = Math.min(MAXSPEED, G.speed + SPEEDUP); const t = $('#timer'); t.classList.remove('hit'); void t.offsetWidth; t.classList.add('hit'); }
+function tryEdge(i, j){
+  if (!G.running || G.busy || G.over || i === j) return;
+  const L = G.L, k = G.k, nm = v => v + 1, arrow = L.directed ? '→' : '–';
+  if (G.E[i][j]){ prompt(`${nm(i)} ${arrow} ${nm(j)} is already there`, 'err'); return; }
+  const want = G.g.add[k].some(([a, b]) => (a === i && b === j) || (!L.directed && a === j && b === i));
+  if (!want){
+    G.wrong++; speedUp();
+    beep(180, 110, 0.25, 'square', 0.09); buzz(90);
+    G.nEl[j].classList.add('bad'); setTimeout(() => G.nEl[j] && G.nEl[j].classList.remove('bad'), 450);
+    flyAt(G.nEl[j], 'faster!', '#fdba74');
+    let why;
+    if (L.directed) why = !G.E[i][k] ? `No: there is no edge ${nm(i)} → ${nm(k)} (yet)` : `No: there is no edge ${nm(k)} → ${nm(j)} (yet)`;
+    else why = !G.E[i][k] ? `No: ${nm(i)} is not joined to ${nm(k)}` : `No: ${nm(j)} is not joined to ${nm(k)}`;
+    if (i === k || j === k) why = `No: an edge through ${nm(k)} needs two other ends`;
+    prompt(why + ' · the clock speeds up', 'err'); hud();
+    return;
+  }
+  G.E[i][j] = 1; if (!L.directed) G.E[j][i] = 1;
+  G.stageOf[key(i, j)] = k; G.found.add(key(i, j)); G.right++;
+  const pts = 10 * L.mult; G.score += pts;
+  beep(620, 940, 0.12, 'triangle');
+  render(); flyAt(G.nEl[j], `+${pts}`, '#86efac');
+  prompt(`${nm(i)} ${arrow} ${nm(k)} ${arrow} ${nm(j)} gives ${nm(i)} ${arrow} ${nm(j)} · <b>${G.found.size}</b> added`, 'good'); hud();
+}
+$('#doneBtn').onclick = () => {
+  if (!G.running || G.busy || G.over) return;
+  const L = G.L, k = G.k, need = G.g.add[k].filter(([a, b]) => !G.E[a][b]).length;
+  if (need > 0){
+    G.wrong++; speedUp(); beep(180, 110, 0.25, 'square', 0.09); buzz(90);
+    prompt(`Not yet: ${need} more edge${need > 1 ? 's go' : ' goes'} through vertex ${k + 1} · the clock speeds up`, 'err'); hud(); return;
+  }
+  const bonus = 15 * L.mult; G.score += bonus;
+  beep(880, 1320, 0.18);
+  G.k++; G.found = new Set(); G.sel = -1;
+  if (G.k === L.K) return graphDone();
+  render(); stagesBar(); prompt(G.g.add[k].length ? `Stage ${k + 1} done (+${bonus}). Now through vertex ${k + 2}.` : `Right, stage ${k + 1} adds nothing (+${bonus}). Now through vertex ${k + 2}.`, 'good'); hud();
+};
+function graphDone(){
+  G.busy = true; G.running = false;
+  const L = G.L; G.gi++;
+  const last = G.gi === L.graphs;
+  render(); stagesBar();
+  $('#p1').innerHTML = 'Graph complete!'; $('#p2').className = 'p2 good'; $('#p2').textContent = `All edges through vertices 1–${L.K} are in. Colours show the stage of each new edge.`;
+  $('#banT').textContent = last ? 'All graphs done!' : `Graph ${G.gi} done!`;
+  $('#banS').textContent = `tap to ${last ? 'see your score' : 'continue'} · the clock is paused`;
+  $('#banner').classList.add('on'); beep(523, 1046, 0.35);
+  const go = () => {
+    if (!G.busy) return;
+    $('#banner').classList.remove('on'); clearTimeout(G.auto); G.busy = false;
+    if (last) return finish(true);
+    newGraph(); G.running = true; G.last = performance.now(); hud();
+  };
+  $('#banner').onclick = go; G.auto = setTimeout(go, 3500); G.go = go;
+}
+
+/* ---------- drag from i to j (window-level), or tap i then tap j ---------- */
+let drag = null;
+function svgPt(cx, cy){ const svg = $('#svg'), m = svg.getScreenCTM && svg.getScreenCTM(); if (!m) return null; const p = svg.createSVGPoint(); p.x = cx; p.y = cy; return p.matrixTransform(m.inverse()); }
+function hitR(){ const n = G.P.length, chord = 2 * 128 * Math.sin(Math.PI / n); return Math.max(46, chord * 0.49); }
+function nodeAt(q, excl = -1){ if (!q) return -1; let b = -1, bd = 1e9;
+  G.P.forEach((p, v) => { if (v === excl) return; const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd){ bd = d; b = v; } });
+  return bd < hitR() ? b : -1; }
+function cancelDrag(){ drag = null; }
+$('#svg').addEventListener('pointerdown', e => {
+  if (e.button != null && e.button !== 0) return;
+  if (!G.running || G.busy || G.over) return;
+  const v = nodeAt(svgPt(e.clientX, e.clientY)); if (v < 0){ if (G.sel >= 0){ G.sel = -1; render(); } return; }
+  e.preventDefault();
+  drag = {from:v, pid:e.pointerId, moved:false, x0:e.clientX, y0:e.clientY};
+  try { $('#svg').setPointerCapture(e.pointerId); } catch (err) {}
+});
+window.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  if (e.buttons === 0 && e.pointerType === 'mouse'){ drag = null; render(); return; }
+  if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 8) drag.moved = true;
+  if (!drag.moved) return;
+  const q = svgPt(e.clientX, e.clientY); if (!q) return;
+  const over = nodeAt(q, drag.from); drag.over = over;
+  const tgt = over >= 0 ? G.P[over] : q;
+  render({from:drag.from, x:tgt.x, y:tgt.y, over});
+});
+window.addEventListener('pointerup', e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const d = drag; drag = null;
+  if (d.moved){ let to = nodeAt(svgPt(e.clientX, e.clientY), d.from); if (to < 0 && d.over != null) to = d.over; G.sel = -1; render(); if (to >= 0 && to !== d.from) tryEdge(d.from, to); return; }
+  // a tap: first tap picks the start, second tap the end
+  if (G.sel < 0){ G.sel = d.from; render(); prompt(`From ${d.from + 1}: now tap the other end`); }
+  else if (G.sel === d.from){ G.sel = -1; render(); prompt(); }
+  else { const a = G.sel; G.sel = -1; render(); tryEdge(a, d.from); }
+});
+window.addEventListener('pointercancel', () => { if (drag){ drag = null; render(); } });
+window.addEventListener('blur', () => { if (drag){ drag = null; render(); } });
+
+/* ---------- end ---------- */
+function finish(cleared){
+  G.over = true; G.running = false; cancelDrag();
+  const L = G.L, tb = cleared ? Math.round(G.tLeft) * 3 * L.mult : 0;
+  G.score += tb;
+  const newBest = G.score > best[G.lv]; if (newBest) best[G.lv] = G.score;
+  const acc = Math.round(100 * G.right / Math.max(1, G.right + G.wrong));
+  const c = $('#resCard'); c.replaceChildren();
+  const sy = document.createElement('div'); sy.append(symbol(L, 34)); c.append(sy);
+  c.insertAdjacentHTML('beforeend', `<h2>${cleared ? 'Level cleared!' : "Time's up!"}</h2>
+    <div class="tip">Level ${G.lv + 1} · ${L.name}${newBest ? ' · <b style="color:#facc15">new best!</b>' : ''}</div>
+    <div class="sc">${G.score}</div>
+    <div class="grid2"><div><b>${G.gi}/${L.graphs}</b><small>graphs</small></div><div><b>${acc}%</b><small>accuracy</small></div>
+    <div><b>${cleared ? Math.round(G.tLeft) + ' s' : '0 s'}</b><small>time left${tb ? ` (+${tb})` : ''}</small></div><div><b>×${G.speed.toFixed(2).replace(/0$/, '')}</b><small>final clock speed</small></div></div>
+    <div class="btns"></div>
+    <div class="tip">${cleared ? 'Stage k only uses vertex k as a stepping stone, but it also uses the edges added in the stages before. That is why the order of k matters.' : 'Tip: at stage k, list who points INTO k and who k points TO; every pair (in, out) needs an edge.'}</div>`);
+  const btns = c.querySelector('.btns');
+  const mk = (t, cls, f) => { const b = document.createElement('button'); b.className = 'btn' + (cls ? ' ' + cls : ''); b.textContent = t; b.onclick = () => { $('#result').classList.remove('on'); f(); }; btns.append(b); };
+  if (cleared && G.lv < 2) mk(`Next: Level ${G.lv + 2} · ${LEVELS[G.lv + 1].name}`, '', () => startLevel(G.lv + 1));
+  mk('Play again', cleared && G.lv < 2 ? 'alt' : '', () => startLevel(G.lv));
+  mk('Menu', 'alt', home);
+  $('#result').classList.add('on');
+}
+function timeUp(){
+  G.tLeft = 0; G.running = false; G.over = true; hud();
+  $('#p1').innerHTML = "<em style='color:#fca5a5'>Time's up!</em>"; $('#p2').textContent = '';
+  beep(300, 90, 0.6, 'sawtooth', 0.08); buzz([60, 60, 120]);
+  setTimeout(() => finish(false), 1400);
+}
+
+/* =============== clock & pause =============== */
+function tick(now){
+  if (G.running && !G.over){ G.tLeft -= G.speed * (now - G.last) / 1000; if (G.tLeft <= 0) timeUp(); hud(); }
+  G.last = now; requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+$('#pauseBtn').onclick = () => { cancelDrag(); if (G.over) return; G.wasRunning = G.running; G.running = false; $('#pause').classList.add('on'); };
+$('#resume').onclick = () => { $('#pause').classList.remove('on'); if (G.wasRunning){ G.running = true; G.last = performance.now(); } };
+$('#quit').onclick = () => { $('#pause').classList.remove('on'); G.over = true; G.running = false; clearTimeout(G.auto); home(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.running) $('#pauseBtn').onclick(); });
+
+home();
+window.ClosureRush = {G, LEVELS, makeGraph, stagesOf, tryEdge, startLevel};
+})();
+</script>
+</body>
+</html>
