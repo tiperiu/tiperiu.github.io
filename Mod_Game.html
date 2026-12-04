@@ -75,7 +75,7 @@ h1 span{color:var(--warn)}
     <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
     <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
-    <button class="gray" data-k="back">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok">✓</button>
+    <span></span><button data-k="0">0</button><span></span>
   </div>
 </div>
 
@@ -98,7 +98,7 @@ h1 span{color:var(--warn)}
 <p><b>a mod b</b> is the <b>remainder</b> when you divide a by b.</p>
 <p>Example: <b>47 mod 5</b>. 5 goes into 47 nine times (9 × 5 = 45), and 47 − 45 = <b>2</b> is left over. So 47 mod 5 = <b>2</b>.</p>
 <p>The answer is always smaller than b. If b divides a exactly, the answer is <b>0</b>.</p>
-<p>Type the remainder on the keypad. Short answers are checked right away; press <b>✓</b> if you need two digits (like 10 or 11 when b is 11 or 12).</p>
+<p>Tap the remainder on the keypad. It is always one digit, so your answer is checked right away. No OK button needed!</p>
 <p>✅ <b>Right:</b> points. Answer several right in a row and each one is worth more.<br>
 ❌ <b>Wrong:</b> the clock speeds up ⚡ for the rest of the game!</p>
 <p>Get as many as you can before the time runs out.</p>
@@ -110,7 +110,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const LV=[null,
  {name:'Easy',  a:[10,50],b:[2,5], time:60,mult:1},
  {name:'Medium',a:[10,99],b:[2,9], time:60,mult:2},
- {name:'Hard',  a:[10,99],b:[2,12],time:45,mult:3}];
+ {name:'Hard',  a:[10,99],b:[6,10],time:45,mult:3}];
 const SPEEDUP=1.25; // each wrong answer makes the clock run this much faster
 const store={get(k,v){try{const x=localStorage.getItem('mod_'+k);return x===null?v:JSON.parse(x)}catch(e){return v}},set(k,v){try{localStorage.setItem('mod_'+k,JSON.stringify(v))}catch(e){}}};
 let level=store.get('level',1),best=store.get('best',{}),phase='menu',a=0,b=0,typed='',score=0,solved=0,wrongs=0,streak=0,speed=1,tLeft=0,lastT=0,lock=false,prev='';
@@ -125,10 +125,7 @@ const explain=()=>`${a} = ${Math.floor(a/b)} × ${b} + <b>${a%b}</b>`;
 function startGame(){score=0;solved=0;wrongs=0;streak=0;speed=1;tLeft=LV[level].time;lastT=0;$('#fb').innerHTML='';
  $$('.overlay').forEach(o=>o.classList.remove('show'));phase='play';newQ();hud();bar()}
 function press(k){if(phase!=='play'||lock)return;
- if(k==='back'){typed=typed.slice(0,-1);showAns();return}
- if(k==='ok'){if(typed!=='')check();return}
- if(typed.length>=2)return;if(typed==='0')typed='';typed+=k;showAns();
- if(+typed*10>=b||typed.length===2)check()} // no longer answer can start with these digits, so check now
+ if(!/^[0-9]$/.test(k))return;typed=k;showAns();check()} // b is at most 10, so every remainder is one digit: check right away
 function check(){const r=a%b,v=+typed;lock=true;
  if(v===r){streak++;const pts=LV[level].mult*(10+2*(streak-1));score+=pts;solved++;$('#ans').classList.add('good');floatTxt('+'+pts,'#86efac');
   $('#fb').classList.remove('old');$('#fb').innerHTML=`<span class="g">✔ ${explain()}</span>${streak>1?`<br><span class="s">🔥 ${streak} in a row</span>`:''}`;
@@ -150,7 +147,7 @@ function menu(){phase='menu';$$('.overlay').forEach(o=>o.classList.remove('show'
 function setLevel(l){level=l;store.set('level',l);$$('#levels button,#levels2 button').forEach(b=>b.classList.toggle('on',+b.dataset.l===l));menu()}
 $$('#levels button,#levels2 button').forEach(x=>x.onclick=()=>setLevel(+x.dataset.l));
 $$('#pad button').forEach(x=>x.addEventListener('pointerdown',e=>{e.preventDefault();press(x.dataset.k)}));
-document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('back');else if(e.key==='Enter')press('ok')});
+document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))press(e.key)});
 let helpReturn=null;
 function showHelp(){helpReturn=phase;if(phase==='play')phase='paused';$('#help').classList.add('show')}
 $('#howbtn').onclick=showHelp;$('#helpbtn').onclick=showHelp;$('#ovhelp').onclick=showHelp;
