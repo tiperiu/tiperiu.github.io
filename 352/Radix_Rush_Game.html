@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1530">
+<title>Radix Rush · COMP 352</title>
+<style>
+:root{--panel:#15234d;--panel2:#1c2d5e;--ink:#e8eefc;--muted:#93a3c6;--acc:#facc15;--ok:#22c55e;--bad:#ef4444;--bin:#1e2b55}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1530;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+body{background:radial-gradient(120% 70% at 50% 0%,#0f4a3a 0%,#0b1530 65%) fixed}
+#app{height:100vh;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px)}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- home ---------- */
+#home{overflow:auto;gap:12px;padding-bottom:6px}
+.logo{display:flex;align-items:center;gap:12px;margin-top:8px}
+.logo h1{margin:0;font-size:32px;line-height:1}
+.logo h1 span{color:var(--acc)}
+.tag{color:var(--muted);margin:2px 0 0;font-size:15px}
+.rules{background:var(--panel);border-radius:16px;padding:12px 14px;font-size:14.5px}
+.rules b{color:var(--acc)}
+.rules ul{margin:6px 0 0;padding-left:18px}
+.rules li{margin:3px 0}
+.lvl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;background:var(--panel2);border-radius:16px;padding:14px;border:2px solid transparent;transition:transform .1s}
+.lvl:active{transform:scale(.98)}
+.lvl .sym{flex:0 0 46px;height:46px;display:grid;place-items:center}
+.lvl .nm{font-weight:800;font-size:19px}
+.lvl .ds{font-size:13px;color:var(--muted)}
+.lvl .best{margin-left:auto;text-align:right;font-size:12px;color:var(--muted)}
+.lvl .best b{display:block;font-size:17px;color:var(--acc)}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:auto}
+
+/* ---------- game ---------- */
+.topbar{display:flex;align-items:center;gap:8px}
+.ib{all:unset;cursor:pointer;width:38px;height:38px;border-radius:11px;background:var(--panel);display:grid;place-items:center}
+.ib svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round}
+.chip{white-space:nowrap;font-weight:800;font-size:14px;padding:6px 10px;border-radius:999px;background:var(--panel);display:flex;align-items:center;gap:6px}
+.watch{margin-left:auto;text-align:right;line-height:1.05}
+.watch b{font:900 24px ui-monospace,Menlo,monospace;color:var(--acc)}
+.watch small{display:block;font-size:11px;color:var(--muted);letter-spacing:.5px}
+.watch.hit b{animation:hit .4s;color:#fca5a5}
+@keyframes hit{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.stage{text-align:center;margin:10px 0 6px}
+.stage .s1{font-weight:900;font-size:21px}
+.stage .s1 em{font-style:normal;color:var(--acc)}
+.stage .s2{font-size:14px;color:var(--muted);font-weight:700}
+.stage .s2.err{color:#fca5a5}
+.stage .s2.good{color:#86efac}
+.seqbox{background:var(--panel);border-radius:16px;padding:8px 8px 10px}
+.lab{font-size:11.5px;color:var(--muted);font-weight:800;letter-spacing:.5px;margin:0 4px 6px}
+.seq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:52px}
+.card{touch-action:none;cursor:grab;min-width:52px;height:48px;padding:0 6px;border-radius:12px;background:linear-gradient(160deg,#fde68a,#facc15);color:#1f2937;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:19px;line-height:1;box-shadow:0 4px 10px rgba(0,0,0,.3);transition:transform .1s}
+.card small{font:800 11.5px ui-monospace,Menlo,monospace;color:#5b4a0e;margin-top:3px;letter-spacing:.5px}
+.card.slot{background:none;box-shadow:none;border:2px dashed #3b4c7f;cursor:default}
+.card.sel{outline:3px solid #fff;outline-offset:2px;transform:translateY(-3px)}
+.card.dim{opacity:.3}
+.card.ghost{position:fixed;z-index:30;pointer-events:none;transform:translate(-50%,-75%) scale(1.12);opacity:.95}
+.card.mini{min-width:44px;height:36px;font-size:16px;border-radius:9px}
+.card.mini small{font-size:10px;margin-top:1px}
+.card.new{animation:pop .35s ease-out}
+.bins{flex:1;min-height:0;display:grid;gap:7px;margin:8px 0;align-content:start;overflow:auto}
+.bin{background:var(--bin);border:2px solid #2e3f72;border-radius:14px;padding:6px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:84px;transition:border-color .12s,background .12s}
+.bin .bl{font:900 15px ui-monospace,Menlo,monospace;color:var(--muted);padding-bottom:2px;border-bottom:2px solid #2e3f72;width:80%;text-align:center}
+.bin.hov{border-color:var(--acc);background:#2a3a73}
+.bin.armed{border-style:dashed;border-color:#5b6ea8}
+.bin.bad{border-color:var(--bad);animation:hit .35s}
+.bins.two .bin{min-height:150px}
+.bins.two .bin .bl{font-size:22px}
+.bins.two .cards{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.bins .cards{display:flex;flex-direction:column;gap:4px;align-items:center}
+.bar{display:flex;gap:8px}
+.ok{all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;font-weight:900;font-size:18px;padding:14px;border-radius:14px;background:var(--acc);color:#1f2937}
+.ok:disabled,.ok.off{opacity:.35;pointer-events:none}
+.undo{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-weight:800;font-size:14.5px;padding:14px 16px;border-radius:14px;background:var(--panel2)}
+.fly{position:fixed;z-index:31;font-weight:900;font-size:24px;pointer-events:none;animation:fly .9s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes fly{to{transform:translate(-50%,-150%);opacity:0}}
+
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,10,30,.72);z-index:10;padding:20px}
+.ov.on{display:flex}
+.big{font-size:96px;font-weight:900;color:var(--acc);text-shadow:0 6px 30px rgba(250,204,21,.4);animation:pop .8s ease-out}
+@keyframes pop{from{transform:scale(1.4);opacity:0}to{transform:scale(1);opacity:1}}
+.rcard{background:var(--panel);border-radius:20px;padding:20px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:pop .3s ease-out}
+.rcard h2{margin:4px 0 2px;font-size:28px}
+.rcard .sc{font:900 46px ui-monospace,Menlo,monospace;color:var(--acc);line-height:1.1}
+.medal{font-size:15px;font-weight:800;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.grid2 div{background:var(--panel2);border-radius:12px;padding:8px}
+.grid2 b{display:block;font-size:20px}
+.grid2 small{color:var(--muted);font-size:12px}
+.btns{display:flex;flex-direction:column;gap:8px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-weight:800;padding:13px;border-radius:14px;background:var(--acc);color:#1f2937}
+.btn.alt{background:var(--panel2);color:var(--ink)}
+.tip{font-size:13.5px;color:var(--muted);margin-top:8px}
+.sorted{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:10px 0}
+.sorted span{font-weight:900;background:#0f766e;border-radius:7px;padding:2px 7px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ================= HOME ================= -->
+  <section class="screen on" id="home">
+    <div class="logo">
+      <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true">
+        <g fill="#1e2b55" stroke="#5b6ea8" stroke-width="2"><rect x="4" y="26" width="15" height="28" rx="4"/><rect x="22" y="26" width="15" height="28" rx="4"/><rect x="40" y="26" width="15" height="28" rx="4"/></g>
+        <rect x="23" y="40" width="13" height="10" rx="3" fill="#facc15"/><rect x="5" y="40" width="13" height="10" rx="3" fill="#facc15"/>
+        <rect x="20" y="4" width="20" height="14" rx="4" fill="#facc15"/><text x="30" y="11.5" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="900" fill="#1f2937" font-family="system-ui">170</text>
+        <path d="M30 19 Q31 26 30 33" stroke="#facc15" stroke-width="2" fill="none" stroke-dasharray="3 3"/>
+      </svg>
+      <div><h1>Radix <span>Rush</span></h1><p class="tag">Sort by one digit at a time. Fast.</p></div>
+    </div>
+    <div class="rules">
+      <b>How radix sort works (LSD)</b>
+      <ul>
+        <li>Each <b>pass</b> looks at one digit, starting with the <b>last</b> (least significant) one.</li>
+        <li>Drag every number of the sequence into the <b>bin</b> of that digit (or tap a number, then tap a bin). Tap a number in a bin to take it back.</li>
+        <li>Keep the order: go through the sequence <b>left to right</b>, so each bin keeps the numbers in sequence order. Radix sort is <b>stable</b>.</li>
+        <li>Press <b>OK</b>. If something is wrong, +5 s and all numbers go back for another try. If it is right, the bins are emptied in order (0 first) to make the next sequence.</li>
+        <li>After the last pass, the numbers are sorted!</li>
+      </ul>
+    </div>
+    <div id="levels" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="foot">COMP 352 · Data Structures &amp; Algorithms</div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section class="screen" id="game">
+    <div class="topbar">
+      <button class="ib" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <div class="chip" id="lvChip"></div>
+      <div class="chip" id="baseChip"></div>
+      <button class="ib" id="muteBtn" aria-label="Sound"><svg viewBox="0 0 24 24" id="muteIc"></svg></button>
+      <div class="watch" id="watch"><b id="clock">0.0</b><small id="penTxt">+0 s penalty</small></div>
+    </div>
+    <div class="stage"><div class="s1" id="s1"></div><div class="s2" id="s2"></div></div>
+    <div class="seqbox"><div class="lab" id="seqLab">SEQUENCE</div><div class="seq" id="seq"></div></div>
+    <div class="bins" id="bins"></div>
+    <div class="bar"><button class="undo" id="backBtn">All back</button><button class="ok off" id="okBtn">OK</button></div>
+  </section>
+</div>
+
+<div class="ov" id="cd"><div class="big" id="cdn">3</div></div>
+<div class="ov" id="pause"><div class="rcard"><h2>Paused</h2><p class="tip">The clock is stopped.</p>
+  <div class="btns"><button class="btn" id="resume">Resume</button><button class="btn alt" id="quit">Quit to menu</button></div></div></div>
+<div class="ov" id="result"><div class="rcard" id="resCard"></div></div>
+
+<script>
+'use strict';
+(function(){
+/* =============== levels =============== */
+const LEVELS = [
+  {name:'Green', shape:'circle',  col:'#22c55e', base:10, digits:3, count:8, max:999, showBits:false, par:60,
+   desc:'decimal · 8 numbers from 0 to 999 · 3 passes · 10 bins'},
+  {name:'Blue',  shape:'square',  col:'#3b82f6', base:2,  digits:5, count:7, max:31,  showBits:true,  par:75,
+   desc:'binary · 7 numbers from 0 to 31 · 5 passes · 2 bins · the binary digits are shown'},
+  {name:'Black', shape:'diamond', col:'#0f172a', base:2,  digits:5, count:7, max:31,  showBits:false, par:95,
+   desc:'binary · 7 numbers from 0 to 31 · 5 passes · 2 bins · only the decimal value is shown'}];
+const PEN = 5;
+const best = [0, 0, 0];
+const PLACE = ['ones', 'tens', 'hundreds'];
+
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+function S(tag, attrs, par){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (par) par.appendChild(e); return e; }
+const rnd = n => Math.floor(Math.random() * n);
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function symbol(L, size){
+  const s = S('svg', {viewBox:'0 0 40 40', width:size, height:size});
+  const st = {fill:L.col, stroke:'#fff', 'stroke-width':L.shape === 'diamond' ? 3 : 0};
+  if (L.shape === 'circle') S('circle', Object.assign({cx:20, cy:20, r:15}, st), s);
+  else if (L.shape === 'square') S('rect', Object.assign({x:6, y:6, width:28, height:28, rx:3}, st), s);
+  else S('path', Object.assign({d:'M20 3L37 20 20 37 3 20z'}, st), s);
+  return s;
+}
+const digitOf = (v, p, base) => Math.floor(v / Math.pow(base, p)) % base;
+const bits = (v, d) => v.toString(2).padStart(d, '0');
+
+/* ---------- numbers: varied digits, so that the bins and the stability really matter ---------- */
+function makeNumbers(L){
+  for (let t = 0; t < 2000; t++){
+    const s = new Set(); while (s.size < L.count) s.add(rnd(L.max + 1));
+    const a = [...s];
+    let ok = true;
+    for (let p = 0; p < L.digits && ok; p++){
+      const ds = a.map(v => digitOf(v, p, L.base));
+      const distinct = new Set(ds).size;
+      if (L.base === 2) ok = distinct === 2;                       // every pass uses both bins
+      else ok = distinct >= 4 && distinct < L.count;               // some bins share numbers
+    }
+    if (!ok) continue;
+    // the sequence must not already be sorted after a pass too early
+    const sorted = a.slice().sort((x, y) => x - y).join();
+    let cur = a.slice(), early = false;
+    for (let p = 0; p < L.digits - 1; p++){ cur = pass(cur, p, L.base); if (cur.join() === sorted) early = true; }
+    if (early) continue;
+    return a;
+  }
+  return shuffle([...Array(L.max + 1).keys()]).slice(0, L.count);
+}
+function pass(seq, p, base){ const B = [...Array(base)].map(() => []); seq.forEach(v => B[digitOf(v, p, base)].push(v)); return [].concat(...B); }
+
+/* =============== sound =============== */
+let AC = null, muted = false;
+function beep(f1, f2, dur, type = 'sine', vol = 0.13){
+  if (muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function drawMute(){ $('#muteIc').innerHTML = muted ? '<path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/>' : '<path d="M4 9h4l5-4v14l-5-4H4zM17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/>'; }
+$('#muteBtn').onclick = () => { muted = !muted; drawMute(); };
+drawMute();
+
+/* =============== screens =============== */
+const G = {};
+const fmtT = t => t.toFixed(1);
+function screen(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function home(){
+  screen('home');
+  const box = $('#levels'); box.replaceChildren();
+  LEVELS.forEach((L, i) => {
+    const b = document.createElement('button'); b.className = 'lvl'; b.style.borderColor = i === 2 ? '#e5e7eb33' : L.col + '55';
+    const sy = document.createElement('div'); sy.className = 'sym'; sy.append(symbol(L, 40));
+    const tx = document.createElement('div');
+    tx.innerHTML = `<div class="nm">Level ${i + 1} · ${L.name}</div><div class="ds">${L.desc} · gold under ${L.par} s</div>`;
+    const bs = document.createElement('div'); bs.className = 'best'; bs.innerHTML = best[i] ? `best<b>${fmtT(best[i])} s</b>` : '';
+    b.append(sy, tx, bs); b.onclick = () => startLevel(i); box.append(b);
+  });
+}
+function startLevel(i){
+  cancelDrag();
+  beep(440, 440, 0.01, 'sine', 0.001);
+  const L = LEVELS[i];
+  Object.assign(G, {lv:i, L, p:0, t:0, pen:0, wrong:0, tries:0, running:false, over:false, busy:false, sel:null});
+  G.start = makeNumbers(L); G.seq = G.start.slice();
+  $('#lvChip').replaceChildren(symbol(L, 16), document.createTextNode(`L${i + 1}`));
+  $('#baseChip').textContent = L.base === 10 ? 'Decimal' : (L.showBits ? 'Binary' : 'Binary · no bits');
+  screen('game'); newPass(); hud();
+  countdown(() => { G.running = true; G.last = performance.now(); });
+}
+function countdown(done){
+  const ov = $('#cd'), n = $('#cdn'), seq = ['3', '2', '1', 'Go!']; let j = 0;
+  ov.classList.add('on');
+  const step = () => {
+    if (j === seq.length){ ov.classList.remove('on'); done(); return; }
+    const go = j === 3; n.textContent = seq[j]; beep(go ? 660 : 520, go ? 990 : 520, go ? 0.25 : 0.12);
+    n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
+    j++; setTimeout(step, go ? 450 : 700);
+  };
+  step();
+}
+function newPass(){
+  const L = G.L;
+  G.where = new Map(G.seq.map(v => [v, -1]));          // -1 = still in the sequence, else bin index
+  G.bins = [...Array(L.base)].map(() => []);
+  G.sel = null;
+  $('#s1').innerHTML = `Pass <em>${G.p + 1}</em> of ${L.digits}`;
+  $('#s2').className = 's2';
+  $('#s2').textContent = L.base === 10 ? `${PLACE[G.p]} digit` : `bit ${G.p} (value ${1 << G.p})`;
+  $('#seqLab').textContent = G.p === 0 ? 'SEQUENCE' : `SEQUENCE AFTER PASS ${G.p}`;
+  draw(true);
+}
+
+/* ---------- drawing ---------- */
+function cardEl(v, mini){
+  const L = G.L, c = document.createElement('div');
+  c.className = 'card' + (mini ? ' mini' : '') + (G.sel === v ? ' sel' : '');
+  c.dataset.v = v;
+  const txt = L.base === 10 ? String(v).padStart(L.digits, '0') : String(v);
+  c.innerHTML = `${txt}${L.showBits ? `<small>${bits(v, L.digits)}</small>` : ''}`;
+  return c;
+}
+function draw(fresh){
+  const L = G.L, seq = $('#seq'); seq.replaceChildren();
+  G.seq.forEach(v => {
+    if (G.where.get(v) === -1){ const c = cardEl(v, false); if (fresh) c.classList.add('new'); seq.append(c); }
+    else { const ph = document.createElement('div'); ph.className = 'card slot'; ph.innerHTML = '&nbsp;'; seq.append(ph); }
+  });
+  const bins = $('#bins'); bins.replaceChildren();
+  bins.className = 'bins' + (L.base === 2 ? ' two' : '');
+  bins.style.gridTemplateColumns = L.base === 2 ? '1fr 1fr' : 'repeat(5, minmax(0, 1fr))';
+  G.binEl = [];
+  for (let b = 0; b < L.base; b++){
+    const el = document.createElement('div'); el.className = 'bin' + (G.sel != null || G.dragging ? ' armed' : ''); el.dataset.b = b;
+    el.innerHTML = `<div class="bl">${b}</div><div class="cards"></div>`;
+    G.bins[b].forEach(v => el.querySelector('.cards').append(cardEl(v, L.base === 10)));
+    el.onclick = e => { if (e.target.closest('.card')) return; if (G.sel != null){ const v = G.sel; G.sel = null; put(v, b); } };
+    bins.append(el); G.binEl.push(el);
+  }
+  const all = [...G.where.values()].every(x => x >= 0);
+  $('#okBtn').classList.toggle('off', !all);
+}
+function hud(){
+  $('#clock').textContent = fmtT(G.t + G.pen);
+  $('#penTxt').textContent = `+${G.pen} s penalty`;
+}
+function flyAt(el, txt, col){
+  const r = el.getBoundingClientRect(), f = document.createElement('div');
+  f.className = 'fly'; f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + r.height / 2) + 'px'; f.style.color = col; f.textContent = txt;
+  document.body.append(f); setTimeout(() => f.remove(), 900);
+}
+
+/* ---------- moving numbers ---------- */
+function put(v, b){                                    // b = -1: back to the sequence
+  if (!G.running || G.busy || G.over) return;
+  const from = G.where.get(v);
+  if (from >= 0) G.bins[from] = G.bins[from].filter(x => x !== v);
+  if (b >= 0) G.bins[b].push(v);
+  G.where.set(v, b);
+  beep(b >= 0 ? 600 : 400, b >= 0 ? 760 : 320, 0.06, 'triangle', 0.07);
+  draw(false);
+}
+function allBack(){ if (G.busy || G.over) return; G.where.forEach((_, v) => G.where.set(v, -1)); G.bins = G.bins.map(() => []); G.sel = null; draw(false); }
+$('#backBtn').onclick = allBack;
+$('#okBtn').onclick = () => check();
+function check(){
+  if (!G.running || G.busy || G.over || ![...G.where.values()].every(x => x >= 0)) return;
+  const L = G.L, want = [...Array(L.base)].map(() => []);
+  G.seq.forEach(v => want[digitOf(v, G.p, L.base)].push(v));
+  G.tries++;
+  const wrongBin = [], wrongOrder = [];
+  for (let b = 0; b < L.base; b++){
+    const a = G.bins[b], w = want[b];
+    if (a.length !== w.length || a.some(v => !w.includes(v))) wrongBin.push(b);
+    else if (a.join() !== w.join()) wrongOrder.push(b);
+  }
+  if (!wrongBin.length && !wrongOrder.length) return passDone();
+  // wrong: +5 s, say what kind of mistake, then everything goes back
+  G.wrong++; G.pen += PEN; G.busy = true;
+  const w = $('#watch'); w.classList.remove('hit'); void w.offsetWidth; w.classList.add('hit');
+  beep(180, 110, 0.3, 'square', 0.09); buzz(120);
+  [...wrongBin, ...wrongOrder].forEach(b => G.binEl[b].classList.add('bad'));
+  flyAt($('#okBtn'), `+${PEN} s`, '#fca5a5');
+  const s2 = $('#s2'); s2.className = 's2 err';
+  s2.textContent = wrongBin.length ? 'Some numbers are in the wrong bin. Try again!' : 'Right bins, but keep the sequence order inside each bin (stable). Try again!';
+  hud();
+  setTimeout(() => { G.busy = false; allBack(); }, 1300);
+}
+function passDone(){
+  const L = G.L;
+  G.busy = true;
+  beep(523, 880, 0.25);
+  const s2 = $('#s2'); s2.className = 's2 good'; s2.textContent = `Correct! Emptying the bins in order: ${[...Array(L.base).keys()].join(' → ')}`;
+  flyAt($('#okBtn'), '✓', '#86efac');
+  setTimeout(() => {
+    G.seq = [].concat(...G.bins); G.p++; G.busy = false;
+    if (G.p === L.digits) return finish();
+    newPass();
+  }, 900);
+}
+
+/* ---------- drag & tap (window-level, so a card can never stay stuck) ---------- */
+let ghost = null, pid = null, dragV = null, startXY = null, moved = false, over = -1;
+function cancelDrag(){
+  if (ghost) ghost.remove();
+  ghost = null; pid = null; dragV = null; moved = false; G.dragging = false;
+  if (over >= 0 && G.binEl && G.binEl[over]) G.binEl[over].classList.remove('hov'); over = -1;
+  document.querySelectorAll('.card.dim').forEach(c => c.classList.remove('dim'));
+}
+const binAt = (x, y) => { const e = document.elementFromPoint(x, y), b = e && e.closest ? e.closest('.bin') : null; return b ? +b.dataset.b : -1; };
+const inSeqArea = (x, y) => { const e = document.elementFromPoint(x, y); return !!(e && e.closest && e.closest('.seqbox')); };
+document.addEventListener('dragstart', e => e.preventDefault());
+$('#game').addEventListener('pointerdown', e => {
+  const c = e.target.closest && e.target.closest('.card:not(.slot)'); if (!c) return;
+  if (e.button != null && e.button !== 0) return;
+  cancelDrag();
+  if (!G.running || G.busy || G.over) return;
+  e.preventDefault();
+  pid = e.pointerId; dragV = +c.dataset.v; startXY = [e.clientX, e.clientY]; moved = false;
+  try { c.setPointerCapture(pid); } catch (err) {}
+});
+window.addEventListener('pointermove', e => {
+  if (dragV == null || e.pointerId !== pid) return;
+  if (e.buttons === 0 && e.pointerType === 'mouse') return cancelDrag();
+  if (!moved && Math.hypot(e.clientX - startXY[0], e.clientY - startXY[1]) > 8){
+    moved = true; G.dragging = true; G.sel = null;
+    const c = document.querySelector(`.card[data-v="${dragV}"]`);
+    ghost = c.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('sel', 'new', 'mini'); document.body.append(ghost);
+    c.classList.add('dim'); G.binEl.forEach(b => b.classList.add('armed'));
+  }
+  if (!moved) return;
+  ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
+  const b = binAt(e.clientX, e.clientY - 20);
+  if (b !== over){ if (over >= 0) G.binEl[over].classList.remove('hov'); over = b; if (b >= 0) G.binEl[b].classList.add('hov'); }
+});
+window.addEventListener('pointerup', e => {
+  if (dragV == null || e.pointerId !== pid) return;
+  const v = dragV, wasMove = moved, b = wasMove ? binAt(e.clientX, e.clientY - 20) : -2, toSeq = wasMove && inSeqArea(e.clientX, e.clientY - 20);
+  cancelDrag();
+  if (!wasMove){                                              // a tap
+    if (G.where.get(v) >= 0){ G.sel = null; put(v, -1); return; }   // tap a number in a bin: back to the sequence
+    G.sel = G.sel === v ? null : v; draw(false); return;
+  }
+  if (b >= 0) put(v, b);
+  else if (toSeq && G.where.get(v) >= 0) put(v, -1);
+  else draw(false);
+});
+window.addEventListener('pointercancel', e => { if (e.pointerId === pid){ cancelDrag(); draw(false); } });
+window.addEventListener('blur', () => { if (ghost){ cancelDrag(); draw(false); } });
+
+/* ---------- end ---------- */
+function finish(){
+  cancelDrag();
+  G.over = true; G.running = false;
+  const L = G.L, total = G.t + G.pen;
+  const prev = best[G.lv], newBest = !prev || total < prev; if (newBest) best[G.lv] = total;
+  const medal = total <= L.par ? ['Gold', '#facc15'] : total <= L.par * 1.5 ? ['Silver', '#e5e7eb'] : total <= L.par * 2 ? ['Bronze', '#d97706'] : ['Finished', '#93a3c6'];
+  const c = $('#resCard'); c.replaceChildren();
+  const sy = document.createElement('div'); sy.append(symbol(L, 34)); c.append(sy);
+  const fmt = v => L.base === 10 ? String(v) : `${v}`;
+  c.insertAdjacentHTML('beforeend', `<h2>Sorted!</h2>
+    <div class="tip">Level ${G.lv + 1} · ${L.name}${newBest ? ' · <b style="color:#facc15">new best!</b>' : ''}</div>
+    <div class="sorted">${G.seq.map(v => `<span>${fmt(v)}</span>`).join('')}</div>
+    <div class="sc">${fmtT(total)} s</div>
+    <div class="medal" style="color:${medal[1]}">${medal[0]}${medal[0] === 'Gold' ? '' : ` · gold is under ${L.par} s`}</div>
+    <div class="grid2"><div><b>${fmtT(G.t)} s</b><small>time</small></div><div><b>+${G.pen} s</b><small>${G.wrong} wrong pass${G.wrong === 1 ? '' : 'es'}</small></div>
+    <div><b>${L.digits}</b><small>passes</small></div><div><b>${L.base}</b><small>bins</small></div></div>
+    <div class="btns"></div>
+    <div class="tip">${L.base === 10 ? 'Each pass is stable, so the order from the earlier passes survives inside every bin. That is why sorting by the LAST digit first works.' : 'With base 2 there are only 2 bins, but you need one pass per bit: 5 passes for numbers up to 31.'}</div>`);
+  const btns = c.querySelector('.btns');
+  const mk = (t, cls, f) => { const b = document.createElement('button'); b.className = 'btn' + (cls ? ' ' + cls : ''); b.textContent = t; b.onclick = () => { $('#result').classList.remove('on'); f(); }; btns.append(b); };
+  if (G.lv < 2) mk(`Next: Level ${G.lv + 2} · ${LEVELS[G.lv + 1].name}`, '', () => startLevel(G.lv + 1));
+  mk('Play again', G.lv < 2 ? 'alt' : '', () => startLevel(G.lv));
+  mk('Menu', 'alt', home);
+  beep(523, 1046, 0.4);
+  $('#result').classList.add('on');
+}
+
+/* =============== clock & pause =============== */
+function tick(now){
+  if (G.running && !G.over){ G.t += (now - G.last) / 1000; hud(); }
+  G.last = now; requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+$('#pauseBtn').onclick = () => { cancelDrag(); if (G.over) return; G.wasRunning = G.running; G.running = false; $('#pause').classList.add('on'); };
+$('#resume').onclick = () => { $('#pause').classList.remove('on'); if (G.wasRunning){ G.running = true; G.last = performance.now(); } };
+$('#quit').onclick = () => { $('#pause').classList.remove('on'); G.over = true; G.running = false; home(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden){ cancelDrag(); if (G.running) $('#pauseBtn').onclick(); } });
+
+home();
+window.RadixRush = {G, LEVELS, makeNumbers, pass, put, check, startLevel, digitOf};
+})();
+</script>
+</body>
+</html>
