@@ -158,6 +158,12 @@ const GAMES = [
         'h(k) = k mod N; on a collision, probe h + i (linear) or h + i·h₂(k) (double hashing).',
         'Watch the probe trail after each drop, and compare the two methods.'],
    facts:[['2', 'probing types'], ['7 – 13', 'slots'], ['+5 s', 'wrong drop']], tags:['linear probing', 'double hashing', 'collisions', 'stopwatch'], art:'hash'},
+  {file:'Closure_Rush_Game.html', name:'Closure Rush', topic:'graphs', bg:'#2e1640', isNew:true,
+   lead:'Transitive closure, Warshall style: at stage k, draw every new edge that goes through vertex k.',
+   how:['Stage k: add i → j whenever i → k and k → j are already there (including edges added earlier).',
+        'Drag from i to j (or tap i, then j), then press Done. Some stages add nothing!',
+        'Level 1 is undirected, levels 2 and 3 are directed; we stop at stage 4. A wrong edge makes the clock run faster.'],
+   facts:[['1 – 4', 'stages'], ['5 – 7', 'vertices'], ['faster clock', 'wrong edge']], tags:['transitive closure', 'Warshall', 'reachability', 'countdown'], art:'closure'},
   {file:'BFS_Rush_Game.html', name:'BFS Rush', topic:'graphs', bg:'#13214a',
    lead:'Build the BFS tree: tap vertices in queue order, or layer by layer by distance.',
    how:['The start vertex is in the queue; neighbours are added in alphabetical order.',
@@ -200,6 +206,13 @@ const ART = {
     <rect x="34" y="10" width="32" height="28" rx="8" fill="#facc15"/><text x="50" y="25" text-anchor="middle" dominant-baseline="central" font-family="system-ui" font-weight="900" font-size="15" fill="#1f2937">22</text>
     <path d="M58 40 Q80 44 85 56" stroke="#facc15" stroke-width="3" fill="none" stroke-dasharray="4 4"/>
     <g fill="#f87171"><circle cx="45" cy="86" r="5"/><circle cx="68" cy="86" r="5"/></g><circle cx="91" cy="86" r="5" fill="#22c55e"/></svg>`,
+  closure:`<svg viewBox="0 0 100 100"><defs><marker id="cm1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fa2d6"/></marker>
+      <marker id="cm2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f472b6"/></marker></defs>
+    <line x1="22" y1="70" x2="43" y2="32" stroke="#8fa2d6" stroke-width="4" marker-end="url(#cm1)"/><line x1="57" y1="32" x2="78" y2="70" stroke="#8fa2d6" stroke-width="4" marker-end="url(#cm1)"/>
+    <line x1="28" y1="80" x2="70" y2="80" stroke="#f472b6" stroke-width="4" stroke-dasharray="7 5" marker-end="url(#cm2)"/>
+    <circle cx="50" cy="22" r="15" fill="none" stroke="#f472b6" stroke-width="3.5"/>
+    <g fill="#22346d" stroke="#8fa2d6" stroke-width="3"><circle cx="50" cy="22" r="10"/><circle cx="18" cy="80" r="10"/><circle cx="82" cy="80" r="10"/></g>
+    <g font-family="system-ui" font-weight="900" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#fff"><text x="50" y="22">1</text><text x="18" y="80">2</text><text x="82" y="80">3</text></g></svg>`,
   bfs:`<svg viewBox="0 0 100 100"><g stroke="#2dd4bf" stroke-width="5" stroke-linecap="round"><line x1="50" y1="18" x2="24" y2="50"/><line x1="50" y1="18" x2="76" y2="50"/><line x1="24" y1="50" x2="14" y2="84"/><line x1="24" y1="50" x2="40" y2="84"/><line x1="76" y1="50" x2="84" y2="84"/></g>
     <circle cx="50" cy="18" r="11" fill="#16a34a" stroke="#22c55e" stroke-width="4"/><circle cx="24" cy="50" r="10" fill="#0d9488"/><circle cx="76" cy="50" r="10" fill="#0d9488"/>
     <circle cx="14" cy="84" r="9" fill="#2563eb"/><circle cx="40" cy="84" r="9" fill="#2563eb"/><circle cx="84" cy="84" r="9" fill="#2563eb"/></svg>`,
