@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1530">
+<title>Tree Rebuild · COMP 352</title>
+<style>
+:root{--panel:#15234d;--panel2:#1c2d5e;--ink:#e8eefc;--muted:#93a3c6;--acc:#facc15;--ok:#22c55e;--pre:#f472b6;--in:#38bdf8;--post:#a3e635;--tree:#2dd4bf}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1530;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+body{background:radial-gradient(120% 70% at 50% 0%,#164e3b 0%,#0b1530 65%) fixed}
+#app{height:100vh;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px)}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- home ---------- */
+#home{overflow:auto;gap:12px;padding-bottom:6px}
+.logo{display:flex;align-items:center;gap:12px;margin-top:8px}
+.logo h1{margin:0;font-size:32px;line-height:1}
+.logo h1 span{color:var(--acc)}
+.tag{color:var(--muted);margin:2px 0 0;font-size:15px}
+.rules{background:var(--panel);border-radius:16px;padding:12px 14px;font-size:14.5px}
+.rules b{color:var(--acc)}
+.rules ul{margin:6px 0 0;padding-left:18px}
+.rules li{margin:3px 0}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--panel);border-radius:16px;padding:6px}
+.seg button{all:unset;cursor:pointer;text-align:center;border-radius:12px;padding:9px 4px;font-weight:800;color:var(--muted);font-size:14.5px;line-height:1.2}
+.seg button small{display:block;font-weight:600;font-size:11.5px;margin-top:2px}
+.seg button.on{background:var(--acc);color:#1f2937}
+.mnote{font-size:13px;color:var(--muted);background:var(--panel);border-radius:12px;padding:8px 12px;margin-top:-4px}
+.mnote b{color:var(--ink)}
+.lvl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;background:var(--panel2);border-radius:16px;padding:14px;border:2px solid transparent;transition:transform .1s}
+.lvl:active{transform:scale(.98)}
+.lvl .sym{flex:0 0 46px;height:46px;display:grid;place-items:center}
+.lvl .nm{font-weight:800;font-size:19px}
+.lvl .ds{font-size:13px;color:var(--muted)}
+.lvl .best{margin-left:auto;text-align:right;font-size:12px;color:var(--muted)}
+.lvl .best b{display:block;font-size:17px;color:var(--acc)}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:auto}
+
+/* ---------- game ---------- */
+.topbar{display:flex;align-items:center;gap:8px}
+.ib{all:unset;cursor:pointer;width:38px;height:38px;border-radius:11px;background:var(--panel);display:grid;place-items:center}
+.ib svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round}
+.chip{white-space:nowrap;font-weight:800;font-size:14px;padding:6px 10px;border-radius:999px;background:var(--panel);display:flex;align-items:center;gap:6px}
+.watch{margin-left:auto;text-align:right;line-height:1.05}
+.watch b{font:900 24px ui-monospace,Menlo,monospace;color:var(--acc)}
+.watch small{display:block;font-size:11px;color:var(--muted);letter-spacing:.5px}
+.watch.hit b{animation:hit .4s;color:#fca5a5}
+@keyframes hit{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.trav{background:var(--panel);border-radius:14px;padding:7px 10px;margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.trow{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;overflow:hidden}
+.trow .tl{flex:0 0 46px;font-size:11.5px;font-weight:800;letter-spacing:.3px}
+.trow .tk{flex:1 1 0;min-width:0;max-width:30px;height:26px;border-radius:7px;display:grid;place-items:center;font-weight:900;font-size:14px;background:#24335f}
+.trow .tk.done{background:#0f766e;color:#d1fae5}
+.trow .tk.hot{box-shadow:0 0 0 2px var(--acc)}
+.prompt{text-align:center;padding:6px 4px 0;min-height:40px}
+.prompt .p1{font-weight:800;font-size:15.5px}
+.prompt .p1 em{font-style:normal;color:var(--acc)}
+.prompt .p2{font-size:13px;color:var(--muted)}
+.prompt .p2.err{color:#fca5a5;font-weight:700}
+.board{flex:1;min-height:0;position:relative}
+.board svg{width:100%;height:100%;display:block;touch-action:none}
+.tray{background:var(--panel);border-radius:16px;padding:8px 10px;min-height:62px;display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center}
+.tray .lab{width:100%;text-align:center;font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.4px;margin-bottom:-2px}
+.nchip{touch-action:none;cursor:grab;width:42px;height:42px;border-radius:50%;background:linear-gradient(160deg,#fde68a,#facc15);color:#1f2937;display:grid;place-items:center;font-weight:900;font-size:18px;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.nchip.sel{outline:3px solid #fff;outline-offset:2px}
+.nchip.dim{opacity:.3}
+.nchip.ghost{position:fixed;z-index:30;pointer-events:none;transform:translate(-50%,-80%) scale(1.15);opacity:.95}
+.fly{position:fixed;z-index:31;font-weight:900;font-size:22px;pointer-events:none;animation:fly .9s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes fly{to{transform:translate(-50%,-150%);opacity:0}}
+
+/* ---------- svg ---------- */
+.edge{stroke:var(--tree);stroke-width:4;stroke-linecap:round}
+.nd .c{fill:#0f766e;stroke:#5eead4;stroke-width:3}
+.nd .t{fill:#fff;font-weight:900;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.nd.new .c{fill:#16a34a;stroke:#bbf7d0}
+.nd.bad .c{fill:#b91c1c;stroke:#fecaca}
+.half{fill:transparent}
+.armed .half{fill:rgba(250,204,21,.10);stroke:rgba(250,204,21,.45);stroke-width:1.5;stroke-dasharray:4 3}
+.half.hov{fill:rgba(250,204,21,.55)!important;stroke:#facc15!important;stroke-dasharray:none!important}
+.hl{font-weight:900;font-size:11px;fill:#facc15;text-anchor:middle;pointer-events:none;opacity:0}
+.armed .hl{opacity:.9}
+.ring{fill:none;stroke:#facc15;stroke-width:4;opacity:0}
+.ring.hov{opacity:1}
+.rootz{fill:rgba(250,204,21,.07);stroke:#facc15;stroke-width:2.5;stroke-dasharray:8 6}
+.rootz.hov{fill:rgba(250,204,21,.4)}
+.rootzt{fill:#facc15;font-weight:800;font-size:14px;text-anchor:middle;pointer-events:none}
+
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,10,30,.72);z-index:10;padding:20px}
+.ov.on{display:flex}
+.big{font-size:96px;font-weight:900;color:var(--acc);text-shadow:0 6px 30px rgba(250,204,21,.4);animation:pop .8s ease-out}
+@keyframes pop{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
+.rcard{background:var(--panel);border-radius:20px;padding:20px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:pop .3s ease-out}
+.rcard h2{margin:4px 0 2px;font-size:28px}
+.rcard .sc{font:900 46px ui-monospace,Menlo,monospace;color:var(--acc);line-height:1.1}
+.medal{font-size:15px;font-weight:800;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.grid2 div{background:var(--panel2);border-radius:12px;padding:8px}
+.grid2 b{display:block;font-size:20px}
+.grid2 small{color:var(--muted);font-size:12px}
+.btns{display:flex;flex-direction:column;gap:8px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-weight:800;padding:13px;border-radius:14px;background:var(--acc);color:#1f2937}
+.btn.alt{background:var(--panel2);color:var(--ink)}
+.tip{font-size:13.5px;color:var(--muted);margin-top:8px}
+.banner{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(21,35,77,.96);border:2px solid var(--tree);border-radius:18px;padding:10px 20px;text-align:center;display:none;animation:pop .25s ease-out;z-index:2;min-width:230px;cursor:pointer}
+.banner.on{display:block}
+.banner b{display:block;font-size:21px;color:var(--tree)}
+.banner small{color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ================= HOME ================= -->
+  <section class="screen on" id="home">
+    <div class="logo">
+      <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true">
+        <g stroke="#2dd4bf" stroke-width="3.5" stroke-linecap="round"><line x1="29" y1="12" x2="14" y2="32"/><line x1="29" y1="12" x2="44" y2="32"/><line x1="44" y1="32" x2="36" y2="50"/></g>
+        <circle cx="29" cy="12" r="8" fill="#0f766e" stroke="#5eead4" stroke-width="2.5"/><circle cx="14" cy="32" r="7" fill="#0f766e" stroke="#5eead4" stroke-width="2.5"/>
+        <circle cx="44" cy="32" r="7" fill="#0f766e" stroke="#5eead4" stroke-width="2.5"/>
+        <circle cx="36" cy="50" r="7" fill="#facc15"/><path d="M50 52 L56 46" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div><h1>Tree <span>Rebuild</span></h1><p class="tag">Two traversals, one tree. Build it fast.</p></div>
+    </div>
+    <div class="rules">
+      <b>How it works</b>
+      <ul>
+        <li>You get the same tree written in <b>two traversal orders</b>.</li>
+        <li><b>Drag</b> a node from the tray onto the tree (or tap the node, then tap where it goes). Start with the <b>root</b>.</li>
+        <li><b>Binary trees:</b> drop on the <b>left half</b> of a node for its left child, on the <b>right half</b> for its right child. Traversals always visit left before right.</li>
+        <li><b>General trees:</b> drop on a node to make it a child. Children are visited in <b>alphabetical order</b>, and they are drawn that way too.</li>
+        <li>The clock counts up. A wrong drop adds <b>+5 s</b>.</li>
+      </ul>
+    </div>
+    <div class="seg" id="seg">
+      <button class="on" data-m="prein">Pre + In<small>binary</small></button>
+      <button data-m="postin">Post + In<small>binary</small></button>
+      <button data-m="prepost">Pre + Post<small>general tree</small></button>
+    </div>
+    <div class="mnote" id="mnote"></div>
+    <div id="levels" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="foot">COMP 352 · Data Structures &amp; Algorithms</div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section class="screen" id="game">
+    <div class="topbar">
+      <button class="ib" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <div class="chip" id="lvChip"></div>
+      <div class="chip" id="tChip"></div>
+      <button class="ib" id="muteBtn" aria-label="Sound"><svg viewBox="0 0 24 24" id="muteIc"></svg></button>
+      <div class="watch" id="watch"><b id="clock">0.0</b><small id="penTxt">+0 s penalty</small></div>
+    </div>
+    <div class="trav" id="trav"></div>
+    <div class="prompt"><div class="p1" id="p1"></div><div class="p2" id="p2"></div></div>
+    <div class="board"><svg id="svg" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="banner" id="banner"><b id="banT"></b><small id="banS"></small></div></div>
+    <div class="tray" id="tray"></div>
+  </section>
+</div>
+
+<div class="ov" id="cd"><div class="big" id="cdn">3</div></div>
+<div class="ov" id="pause"><div class="rcard"><h2>Paused</h2><p class="tip">The clock is stopped.</p>
+  <div class="btns"><button class="btn" id="resume">Resume</button><button class="btn alt" id="quit">Quit to menu</button></div></div></div>
+<div class="ov" id="result"><div class="rcard" id="resCard"></div></div>
+
+<script>
+'use strict';
+(function(){
+/* =============== levels and modes =============== */
+const LEVELS = [
+  {name:'Green', shape:'circle',  col:'#22c55e', nb:5,  ng:6,  levels:3, trees:3, par:[40, 40, 40]},
+  {name:'Blue',  shape:'square',  col:'#3b82f6', nb:8,  ng:9,  levels:4, trees:3, par:[80, 80, 75]},
+  {name:'Black', shape:'diamond', col:'#0f172a', nb:10, ng:12, levels:5, trees:3, par:[130, 130, 120]}];
+const MODES = {
+  prein:  {rows:['pre', 'in'],   binary:true,  label:'Pre + In',
+           note:'<b>Preorder + inorder</b> (binary tree): the first node of the preorder is the root; in the inorder, everything left of it is in its left subtree, everything right of it in its right subtree.'},
+  postin: {rows:['post', 'in'],  binary:true,  label:'Post + In',
+           note:'<b>Postorder + inorder</b> (binary tree): the last node of the postorder is the root; the inorder splits the rest into left and right subtrees.'},
+  prepost:{rows:['pre', 'post'], binary:false, label:'Pre + Post',
+           note:'<b>Preorder + postorder</b> (general tree): the root is first in the preorder and last in the postorder. For binary trees these two are not enough (is a lone child left or right?), so this mode uses general trees whose children are visited in alphabetical order. Then the tree is unique.'}};
+const ROWLAB = {pre:['Pre', 'var(--pre)'], in:['In', 'var(--in)'], post:['Post', 'var(--post)']};
+const PEN = 5;
+const best = {prein:[0, 0, 0], postin:[0, 0, 0], prepost:[0, 0, 0]};
+let MODE = 'prein';
+
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+function S(tag, attrs, par){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (par) par.appendChild(e); return e; }
+const rnd = n => Math.floor(Math.random() * n);
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function symbol(L, size){
+  const s = S('svg', {viewBox:'0 0 40 40', width:size, height:size});
+  const st = {fill:L.col, stroke:'#fff', 'stroke-width':L.shape === 'diamond' ? 3 : 0};
+  if (L.shape === 'circle') S('circle', Object.assign({cx:20, cy:20, r:15}, st), s);
+  else if (L.shape === 'square') S('rect', Object.assign({x:6, y:6, width:28, height:28, rx:3}, st), s);
+  else S('path', Object.assign({d:'M20 3L37 20 20 37 3 20z'}, st), s);
+  return s;
+}
+
+/* =============== random trees =============== */
+// node i has: label, parent, side ('L' | 'R' | null), depth; binary: L[i], R[i]; general: kids[i] (alphabetical)
+function finishTree(T){
+  const n = T.n; T.depth = Array(n).fill(0);
+  const set = (u, d) => { T.depth[u] = d; T.children(u).forEach(v => set(v, d + 1)); };
+  set(T.root, 0);
+  T.pre = []; T.post = []; T.in = [];
+  const walk = u => { T.pre.push(u);
+    if (T.binary){ if (T.L[u] >= 0) walk(T.L[u]); T.in.push(u); if (T.R[u] >= 0) walk(T.R[u]); }
+    else T.kids[u].forEach(walk);
+    T.post.push(u); };
+  walk(T.root);
+  return T;
+}
+function makeBinary(n, levels){
+  for (let t = 0; t < 4000; t++){
+    const labels = shuffle('ABCDEFGHJKLMNPRSTW'.split('')).slice(0, n);
+    const L = Array(n).fill(-1), R = Array(n).fill(-1), parent = Array(n).fill(-1), side = Array(n).fill(null);
+    let next = 1, ok = true;
+    const build = (u, size, depth) => {                    // u is the root of a subtree with `size` nodes
+      if (depth >= levels) { ok = false; return; }
+      const rest = size - 1; if (!rest) return;
+      const l = rnd(rest + 1), r = rest - l;
+      if (l){ const v = next++; L[u] = v; parent[v] = u; side[v] = 'L'; build(v, l, depth + 1); }
+      if (r){ const v = next++; R[u] = v; parent[v] = u; side[v] = 'R'; build(v, r, depth + 1); }
+    };
+    build(0, n, 0);
+    if (!ok) continue;
+    const T = {binary:true, n, labels, L, R, parent, side, root:0, children:u => [L[u], R[u]].filter(x => x >= 0)};
+    // need at least one node with a single child (so left/right matters) and some depth
+    const single = [...Array(n).keys()].filter(u => (L[u] >= 0) !== (R[u] >= 0)).length;
+    if (n >= 6 && single < 1) continue;
+    finishTree(T);
+    if (Math.max(...T.depth) < Math.min(levels - 1, 2)) continue;
+    return T;
+  }
+  throw new Error('no binary tree');
+}
+function makeGeneral(n, levels){
+  for (let t = 0; t < 4000; t++){
+    const labels = shuffle('ABCDEFGHJKLMNPRSTW'.split('')).slice(0, n);
+    const parent = Array(n).fill(-1), depth = [0];
+    for (let v = 1; v < n; v++){
+      const cand = [...Array(v).keys()].filter(u => depth[u] < levels - 1 && parent.filter((p, i) => i < v && p === u).length < 4);
+      if (!cand.length) break;
+      const u = cand[rnd(cand.length)]; parent[v] = u; depth[v] = depth[u] + 1;
+    }
+    if (depth.length < n) continue;
+    const kids = [...Array(n)].map(() => []);
+    for (let v = 1; v < n; v++) kids[parent[v]].push(v);
+    kids.forEach(k => k.sort((a, b) => labels[a].localeCompare(labels[b])));
+    const T = {binary:false, n, labels, parent, side:Array(n).fill(null), kids, root:0, children:u => kids[u]};
+    if (!kids.some(k => k.length >= (n >= 8 ? 3 : 2))) continue;
+    finishTree(T);
+    if (Math.max(...T.depth) < Math.min(levels - 1, 3)) continue;
+    // the leaf count decides the width on the phone
+    if (kids.filter(k => !k.length).length > 7) continue;
+    return T;
+  }
+  throw new Error('no general tree');
+}
+
+/* =============== sound & haptics =============== */
+let AC = null, muted = false;
+function beep(f1, f2, dur, type = 'sine', vol = 0.13){
+  if (muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function drawMute(){ $('#muteIc').innerHTML = muted ? '<path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/>' : '<path d="M4 9h4l5-4v14l-5-4H4zM17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/>'; }
+$('#muteBtn').onclick = () => { muted = !muted; drawMute(); };
+drawMute();
+
+/* =============== home =============== */
+const G = {};
+const fmtT = t => t.toFixed(1);
+function screen(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+document.querySelectorAll('#seg button').forEach(b => b.onclick = () => { MODE = b.dataset.m; home(); });
+function home(){
+  screen('home');
+  document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x.dataset.m === MODE));
+  $('#mnote').innerHTML = MODES[MODE].note;
+  const box = $('#levels'); box.replaceChildren();
+  const mi = Object.keys(MODES).indexOf(MODE);
+  LEVELS.forEach((L, i) => {
+    const n = MODES[MODE].binary ? L.nb : L.ng;
+    const b = document.createElement('button'); b.className = 'lvl'; b.style.borderColor = i === 2 ? '#e5e7eb33' : L.col + '55';
+    const sy = document.createElement('div'); sy.className = 'sym'; sy.append(symbol(L, 40));
+    const tx = document.createElement('div');
+    tx.innerHTML = `<div class="nm">Level ${i + 1} · ${L.name}</div><div class="ds">${L.trees} trees · ${n} nodes · up to ${L.levels} levels · gold under ${L.par[mi]} s</div>`;
+    const bs = document.createElement('div'); bs.className = 'best'; const bt = best[MODE][i]; bs.innerHTML = bt ? `best<b>${fmtT(bt)} s</b>` : '';
+    b.append(sy, tx, bs); b.onclick = () => startLevel(i); box.append(b);
+  });
+}
+
+/* =============== game =============== */
+function startLevel(i){
+  cancelDrag();
+  beep(440, 440, 0.01, 'sine', 0.001);
+  const L = LEVELS[i];
+  Object.assign(G, {lv:i, L, mode:MODE, M:MODES[MODE], ti:0, t:0, pen:0, wrong:0, right:0, running:false, over:false, busy:false});
+  $('#lvChip').replaceChildren(symbol(L, 16), document.createTextNode(`L${i + 1}`));
+  screen('game'); newTree(); hud();
+  countdown(() => { G.running = true; G.last = performance.now(); });
+}
+function countdown(done){
+  const ov = $('#cd'), n = $('#cdn'), seq = ['3', '2', '1', 'Go!']; let j = 0;
+  ov.classList.add('on');
+  const step = () => {
+    if (j === seq.length){ ov.classList.remove('on'); done(); return; }
+    const go = j === 3; n.textContent = seq[j]; beep(go ? 660 : 520, go ? 990 : 520, go ? 0.25 : 0.12);
+    n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
+    j++; setTimeout(step, go ? 450 : 700);
+  };
+  step();
+}
+function newTree(){
+  const L = G.L;
+  G.T = G.M.binary ? makeBinary(L.nb, L.levels) : makeGeneral(L.ng, L.levels);
+  G.placed = new Set(); G.sel = -1; G.lastNew = -1;
+  $('#tChip').textContent = `Tree ${G.ti + 1}/${L.trees}`;
+  drawTrav(); render(); drawTray(); prompt();
+}
+function drawTrav(){
+  const T = G.T, box = $('#trav'); box.replaceChildren();
+  for (const r of G.M.rows){
+    const row = document.createElement('div'); row.className = 'trow';
+    const l = document.createElement('span'); l.className = 'tl'; l.textContent = ROWLAB[r][0]; l.style.color = ROWLAB[r][1]; row.append(l);
+    T[r].forEach(u => { const k = document.createElement('span'); k.className = 'tk' + (G.placed.has(u) ? ' done' : ''); k.textContent = T.labels[u]; k.dataset.u = u; row.append(k); });
+    box.append(row);
+  }
+}
+function prompt(msg){
+  const T = G.T, p1 = $('#p1'), p2 = $('#p2');
+  p2.classList.remove('err');
+  if (!G.placed.size){ p1.innerHTML = 'Find the <em>root</em> and drop it in the circle'; p2.textContent = G.mode === 'postin' ? 'Hint: where does the postorder put the root?' : G.mode === 'prein' ? 'Hint: where does the preorder put the root?' : 'Hint: look at both ends'; }
+  else { p1.innerHTML = `Placed <em>${G.placed.size}</em> of ${T.n}`; p2.textContent = msg || (G.M.binary ? 'Drop on the left or right half of a node' : 'Drop on a node to make it a child (children sorted A–Z)'); }
+}
+function hud(){
+  $('#clock').textContent = fmtT(G.t + G.pen);
+  $('#penTxt').textContent = `+${G.pen} s penalty`;
+}
+
+/* ---------- layout of the placed part of the tree ---------- */
+const W = 360;
+function layout(){
+  const T = G.T, L = G.L, rowH = 74, H = 56 + (L.levels - 1) * rowH + 30, pos = {};
+  if (T.binary){
+    const col = W / T.n;
+    T.in.forEach((u, i) => { pos[u] = {x:(i + 0.5) * col, y:40 + T.depth[u] * rowH}; });
+    G.r = Math.min(23, col * 0.42);
+  } else {
+    // only placed nodes; leaves spread evenly, parents centred over their children
+    const kidsP = u => T.kids[u].filter(v => G.placed.has(v));
+    const leaves = [];
+    const walk = u => { const k = kidsP(u); if (!k.length) leaves.push(u); else k.forEach(walk); };
+    if (G.placed.has(T.root)) walk(T.root);
+    const m = Math.max(leaves.length, 1), col = W / Math.max(m, 3);
+    const off = (W - col * m) / 2;
+    const place = u => { const k = kidsP(u);
+      if (!k.length) pos[u] = {x:off + (leaves.indexOf(u) + 0.5) * col, y:40 + T.depth[u] * rowH};
+      else { k.forEach(place); pos[u] = {x:(pos[k[0]].x + pos[k[k.length - 1]].x) / 2, y:40 + T.depth[u] * rowH}; } };
+    if (G.placed.has(T.root)) place(T.root);
+    G.r = Math.min(23, col * 0.36);
+  }
+  return {pos, H};
+}
+function render(){
+  const T = G.T, svg = $('#svg'), {pos, H} = layout();
+  G.pos = pos; svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const armed = G.dragging || G.sel >= 0;
+  svg.classList.toggle('armed', armed);
+  if (!G.placed.size){
+    const rz = S('circle', {class:'rootz', cx:W / 2, cy:46, r:34, id:'rootz'}, svg);
+    S('text', {class:'rootzt', x:W / 2, y:96}, svg).textContent = 'root';
+    G.rootEl = rz;
+  }
+  const eg = S('g', {}, svg), ng = S('g', {}, svg);
+  G.nEl = {};
+  for (const u of G.placed){
+    const p = T.parent[u];
+    if (p >= 0 && G.placed.has(p)) S('line', {class:'edge', x1:pos[p].x, y1:pos[p].y, x2:pos[u].x, y2:pos[u].y}, eg);
+  }
+  const r = G.r;
+  for (const u of G.placed){
+    const g = S('g', {class:'nd' + (u === G.lastNew ? ' new' : ''), transform:`translate(${pos[u].x} ${pos[u].y})`, 'data-u':u}, ng);
+    S('circle', {class:'ring', r:r + 6}, g);
+    S('circle', {class:'c', r}, g);
+    if (T.binary){
+      const hr = r + 9;
+      S('path', {class:'half', 'data-s':'L', d:`M0 ${-hr} A${hr} ${hr} 0 0 0 0 ${hr} Z`}, g);
+      S('path', {class:'half', 'data-s':'R', d:`M0 ${-hr} A${hr} ${hr} 0 0 1 0 ${hr} Z`}, g);
+      S('text', {class:'hl', x:-hr - 6, y:4}, g).textContent = 'L';
+      S('text', {class:'hl', x:hr + 6, y:4}, g).textContent = 'R';
+    }
+    S('text', {class:'t', 'font-size':Math.max(13, r * 0.95)}, g).textContent = T.labels[u];
+    G.nEl[u] = g;
+  }
+}
+function drawTray(){
+  const T = G.T, tray = $('#tray'); tray.replaceChildren();
+  const left = [...Array(T.n).keys()].filter(u => !G.placed.has(u)).sort((a, b) => T.labels[a].localeCompare(T.labels[b]));
+  const lab = document.createElement('div'); lab.className = 'lab'; lab.textContent = left.length ? 'DRAG A NODE ONTO THE TREE · OR TAP IT, THEN TAP WHERE IT GOES' : 'TREE COMPLETE'; tray.append(lab);
+  left.forEach(u => { const c = document.createElement('div'); c.className = 'nchip' + (u === G.sel ? ' sel' : ''); c.textContent = T.labels[u]; c.dataset.u = u; tray.append(c); });
+}
+
+/* ---------- placing a node ---------- */
+const inSub = (x, p) => { const T = G.T; while (x >= 0){ if (x === p) return true; x = T.parent[x]; } return false; };
+function explain(x, p, s){
+  const T = G.T, lab = u => T.labels[u], X = lab(x);
+  if (p < 0) return G.mode === 'prein' ? `The root is the first node of the preorder` : G.mode === 'postin' ? `The root is the last node of the postorder` : `The root is first in the preorder and last in the postorder`;
+  const P = lab(p);
+  if (!inSub(x, p)) return `${X} is not in ${P}'s subtree` + (T.binary ? '' : ` (in the preorder, ${P}'s subtree is ${P} and the nodes right after it)`);
+  if (T.binary){
+    const realSide = inSub(x, T.L[p] >= 0 ? T.L[p] : -2) ? 'L' : 'R';
+    if (realSide !== s) return `${X} is ${realSide === 'L' ? 'left' : 'right'} of ${P} in the inorder: it goes in ${P}'s ${realSide === 'L' ? 'left' : 'right'} subtree`;
+    return `${X} is in ${P}'s ${s === 'L' ? 'left' : 'right'} subtree, but deeper: another node is directly below ${P}`;
+  }
+  return `${X} is below ${P}, but not a direct child`;
+}
+function tryPlace(x, p, s){
+  if (!G.running || G.busy || G.over || G.placed.has(x)) return false;
+  const T = G.T;
+  if (p >= 0 && !G.placed.has(p)) return false;
+  const ok = p < 0 ? x === T.root : (T.parent[x] === p && (!T.binary || T.side[x] === s));
+  G.sel = -1;
+  if (!ok){
+    G.wrong++; G.pen += PEN;
+    const w = $('#watch'); w.classList.remove('hit'); void w.offsetWidth; w.classList.add('hit');
+    beep(180, 110, 0.25, 'square', 0.09); buzz(90);
+    render(); drawTray();
+    if (p >= 0 && G.nEl[p]){ G.nEl[p].classList.add('bad'); setTimeout(() => G.nEl[p] && G.nEl[p].classList.remove('bad'), 450); flyAt(G.nEl[p], `+${PEN} s`, '#fca5a5'); }
+    else if (G.rootEl) flyAt(G.rootEl, `+${PEN} s`, '#fca5a5');
+    const p2 = $('#p2'); p2.classList.add('err'); p2.textContent = explain(x, p, s) + ` (+${PEN} s)`;
+    hud(); return false;
+  }
+  G.right++; G.placed.add(x); G.lastNew = x;
+  beep(620, 940, 0.12, 'triangle');
+  render(); drawTray(); drawTrav(); prompt();
+  if (G.nEl[x]) flyAt(G.nEl[x], '✓', '#86efac');
+  if (G.placed.size === T.n) treeDone();
+  return true;
+}
+function flyAt(el, txt, col){
+  const r = el.getBoundingClientRect(), f = document.createElement('div');
+  f.className = 'fly'; f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + r.height / 2) + 'px'; f.style.color = col; f.textContent = txt;
+  document.body.append(f); setTimeout(() => f.remove(), 900);
+}
+
+/* ---------- finding the drop target under a screen point ---------- */
+function svgPoint(cx, cy){
+  const svg = $('#svg'), m = svg.getScreenCTM && svg.getScreenCTM(); if (!m) return null;
+  const pt = svg.createSVGPoint(); pt.x = cx; pt.y = cy; return pt.matrixTransform(m.inverse());
+}
+function targetAt(cx, cy){
+  const q = svgPoint(cx, cy); if (!q) return null;
+  if (!G.placed.size){ return Math.hypot(q.x - W / 2, q.y - 46) < 70 ? {p:-1} : null; }
+  let best = null, bd = 1e9;
+  for (const u of G.placed){ const p = G.pos[u], d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd){ bd = d; best = u; } }
+  if (best == null || bd > G.r + 26) return null;
+  return {p:best, s:G.T.binary ? (q.x < G.pos[best].x ? 'L' : 'R') : null};
+}
+function showHover(t){
+  document.querySelectorAll('.half.hov,.ring.hov,.rootz.hov').forEach(e => e.classList.remove('hov'));
+  if (!t) return;
+  if (t.p < 0){ G.rootEl && G.rootEl.classList.add('hov'); return; }
+  const g = G.nEl[t.p]; if (!g) return;
+  if (G.T.binary) g.querySelector(`.half[data-s="${t.s}"]`).classList.add('hov');
+  else g.querySelector('.ring').classList.add('hov');
+}
+
+/* ---------- drag & tap (window-level, so nothing can stay stuck) ---------- */
+let ghost = null, pid = null, startXY = null, dragU = -1, moved = false;
+function cancelDrag(){
+  if (ghost) ghost.remove();
+  ghost = null; pid = null; dragU = -1; moved = false; G.dragging = false;
+  document.querySelectorAll('.nchip.dim').forEach(c => c.classList.remove('dim'));
+  showHover(null);
+}
+$('#tray').addEventListener('dragstart', e => e.preventDefault());
+$('#tray').addEventListener('pointerdown', e => {
+  const c = e.target.closest && e.target.closest('.nchip'); if (!c) return;
+  if (e.button != null && e.button !== 0) return;
+  cancelDrag();
+  if (!G.running || G.busy || G.over) return;
+  e.preventDefault();
+  pid = e.pointerId; dragU = +c.dataset.u; startXY = [e.clientX, e.clientY]; moved = false;
+  try { c.setPointerCapture(pid); } catch (err) {}
+});
+window.addEventListener('pointermove', e => {
+  if (dragU < 0 || e.pointerId !== pid) return;
+  if (e.buttons === 0 && e.pointerType === 'mouse') return cancelDrag();
+  if (!moved && Math.hypot(e.clientX - startXY[0], e.clientY - startXY[1]) > 8){
+    moved = true; G.dragging = true; G.sel = -1; render();
+    const c = $(`.nchip[data-u="${dragU}"]`);
+    ghost = c.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('sel'); document.body.append(ghost);
+    c.classList.add('dim');
+  }
+  if (!moved) return;
+  ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
+  showHover(targetAt(e.clientX, e.clientY - 20));
+});
+window.addEventListener('pointerup', e => {
+  if (dragU < 0 || e.pointerId !== pid) return;
+  const u = dragU, wasMove = moved, t = wasMove ? targetAt(e.clientX, e.clientY - 20) : null;
+  cancelDrag();
+  if (!wasMove){ G.sel = G.sel === u ? -1 : u; render(); drawTray(); if (G.sel >= 0) $('#p2').textContent = `Now tap where ${G.T.labels[u]} goes`; return; }
+  render();
+  if (t) tryPlace(u, t.p, t.s);
+});
+window.addEventListener('pointercancel', e => { if (e.pointerId === pid) cancelDrag(); });
+window.addEventListener('blur', cancelDrag);
+// tap mode: a node is selected in the tray, now tap the tree
+$('#svg').addEventListener('pointerup', e => {
+  if (G.sel < 0 || ghost) return;
+  const t = targetAt(e.clientX, e.clientY); if (!t) return;
+  const u = G.sel; tryPlace(u, t.p, t.s);
+});
+
+/* ---------- end of a tree / level ---------- */
+function treeDone(){
+  G.busy = true; G.running = false;
+  G.ti++;
+  const last = G.ti === G.L.trees;
+  $('#p1').innerHTML = '<em>Tree complete!</em>'; $('#p2').textContent = 'Both traversals match.';
+  $('#banT').textContent = last ? 'All trees done!' : `Tree ${G.ti} done!`;
+  $('#banS').textContent = `tap to ${last ? 'see your time' : 'continue'}`;
+  $('#banner').classList.add('on'); beep(523, 1046, 0.35);
+  const go = () => {
+    if (!G.busy) return;
+    $('#banner').classList.remove('on'); clearTimeout(G.auto); G.busy = false;
+    if (last) return finish();
+    newTree(); G.running = true; G.last = performance.now();
+  };
+  $('#banner').onclick = go; G.auto = setTimeout(go, 2500); G.go = go;
+}
+function finish(){
+  cancelDrag();
+  G.over = true; G.running = false;
+  const L = G.L, total = G.t + G.pen, par = L.par[Object.keys(MODES).indexOf(G.mode)];
+  const prev = best[G.mode][G.lv], newBest = !prev || total < prev; if (newBest) best[G.mode][G.lv] = total;
+  const medal = total <= par ? ['Gold', '#facc15'] : total <= par * 1.5 ? ['Silver', '#e5e7eb'] : total <= par * 2 ? ['Bronze', '#d97706'] : ['Finished', '#93a3c6'];
+  const acc = Math.round(100 * G.right / Math.max(1, G.right + G.wrong));
+  const c = $('#resCard'); c.replaceChildren();
+  const sy = document.createElement('div'); sy.append(symbol(L, 34)); c.append(sy);
+  c.insertAdjacentHTML('beforeend', `<h2>Level done!</h2>
+    <div class="tip">Level ${G.lv + 1} · ${L.name} · ${G.M.label}${newBest ? ' · <b style="color:#facc15">new best!</b>' : ''}</div>
+    <div class="sc">${fmtT(total)} s</div>
+    <div class="medal" style="color:${medal[1]}">${medal[0]}${medal[0] === 'Gold' ? '' : ` · gold is under ${par} s`}</div>
+    <div class="grid2"><div><b>${fmtT(G.t)} s</b><small>time</small></div><div><b>+${G.pen} s</b><small>${G.wrong} wrong drop${G.wrong === 1 ? '' : 's'}</small></div>
+    <div><b>${L.trees}</b><small>trees rebuilt</small></div><div><b>${acc}%</b><small>accuracy</small></div></div>
+    <div class="btns"></div>
+    <div class="tip">${G.M.binary ? 'The key idea: one traversal gives you the root, the inorder splits everything else into left and right.' : 'The key idea: in the preorder a subtree is a contiguous block that starts with its root; in the postorder it is a block that ends with it.'}</div>`);
+  const btns = c.querySelector('.btns');
+  const mk = (t, cls, f) => { const b = document.createElement('button'); b.className = 'btn' + (cls ? ' ' + cls : ''); b.textContent = t; b.onclick = () => { $('#result').classList.remove('on'); f(); }; btns.append(b); };
+  if (G.lv < 2) mk(`Next: Level ${G.lv + 2} · ${LEVELS[G.lv + 1].name}`, '', () => startLevel(G.lv + 1));
+  mk('Play again', G.lv < 2 ? 'alt' : '', () => startLevel(G.lv));
+  mk('Menu', 'alt', home);
+  $('#result').classList.add('on');
+}
+
+/* =============== clock & pause =============== */
+function tick(now){
+  if (G.running && !G.over){ G.t += (now - G.last) / 1000; hud(); }
+  G.last = now; requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+$('#pauseBtn').onclick = () => { cancelDrag(); if (G.over) return; G.wasRunning = G.running; G.running = false; $('#pause').classList.add('on'); };
+$('#resume').onclick = () => { $('#pause').classList.remove('on'); if (G.wasRunning){ G.running = true; G.last = performance.now(); } };
+$('#quit').onclick = () => { $('#pause').classList.remove('on'); G.over = true; G.running = false; clearTimeout(G.auto); home(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden){ cancelDrag(); if (G.running) $('#pauseBtn').onclick(); } });
+
+home();
+window.TreeRebuild = {G, LEVELS, MODES, makeBinary, makeGeneral, tryPlace, startLevel, setMode: m => { MODE = m; }};
+})();
+</script>
+</body>
+</html>
