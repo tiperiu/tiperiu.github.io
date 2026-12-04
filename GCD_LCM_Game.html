@@ -40,6 +40,8 @@ h1 span{color:var(--warn)}
 .c2{color:var(--p2)}.c3{color:var(--p3)}.c5{color:var(--p5)}.c7{color:var(--p7)}.c11{color:var(--p11)}.c13{color:var(--p13)}
 .pw{font-size:13px;color:var(--mute);width:100%;margin-top:2px}
 .pw sup{font-size:10px}
+.pwbig{font-size:min(7.5vw,30px);font-weight:900;color:#fff;letter-spacing:.5px}
+.pwbig sup{font-size:.6em;color:var(--warn)}
 .result{background:#161a23;border-radius:14px;padding:10px;text-align:center;font-size:min(6.4vw,26px);font-weight:900;min-height:56px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}
 .result .lab{color:var(--warn)}
 .result .val{color:#fff}
@@ -113,7 +115,7 @@ h1 span{color:var(--warn)}
 84 = 2·2·3·7 and 90 = 2·3·3·5 share one 2 and one 3, so GCD = 2 × 3 = <b>6</b>.</p>
 <p><b>LCM</b> (least common multiple, also the LCD, the lowest common denominator of fractions): take <b>every</b> factor, as many times as it appears in the number that has the most of it.<br>
 84 and 90 → 2·2 · 3·3 · 5 · 7 = <b>1260</b>.</p>
-<p>Tap the factor buttons to build your answer. The chips light up as you use them. <b>Undo</b> removes the last factor. When you are sure, press <b>Done ✓</b>. If the numbers share no factor at all, the GCD is 1: press <b>Done</b> with nothing typed.</p>
+<p>Tap the factor buttons to build your answer. On <b>Easy</b> each factor is shown as a coloured chip, and the chips light up as you use them. On <b>Medium</b> and <b>Hard</b> you only see the decomposition (like 2 · 3<sup>2</sup> · 7). <b>Undo</b> removes the last factor. When you are sure, press <b>Done ✓</b>. If the numbers share no factor at all, the GCD is 1: press <b>Done</b> with nothing typed.</p>
 <p>✅ Correct: points. The faster you are, the more you get.<br>❌ Wrong: the clock jumps ahead <b>5 seconds</b>. Fix it and press Done again.<br>⏰ Time runs out: you lose a ❤️. You have 3.</p>
 <button class="btnfull" id="helpok">Got it!</button></div></div>
 
@@ -149,7 +151,7 @@ function gen(){const L=LV[level];for(let t=0;t<2000;t++){
 const target=()=>mode==='gcd'?cur.G:cur.M;
 const prod=()=>taps.reduce((a,b)=>a*b,1);
 function powStr(n){const f=fact(n);const s=PR.filter(p=>f[p]).map(p=>f[p]>1?`${p}<sup>${f[p]}</sup>`:`${p}`).join(' · ');return s||'1'}
-function chipsHTML(n){const f=fact(n),cnt={};taps.forEach(p=>cnt[p]=(cnt[p]||0)+1);
+function chipsHTML(n){if(level>1)return `<div class="pwbig">${powStr(n)}</div>`;const f=fact(n),cnt={};taps.forEach(p=>cnt[p]=(cnt[p]||0)+1);
  return PR.flatMap(p=>[...Array(f[p]||0)].map((_,i)=>`<span class="chip c${p} ${i<(cnt[p]||0)?'used':''}">${p}</span>`)).join('')+`<div class="pw">= ${powStr(n)}</div>`}
 function render(){if(!cur)return;$('#na').textContent=cur.A;$('#nb').textContent=cur.B;$('#ca').innerHTML=chipsHTML(cur.A);$('#cb').innerHTML=chipsHTML(cur.B);
  const lab=mode==='gcd'?'GCD':'LCM';
