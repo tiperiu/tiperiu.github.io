@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mod</title>
+<style>
+:root{--bg:#1f2430;--panel:#2a3142;--ink:#fff;--mute:#a9b0c2;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b;--accent:#4f7cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
+.app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:0}
+h1 span{color:var(--warn)}
+.howbtn{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--warn);background:transparent;color:var(--warn);font-size:18px;font-weight:900;padding:0}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.levels button{border:2px solid #3a4359;background:var(--panel);color:var(--ink);border-radius:10px;padding:6px 2px;font-size:14px;font-weight:700}
+.levels button.on{border-color:var(--warn);background:#3a3420}
+.hud{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--mute);margin:0 2px}
+.hud b{color:#fff;font-size:18px}
+.speed b{color:var(--warn)}
+.bar{height:12px;background:#161a23;border-radius:6px;overflow:hidden;margin:6px 0;position:relative}
+.bar>div{height:100%;width:100%;background:var(--good)}
+.bar.low>div{background:var(--bad)}
+.tleft{position:absolute;right:6px;top:0;font-size:10px;font-weight:800;color:#fff;line-height:12px}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;position:relative}
+.q{font-size:min(15vw,64px);font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.q .m{color:var(--warn);font-size:.6em;margin:0 .15em}
+.q .b{color:#38bdf8}
+.ansbox{min-width:120px;height:70px;border-radius:16px;background:var(--panel);border:3px solid #3a4359;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900}
+.ansbox:empty::after{content:"?";color:#5b6478}
+.ansbox.bad{border-color:var(--bad);animation:shake .3s}
+.ansbox.good{border-color:var(--good)}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.fb{min-height:46px;font-size:17px;font-weight:700;text-align:center;line-height:1.35}
+.fb.old{opacity:.45}
+.fb .g{color:var(--good)}.fb .r{color:#fca5a5}.fb .s{color:var(--mute);font-size:14px}
+.float{position:absolute;left:50%;top:8%;transform:translateX(-50%);font-size:34px;font-weight:900;pointer-events:none;animation:up .9s forwards}
+@keyframes up{to{transform:translate(-50%,-60px);opacity:0}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.pad button{border:0;border-radius:14px;height:min(13vw,58px);font-size:min(8vw,30px);font-weight:900;color:#fff;background:linear-gradient(180deg,#4f7cff,#3557d1);box-shadow:0 4px 0 #233a94;padding:0}
+.pad button.gray{background:linear-gradient(180deg,#5b6478,#444c5e);box-shadow:0 4px 0 #2c3140}
+.pad button.ok{background:linear-gradient(180deg,#22c55e,#169a47);box-shadow:0 4px 0 #0f6b31}
+.pad button:active{transform:translateY(3px);box-shadow:none}
+.overlay{position:fixed;inset:0;background:rgba(15,18,26,.93);display:none;align-items:center;justify-content:center;padding:14px;z-index:5;overflow:auto}
+.overlay.show{display:flex}
+.card{background:var(--panel);border-radius:18px;padding:18px 14px;max-width:440px;width:100%;text-align:center;margin:auto 0}
+.card h2{margin:0 0 6px;font-size:26px}
+.card .sub{color:var(--mute);font-size:15px;line-height:1.55}
+.card .sub b{color:#fff}
+.card .bigscore{font-size:54px;font-weight:900;color:var(--warn);line-height:1.1}
+.btnfull{width:100%;border:0;border-radius:12px;padding:14px;font-size:18px;font-weight:900;background:var(--good);color:#06240f;margin-top:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.row button{border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;background:#3a4359;color:#fff}
+.help .card{text-align:left;font-size:15px;line-height:1.5}
+.help h2{text-align:center}
+.bests{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px;font-size:14px}
+.bests .h{color:var(--mute);font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>a <span>mod</span> b</h1><button class="howbtn" id="howbtn">?</button></header>
+  <div class="levels" id="levels"><button data-l="1" class="on">Easy</button><button data-l="2">Medium</button><button data-l="3">Hard</button></div>
+  <div class="hud"><span>Score <b id="score">0</b></span><span>✔ <b id="solved">0</b></span><span class="speed">⚡ <b id="speed">×1.0</b></span><span>Best <b id="best">0</b></span></div>
+  <div class="bar" id="bar"><div id="barfill"></div><span class="tleft" id="tleft"></span></div>
+  <div class="main" id="main">
+    <div class="q" id="q"></div>
+    <div class="ansbox" id="ans"></div>
+    <div class="fb" id="fb"></div>
+  </div>
+  <div class="pad" id="pad">
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+    <button class="gray" data-k="back">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok">✓</button>
+  </div>
+</div>
+
+<div class="overlay show" id="start"><div class="card">
+  <h2>a <span style="color:var(--warn)">mod</span> b</h2>
+  <div class="sub" id="startsub"></div>
+  <button class="btnfull" id="go">▶ Play</button>
+  <div class="levels" id="levels2" style="margin-top:12px"><button data-l="1">Easy</button><button data-l="2">Medium</button><button data-l="3">Hard</button></div>
+  <div class="row" style="grid-template-columns:1fr"><button id="helpbtn">? How to play</button></div>
+  <div class="bests" id="bests"></div>
+</div></div>
+
+<div class="overlay" id="over"><div class="card">
+  <h2>⏰ Time's up!</h2><div class="bigscore" id="ovscore">0</div><div class="sub" id="ovsub"></div>
+  <button class="btnfull" id="again">↻ Play again</button>
+  <div class="row"><button id="tomenu">☰ Menu</button><button id="ovhelp">? How to play</button></div>
+</div></div>
+
+<div class="overlay help" id="help"><div class="card"><h2>How to play</h2>
+<p><b>a mod b</b> is the <b>remainder</b> when you divide a by b.</p>
+<p>Example: <b>47 mod 5</b>. 5 goes into 47 nine times (9 × 5 = 45), and 47 − 45 = <b>2</b> is left over. So 47 mod 5 = <b>2</b>.</p>
+<p>The answer is always smaller than b. If b divides a exactly, the answer is <b>0</b>.</p>
+<p>Type the remainder on the keypad. Short answers are checked right away; press <b>✓</b> if you need two digits (like 10 or 11 when b is 11 or 12).</p>
+<p>✅ <b>Right:</b> points. Answer several right in a row and each one is worth more.<br>
+❌ <b>Wrong:</b> the clock speeds up ⚡ for the rest of the game!</p>
+<p>Get as many as you can before the time runs out.</p>
+<button class="btnfull" id="helpok">Got it!</button></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// a: two-digit range, b: divisor range, time: seconds for the whole game, mult: points multiplier
+const LV=[null,
+ {name:'Easy',  a:[10,50],b:[2,5], time:60,mult:1},
+ {name:'Medium',a:[10,99],b:[2,9], time:60,mult:2},
+ {name:'Hard',  a:[10,99],b:[2,12],time:45,mult:3}];
+const SPEEDUP=1.25; // each wrong answer makes the clock run this much faster
+const store={get(k,v){try{const x=localStorage.getItem('mod_'+k);return x===null?v:JSON.parse(x)}catch(e){return v}},set(k,v){try{localStorage.setItem('mod_'+k,JSON.stringify(v))}catch(e){}}};
+let level=store.get('level',1),best=store.get('best',{}),phase='menu',a=0,b=0,typed='',score=0,solved=0,wrongs=0,streak=0,speed=1,tLeft=0,lastT=0,lock=false,prev='';
+const rnd=(x,y)=>x+Math.floor(Math.random()*(y-x+1));
+function newQ(){const L=LV[level];let k=0;do{a=rnd(L.a[0],L.a[1]);b=rnd(L.b[0],L.b[1]);k++}while((a%b===0&&Math.random()<.7||`${a},${b}`===prev||a<b)&&k<50);
+ prev=`${a},${b}`;typed='';lock=false;$('#fb').classList.add('old');$('#q').innerHTML=`${a}<span class="m">mod</span><span class="b">${b}</span>`;$('#ans').className='ansbox';showAns()}
+function showAns(){$('#ans').textContent=typed}
+function hud(){$('#score').textContent=score;$('#solved').textContent=solved;$('#speed').textContent='×'+speed.toFixed(2);$('#best').textContent=best[level]||0}
+function bar(){const f=Math.max(0,tLeft/LV[level].time);$('#barfill').style.width=(f*100)+'%';$('#bar').classList.toggle('low',tLeft<=10);$('#tleft').textContent=Math.ceil(Math.max(0,tLeft))+' s'}
+function floatTxt(t,col){const d=document.createElement('div');d.className='float';d.textContent=t;d.style.color=col;$('#main').appendChild(d);setTimeout(()=>d.remove(),900)}
+const explain=()=>`${a} = ${Math.floor(a/b)} × ${b} + <b>${a%b}</b>`;
+function startGame(){score=0;solved=0;wrongs=0;streak=0;speed=1;tLeft=LV[level].time;lastT=0;$('#fb').innerHTML='';
+ $$('.overlay').forEach(o=>o.classList.remove('show'));phase='play';newQ();hud();bar()}
+function press(k){if(phase!=='play'||lock)return;
+ if(k==='back'){typed=typed.slice(0,-1);showAns();return}
+ if(k==='ok'){if(typed!=='')check();return}
+ if(typed.length>=2)return;if(typed==='0')typed='';typed+=k;showAns();
+ if(+typed*10>=b||typed.length===2)check()} // no longer answer can start with these digits, so check now
+function check(){const r=a%b,v=+typed;lock=true;
+ if(v===r){streak++;const pts=LV[level].mult*(10+2*(streak-1));score+=pts;solved++;$('#ans').classList.add('good');floatTxt('+'+pts,'#86efac');
+  $('#fb').classList.remove('old');$('#fb').innerHTML=`<span class="g">✔ ${explain()}</span>${streak>1?`<br><span class="s">🔥 ${streak} in a row</span>`:''}`;
+  try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}hud();setTimeout(()=>{if(phase==='play')newQ()},450)}
+ else{streak=0;wrongs++;speed*=SPEEDUP;$('#ans').classList.add('bad');floatTxt('⚡ faster!','#fca5a5');
+  $('#fb').classList.remove('old');$('#fb').innerHTML=`<span class="r">✘ ${a} mod ${b} is not ${v}</span><br><span class="s">${explain()}</span>`;
+  try{navigator.vibrate&&navigator.vibrate(90)}catch(e){}hud();setTimeout(()=>{if(phase==='play')newQ()},1300)}}
+function gameOver(){phase='over';const old=best[level]||0,nb=score>old;if(nb){best[level]=score;store.set('best',best)}
+ $('#ovscore').textContent=score;
+ $('#ovsub').innerHTML=`${LV[level].name} · ${LV[level].time} s<br>Right <b>${solved}</b> · Wrong <b>${wrongs}</b> · Best <b>${Math.max(old,score)}</b>${nb&&score>0?'<br><b style="color:var(--good)">⭐ New best!</b>':''}`;
+ $('#over').classList.add('show');hud()}
+function loop(now){const dt=lastT?Math.min(.1,(now-lastT)/1000):0;lastT=now;
+ if(phase==='play'){tLeft-=dt*speed;bar();if(tLeft<=0){tLeft=0;bar();gameOver()}}
+ requestAnimationFrame(loop)}
+function menu(){phase='menu';$$('.overlay').forEach(o=>o.classList.remove('show'));const L=LV[level];
+ $('#startsub').innerHTML=`Level: <b>${L.name}</b><br>a from ${L.a[0]} to ${L.a[1]}, b from ${L.b[0]} to ${L.b[1]}<br>${L.time} seconds`;
+ $('#bests').innerHTML=[1,2,3].map(l=>`<div><div class="h">${LV[l].name}</div><b>${best[l]||'–'}</b></div>`).join('');
+ $('#q').innerHTML='';$('#ans').textContent='';$('#fb').innerHTML='';tLeft=L.time;speed=1;score=0;solved=0;hud();bar();$('#start').classList.add('show')}
+function setLevel(l){level=l;store.set('level',l);$$('#levels button,#levels2 button').forEach(b=>b.classList.toggle('on',+b.dataset.l===l));menu()}
+$$('#levels button,#levels2 button').forEach(x=>x.onclick=()=>setLevel(+x.dataset.l));
+$$('#pad button').forEach(x=>x.addEventListener('pointerdown',e=>{e.preventDefault();press(x.dataset.k)}));
+document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('back');else if(e.key==='Enter')press('ok')});
+let helpReturn=null;
+function showHelp(){helpReturn=phase;if(phase==='play')phase='paused';$('#help').classList.add('show')}
+$('#howbtn').onclick=showHelp;$('#helpbtn').onclick=showHelp;$('#ovhelp').onclick=showHelp;
+$('#helpok').onclick=()=>{$('#help').classList.remove('show');store.set('seen',1);if(helpReturn==='play'){phase='play';lastT=0}else if(helpReturn==='start')startGame()};
+$('#go').onclick=()=>{if(!store.get('seen',0)){helpReturn='start';$('#help').classList.add('show');return}startGame()};
+$('#again').onclick=startGame;$('#tomenu').onclick=menu;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play'){phase='paused';helpReturn='play';$('#help').classList.add('show')}});
+setLevel(level);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
