@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1530">
+<title>Hash Rush · COMP 352</title>
+<style>
+:root{--panel:#15234d;--panel2:#1c2d5e;--ink:#e8eefc;--muted:#93a3c6;--acc:#facc15;--ok:#22c55e;--bad:#ef4444;--lin:#2dd4bf;--dbl:#c084fc}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1530;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+body{background:radial-gradient(120% 70% at 50% 0%,#3b1d5e 0%,#0b1530 65%) fixed}
+#app{height:100vh;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px)}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- home ---------- */
+#home{overflow:auto;gap:12px;padding-bottom:6px}
+.logo{display:flex;align-items:center;gap:12px;margin-top:8px}
+.logo h1{margin:0;font-size:34px;line-height:1}
+.logo h1 span{color:var(--acc)}
+.tag{color:var(--muted);margin:2px 0 0;font-size:15px}
+.rules{background:var(--panel);border-radius:16px;padding:12px 14px;font-size:14.5px}
+.rules b{color:var(--acc)}
+.rules code{font:700 13.5px ui-monospace,Menlo,monospace;background:#0b1530;padding:1px 5px;border-radius:5px;color:#e8eefc}
+.rules ul{margin:6px 0 0;padding-left:18px}
+.rules li{margin:3px 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);border-radius:16px;padding:6px}
+.seg button{all:unset;cursor:pointer;text-align:center;border-radius:12px;padding:10px 6px;font-weight:800;color:var(--muted)}
+.seg button small{display:block;font-weight:600;font-size:12px}
+.seg button.on.lin{background:var(--lin);color:#0b1530}
+.seg button.on.dbl{background:var(--dbl);color:#0b1530}
+.lvl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;background:var(--panel2);border-radius:16px;padding:14px;border:2px solid transparent;transition:transform .1s}
+.lvl:active{transform:scale(.98)}
+.lvl .sym{flex:0 0 46px;height:46px;display:grid;place-items:center}
+.lvl .nm{font-weight:800;font-size:19px}
+.lvl .ds{font-size:13px;color:var(--muted)}
+.lvl .best{margin-left:auto;text-align:right;font-size:12px;color:var(--muted)}
+.lvl .best b{display:block;font-size:17px;color:var(--acc)}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:auto}
+
+/* ---------- game ---------- */
+.topbar{display:flex;align-items:center;gap:8px}
+.ib{all:unset;cursor:pointer;width:38px;height:38px;border-radius:11px;background:var(--panel);display:grid;place-items:center}
+.ib svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round}
+.chip{white-space:nowrap;font-weight:800;font-size:14px;padding:6px 10px;border-radius:999px;background:var(--panel);display:flex;align-items:center;gap:6px}
+.chip.lin{color:var(--lin)} .chip.dbl{color:var(--dbl)}
+.watch{margin-left:auto;text-align:right;line-height:1.05}
+.watch b{font:900 24px ui-monospace,Menlo,monospace;color:var(--acc)}
+.watch small{display:block;font-size:11px;color:var(--muted);letter-spacing:.5px}
+.watch.hit b{animation:hit .4s;color:#fca5a5}
+@keyframes hit{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.prompt{background:var(--panel);border-radius:14px;padding:8px 12px;text-align:center;margin-top:8px;min-height:58px}
+.prompt .p1{font-weight:800;font-size:17px}
+.prompt .p1 em{font-style:normal;color:var(--acc)}
+.prompt .p2{font-size:13.5px;color:var(--muted)}
+.prompt .p2 b{color:var(--ink)}
+.prompt .p2.err{color:#fca5a5;font-weight:700}
+.tablewrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:10px 0}
+.tlab{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.5px;margin:0 2px 6px}
+.table{display:grid;gap:6px}
+.slot{position:relative;background:#22346d;border:2px dashed #4b5b8e;border-radius:12px;aspect-ratio:1/1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,border-color .15s}
+.slot .ix{position:absolute;top:3px;left:0;right:0;text-align:center;font:700 11px ui-monospace,Menlo,monospace;color:var(--muted)}
+.slot .val{font-weight:900;font-size:17px;letter-spacing:-.5px;margin-top:9px}
+.slot .val.s3{font-size:15px}
+.slot.full{background:#0f766e;border:2px solid #5eead4}
+.slot.full.dblm{background:#6d28d9;border-color:#c4b5fd}
+.slot.hover{border-color:var(--acc);border-style:solid;background:#334a8f}
+.slot.bad{background:#b91c1c!important;border-color:#fecaca!important}
+.slot .pb{position:absolute;bottom:-7px;right:-5px;min-width:20px;height:20px;border-radius:10px;font-size:11.5px;font-weight:900;display:grid;place-items:center;padding:0 4px;color:#0b1530;background:var(--acc);box-shadow:0 0 0 2px #0b1530}
+.slot .pb.col{background:#f87171;color:#fff}
+.slot .pb.end{background:var(--ok);color:#0b1530}
+.slot.hk{box-shadow:0 0 0 3px var(--acc)}
+.dock{background:var(--panel);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:12px;min-height:118px}
+.card{flex:0 0 auto;touch-action:none;cursor:grab;width:76px;height:76px;border-radius:16px;background:linear-gradient(160deg,#fde68a,#facc15);color:#1f2937;display:grid;place-items:center;font-weight:900;font-size:30px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.card.ghost{position:fixed;z-index:30;pointer-events:none;transform:translate(-50%,-60%) scale(1.06);opacity:.95}
+.card.dim{opacity:.35}
+.hinfo{flex:1;min-width:0;font:700 13.5px/1.5 ui-monospace,Menlo,monospace}
+.hinfo .h1v{color:var(--acc)}
+.hinfo .h2v{color:var(--dbl)}
+.hinfo .row{white-space:normal}
+.next{font-size:12px;color:var(--muted);margin-top:4px;font-family:system-ui,sans-serif;font-weight:700}
+.next span{display:inline-block;background:#24335f;color:var(--ink);border-radius:6px;padding:1px 6px;margin:2px 2px 0 0}
+.stats{display:flex;justify-content:space-around;font-size:12.5px;color:var(--muted);margin-top:8px}
+.stats b{color:var(--ink);font-size:15px}
+.fly{position:fixed;z-index:31;font-weight:900;font-size:22px;pointer-events:none;animation:fly .9s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes fly{to{transform:translate(-50%,-150%);opacity:0}}
+
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,10,30,.72);z-index:10;padding:20px}
+.ov.on{display:flex}
+.big{font-size:96px;font-weight:900;color:var(--acc);text-shadow:0 6px 30px rgba(250,204,21,.4);animation:pop .8s ease-out}
+@keyframes pop{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
+.rcard{background:var(--panel);border-radius:20px;padding:20px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:pop .3s ease-out}
+.rcard h2{margin:4px 0 2px;font-size:28px}
+.rcard .sc{font:900 46px ui-monospace,Menlo,monospace;color:var(--acc);line-height:1.1}
+.medal{font-size:15px;font-weight:800;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.grid2 div{background:var(--panel2);border-radius:12px;padding:8px}
+.grid2 b{display:block;font-size:20px}
+.grid2 small{color:var(--muted);font-size:12px}
+.btns{display:flex;flex-direction:column;gap:8px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-weight:800;padding:13px;border-radius:14px;background:var(--acc);color:#1f2937}
+.btn.alt{background:var(--panel2);color:var(--ink)}
+.tip{font-size:13.5px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ================= HOME ================= -->
+  <section class="screen on" id="home">
+    <div class="logo">
+      <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true">
+        <g stroke="#4b5b8e" stroke-width="2"><rect x="4" y="30" width="12" height="14" rx="3" fill="#22346d"/><rect x="18" y="30" width="12" height="14" rx="3" fill="#0f766e"/><rect x="32" y="30" width="12" height="14" rx="3" fill="#0f766e"/><rect x="46" y="30" width="10" height="14" rx="3" fill="#22346d"/></g>
+        <rect x="20" y="4" width="20" height="18" rx="5" fill="#facc15"/><text x="30" y="14" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="900" fill="#1f2937" font-family="system-ui">23</text>
+        <path d="M30 23 Q33 27 50 29" stroke="#facc15" stroke-width="2" fill="none" stroke-dasharray="3 3"/>
+      </svg>
+      <div><h1>Hash <span>Rush</span></h1><p class="tag">Hash it, probe it, drop it. Fast.</p></div>
+    </div>
+    <div class="rules">
+      <b>How it works</b>
+      <ul>
+        <li>Each key comes with its hash value <code>h(k) = k mod N</code>.</li>
+        <li>Drag the key to the slot where it <b>ends up</b> (or tap the slot). If <code>h(k)</code> is taken, keep probing until you find an empty slot.</li>
+        <li><b style="color:var(--lin)">Linear probing</b>: try <code>h, h+1, h+2, …</code> (wrapping around).</li>
+        <li><b style="color:var(--dbl)">Double hashing</b>: jump by <code>h₂(k) = q − (k mod q)</code>: try <code>h, h+h₂, h+2h₂, …</code> (mod N).</li>
+        <li>The clock counts up. A wrong drop adds <b>+5 s</b>. Fill the table as fast as you can!</li>
+      </ul>
+    </div>
+    <div class="seg" id="seg">
+      <button class="lin on" data-m="lin">Linear probing<small>h + i</small></button>
+      <button class="dbl" data-m="dbl">Double hashing<small>h + i·h₂</small></button>
+    </div>
+    <div id="levels" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="foot">COMP 352 · Data Structures &amp; Algorithms</div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section class="screen" id="game">
+    <div class="topbar">
+      <button class="ib" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <div class="chip" id="lvChip"></div>
+      <div class="chip" id="mChip"></div>
+      <button class="ib" id="muteBtn" aria-label="Sound"><svg viewBox="0 0 24 24" id="muteIc"></svg></button>
+      <div class="watch" id="watch"><b id="clock">0.0</b><small id="penTxt">+0 s penalty</small></div>
+    </div>
+    <div class="prompt"><div class="p1" id="p1"></div><div class="p2" id="p2"></div></div>
+    <div class="tablewrap"><div class="tlab" id="tlab"></div><div class="table" id="table"></div></div>
+    <div class="dock">
+      <div class="card" id="card">23</div>
+      <div class="hinfo" id="hinfo"></div>
+    </div>
+    <div class="stats"><span>placed <b id="sPlaced">0</b></span><span>collisions <b id="sCol">0</b></span><span>probes <b id="sProbe">0</b></span><span>wrong <b id="sWrong">0</b></span></div>
+  </section>
+</div>
+
+<div class="ov" id="cd"><div class="big" id="cdn">3</div></div>
+<div class="ov" id="pause"><div class="rcard"><h2>Paused</h2><p class="tip">The clock is stopped.</p>
+  <div class="btns"><button class="btn" id="resume">Resume</button><button class="btn alt" id="quit">Quit to menu</button></div></div></div>
+<div class="ov" id="result"><div class="rcard" id="resCard"></div></div>
+
+<script>
+'use strict';
+(function(){
+/* =============== levels =============== */
+const LEVELS = [
+  {name:'Green', shape:'circle',  col:'#22c55e', N:7,  q:5, keys:5,  lo:10, hi:60,  minCol:2, minLong:2, par:22},
+  {name:'Blue',  shape:'square',  col:'#3b82f6', N:11, q:7, keys:8,  lo:10, hi:100, minCol:4, minLong:3, par:40},
+  {name:'Black', shape:'diamond', col:'#0f172a', N:13, q:7, keys:11, lo:10, hi:200, minCol:6, minLong:4, par:65}];
+const best = {lin:[0, 0, 0], dbl:[0, 0, 0]};
+let MODE = 'lin';
+const PEN = 5;
+
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+function S(tag, attrs, par){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (par) par.appendChild(e); return e; }
+const rnd = n => Math.floor(Math.random() * n);
+function symbol(L, size){
+  const s = S('svg', {viewBox:'0 0 40 40', width:size, height:size});
+  const st = {fill:L.col, stroke:'#fff', 'stroke-width':L.shape === 'diamond' ? 3 : 0};
+  if (L.shape === 'circle') S('circle', Object.assign({cx:20, cy:20, r:15}, st), s);
+  else if (L.shape === 'square') S('rect', Object.assign({x:6, y:6, width:28, height:28, rx:3}, st), s);
+  else S('path', Object.assign({d:'M20 3L37 20 20 37 3 20z'}, st), s);
+  return s;
+}
+
+/* =============== hashing =============== */
+const h1 = (k, L) => k % L.N;
+const h2 = (k, L) => L.q - (k % L.q);
+function probeSeq(k, L, mode, table){
+  const seq = [], h = h1(k, L), step = mode === 'lin' ? 1 : h2(k, L);
+  for (let i = 0; i < L.N; i++){ const j = (h + i * step) % L.N; seq.push(j); if (table[j] == null) return seq; }
+  return seq;                                             // table full (never happens: keys < N)
+}
+function makeKeys(L, mode){
+  for (let t = 0; t < 5000; t++){
+    const keys = [];
+    while (keys.length < L.keys){ const x = L.lo + rnd(L.hi - L.lo); if (!keys.includes(x)) keys.push(x); }
+    const table = Array(L.N).fill(null); let col = 0, longest = 0;
+    const seqs = keys.map(k => { const s = probeSeq(k, L, mode, table); table[s[s.length - 1]] = k; if (s.length > 1) col++; longest = Math.max(longest, s.length); return s; });
+    if (col < L.minCol || longest < L.minLong) continue;
+    if (mode === 'dbl' && seqs.every(s => s.length <= 2)) continue;
+    return {keys, seqs, final:table};
+  }
+  throw new Error('no key set');
+}
+
+/* =============== sound & haptics =============== */
+let AC = null, muted = false;
+function beep(f1, f2, dur, type = 'sine', vol = 0.13){
+  if (muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function drawMute(){ $('#muteIc').innerHTML = muted ? '<path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/>' : '<path d="M4 9h4l5-4v14l-5-4H4zM17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/>'; }
+$('#muteBtn').onclick = () => { muted = !muted; drawMute(); };
+drawMute();
+
+/* =============== home =============== */
+const G = {};
+function screen(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+document.querySelectorAll('#seg button').forEach(b => b.onclick = () => {
+  MODE = b.dataset.m; document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b)); home(); });
+const fmtT = t => t.toFixed(1);
+function home(){
+  screen('home');
+  const box = $('#levels'); box.replaceChildren();
+  LEVELS.forEach((L, i) => {
+    const b = document.createElement('button'); b.className = 'lvl'; b.style.borderColor = i === 2 ? '#e5e7eb33' : L.col + '55';
+    const sy = document.createElement('div'); sy.className = 'sym'; sy.append(symbol(L, 40));
+    const tx = document.createElement('div');
+    tx.innerHTML = `<div class="nm">Level ${i + 1} · ${L.name}</div><div class="ds">N = ${L.N} slots · ${L.keys} keys${MODE === 'dbl' ? ` · q = ${L.q}` : ''} · gold under ${L.par} s</div>`;
+    const bs = document.createElement('div'); bs.className = 'best'; const bt = best[MODE][i]; bs.innerHTML = bt ? `best<b>${fmtT(bt)} s</b>` : '';
+    b.append(sy, tx, bs); b.onclick = () => startLevel(i); box.append(b);
+  });
+}
+
+/* =============== game =============== */
+function startLevel(i){
+  if (window.HashRushCancelDrag) window.HashRushCancelDrag();
+  beep(440, 440, 0.01, 'sine', 0.001);
+  const L = LEVELS[i];
+  Object.assign(G, {lv:i, L, mode:MODE, idx:0, t:0, pen:0, wrong:0, col:0, probes:0, running:false, over:false, busy:false});
+  Object.assign(G, makeKeys(L, MODE));
+  G.table = Array(L.N).fill(null);
+  $('#lvChip').replaceChildren(symbol(L, 16), document.createTextNode(`L${i + 1}`));
+  const mc = $('#mChip'); mc.className = 'chip ' + MODE; mc.textContent = MODE === 'lin' ? 'Linear' : 'Double';
+  screen('game'); buildTable(); showKey(); hud();
+  countdown(() => { G.running = true; G.last = performance.now(); });
+}
+function countdown(done){
+  const ov = $('#cd'), n = $('#cdn'), seq = ['3', '2', '1', 'Go!']; let j = 0;
+  ov.classList.add('on');
+  const step = () => {
+    if (j === seq.length){ ov.classList.remove('on'); done(); return; }
+    const go = j === 3; n.textContent = seq[j]; beep(go ? 660 : 520, go ? 990 : 520, go ? 0.25 : 0.12);
+    n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
+    j++; setTimeout(step, go ? 450 : 700);
+  };
+  step();
+}
+function buildTable(){
+  const L = G.L, t = $('#table'); t.replaceChildren();
+  const cols = L.N <= 7 ? L.N : Math.ceil(L.N / 2);
+  t.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+  G.sEl = [];
+  for (let j = 0; j < L.N; j++){
+    const s = document.createElement('div'); s.className = 'slot'; s.dataset.j = j;
+    s.innerHTML = `<span class="ix">${j}</span><span class="val"></span>`;
+    s.onclick = () => drop(j);
+    t.append(s); G.sEl.push(s);
+  }
+  $('#tlab').textContent = `HASH TABLE · N = ${L.N}` + (G.mode === 'dbl' ? ` · q = ${L.q}` : '');
+}
+function showKey(){
+  const L = G.L, k = G.keys[G.idx], c = $('#card'), hi = $('#hinfo');
+  document.querySelectorAll('.slot.hk').forEach(s => s.classList.remove('hk'));
+  if (k == null){ c.textContent = ''; c.classList.add('dim'); hi.replaceChildren(); return; }
+  c.classList.remove('dim'); c.textContent = k;
+  let h = `<div class="row">h = ${k} mod ${L.N} = <span class="h1v">${h1(k, L)}</span></div>`;
+  if (G.mode === 'dbl') h += `<div class="row">h₂ = ${L.q} − ${k} mod ${L.q} = <span class="h2v">${h2(k, L)}</span></div>`;
+  const rest = G.keys.slice(G.idx + 1);
+  h += `<div class="next">${rest.length ? 'next: ' + rest.slice(0, 6).map(x => `<span>${x}</span>`).join('') + (rest.length > 6 ? ' …' : '') : 'last key!'}</div>`;
+  hi.innerHTML = h;
+  $('#p1').innerHTML = `Where does <em>${k}</em> end up?`;
+  $('#p2').classList.remove('err');
+  $('#p2').innerHTML = G.mode === 'lin' ? 'Start at h, then h+1, h+2, … until a slot is empty' : 'Start at h, then jump by h₂ until a slot is empty';
+}
+function hud(){
+  $('#clock').textContent = fmtT(G.t + G.pen);
+  $('#penTxt').textContent = `+${G.pen} s penalty`;
+  $('#sPlaced').textContent = G.idx; $('#sCol').textContent = G.col; $('#sProbe').textContent = G.probes; $('#sWrong').textContent = G.wrong;
+}
+function flyAt(el, txt, col){
+  const r = el.getBoundingClientRect(), f = document.createElement('div');
+  f.className = 'fly'; f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + r.height / 2) + 'px'; f.style.color = col; f.textContent = txt;
+  document.body.append(f); setTimeout(() => f.remove(), 900);
+}
+
+/* ---------- placing a key ---------- */
+function drop(j){
+  if (!G.running || G.busy || G.over || G.idx >= G.keys.length) return;
+  const L = G.L, k = G.keys[G.idx], seq = G.seqs[G.idx], target = seq[seq.length - 1], el = G.sEl[j];
+  if (j === target) return place(k, seq);
+  // wrong: +5 s and a reason
+  G.wrong++; G.pen += PEN;
+  el.classList.add('bad'); setTimeout(() => el.classList.remove('bad'), 450);
+  flyAt(el, `+${PEN} s`, '#fca5a5');
+  const w = $('#watch'); w.classList.remove('hit'); void w.offsetWidth; w.classList.add('hit');
+  beep(180, 110, 0.25, 'square', 0.09); buzz(90);
+  let why;
+  if (G.table[j] != null) why = `Slot ${j} is already taken by ${G.table[j]}`;
+  else why = `${k} stops at the first empty slot it probes: start at ${h1(k, L)}` + (G.mode === 'lin' ? ', then +1 each time' : `, then jump by ${h2(k, L)}`);
+  const p2 = $('#p2'); p2.classList.add('err'); p2.textContent = why + ` (+${PEN} s)`;
+  hud();
+}
+function place(k, seq){
+  const L = G.L, target = seq[seq.length - 1];
+  G.busy = true;
+  G.table[target] = k; G.probes += seq.length; if (seq.length > 1) G.col++;
+  const el = G.sEl[target];
+  el.classList.add('full'); if (G.mode === 'dbl') el.classList.add('dblm');
+  const vv = el.querySelector('.val'); vv.textContent = k; vv.classList.toggle('s3', k >= 100);
+  // show the probe trail: 1, 2, … on the slots that were tried
+  seq.forEach((j, i) => setTimeout(() => {
+    const b = document.createElement('span'); b.className = 'pb ' + (i === seq.length - 1 ? 'end' : 'col'); b.textContent = i + 1;
+    G.sEl[j].append(b); setTimeout(() => b.remove(), 1100);
+    beep(i === seq.length - 1 ? 700 : 330, i === seq.length - 1 ? 1050 : 300, 0.09, 'triangle', 0.09);
+  }, i * 110));
+  flyAt(el, seq.length > 1 ? `${seq.length} probes` : 'direct hit!', '#86efac');
+  $('#p2').classList.remove('err');
+  $('#p2').innerHTML = seq.length > 1 ? `Probes: <b>${seq.join(' → ')}</b>` : `<b>${target}</b> was free: no collision`;
+  G.idx++; hud();
+  setTimeout(() => { G.busy = false; if (G.idx === G.keys.length) return finish(); showKey(); }, Math.min(900, 160 + seq.length * 110));
+}
+
+/* ---------- drag the key card ---------- */
+(function dragging(){
+  // The drag follows ONE pointer and listens on the whole window, so the card can never stay
+  // stuck to the mouse: any release, cancel, lost capture, blur or tab switch ends the drag.
+  const card = $('#card'); let ghost = null, over = -1, pid = null;
+  card.setAttribute('draggable', 'false');
+  card.addEventListener('dragstart', e => e.preventDefault());     // no native HTML drag of the card
+  const slotAt = (x, y) => { const e = document.elementFromPoint(x, y); const s = e && e.closest ? e.closest('.slot') : null; return s ? +s.dataset.j : -1; };
+  const clearHover = () => { if (over >= 0 && G.sEl[over]) G.sEl[over].classList.remove('hover'); over = -1; };
+  function cancel(){
+    if (ghost) ghost.remove();
+    ghost = null; clearHover(); card.classList.remove('dim');
+    if (pid != null && card.hasPointerCapture && card.hasPointerCapture(pid)) { try { card.releasePointerCapture(pid); } catch (e) {} }
+    pid = null;
+  }
+  card.addEventListener('pointerdown', e => {
+    if (e.button != null && e.button !== 0) return;                 // left button / touch only
+    cancel();                                                       // never two drags at once
+    if (!G.running || G.busy || G.over || G.idx >= G.keys.length) return;
+    e.preventDefault();
+    pid = e.pointerId;
+    try { card.setPointerCapture(pid); } catch (err) {}
+    ghost = card.cloneNode(true); ghost.classList.add('ghost'); ghost.removeAttribute('id');
+    ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; document.body.append(ghost);
+    card.classList.add('dim');
+  });
+  window.addEventListener('pointermove', e => {
+    if (!ghost || e.pointerId !== pid) return;
+    if (e.buttons === 0 && e.pointerType === 'mouse') return cancel(); // button was released somewhere we did not hear about
+    ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
+    const j = slotAt(e.clientX, e.clientY - 30);
+    if (j !== over){ clearHover(); over = j; if (j >= 0) G.sEl[j].classList.add('hover'); }
+  });
+  window.addEventListener('pointerup', e => {
+    if (!ghost || e.pointerId !== pid) return;
+    const j = slotAt(e.clientX, e.clientY - 30);
+    cancel();
+    if (j >= 0) drop(j);
+  });
+  window.addEventListener('pointercancel', e => { if (e.pointerId === pid) cancel(); });
+  window.addEventListener('blur', cancel);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); });
+  window.HashRushCancelDrag = cancel;
+})();
+
+/* ---------- end ---------- */
+function finish(){
+  if (window.HashRushCancelDrag) window.HashRushCancelDrag();
+  G.over = true; G.running = false;
+  const L = G.L, total = G.t + G.pen;
+  const prev = best[G.mode][G.lv], newBest = !prev || total < prev; if (newBest) best[G.mode][G.lv] = total;
+  const medal = total <= L.par ? ['Gold', '#facc15'] : total <= L.par * 1.5 ? ['Silver', '#e5e7eb'] : total <= L.par * 2 ? ['Bronze', '#d97706'] : ['Finished', '#93a3c6'];
+  const acc = Math.round(100 * L.keys / (L.keys + G.wrong));
+  const c = $('#resCard'); c.replaceChildren();
+  const sy = document.createElement('div'); sy.append(symbol(L, 34)); c.append(sy);
+  c.insertAdjacentHTML('beforeend', `<h2>All keys placed!</h2>
+    <div class="tip">Level ${G.lv + 1} · ${L.name} · ${G.mode === 'lin' ? 'linear probing' : 'double hashing'}${newBest ? ' · <b style="color:#facc15">new best!</b>' : ''}</div>
+    <div class="sc">${fmtT(total)} s</div>
+    <div class="medal" style="color:${medal[1]}">${medal[0]}${medal[0] === 'Gold' ? '' : ` · gold is under ${L.par} s`}</div>
+    <div class="grid2"><div><b>${fmtT(G.t)} s</b><small>time</small></div><div><b>+${G.pen} s</b><small>${G.wrong} wrong drop${G.wrong === 1 ? '' : 's'}</small></div>
+    <div><b>${G.col}</b><small>collisions</small></div><div><b>${(G.probes / L.keys).toFixed(2)}</b><small>probes per key</small></div></div>
+    <div class="btns"></div>
+    <div class="tip">${G.mode === 'lin' ? 'Notice the clusters? Linear probing makes keys pile up next to each other. Try double hashing.' : 'Double hashing spreads the keys out: fewer long clusters than linear probing.'}</div>`);
+  const btns = c.querySelector('.btns');
+  const mk = (t, cls, f) => { const b = document.createElement('button'); b.className = 'btn' + (cls ? ' ' + cls : ''); b.textContent = t; b.onclick = () => { $('#result').classList.remove('on'); f(); }; btns.append(b); };
+  if (G.lv < 2) mk(`Next: Level ${G.lv + 2} · ${LEVELS[G.lv + 1].name}`, '', () => startLevel(G.lv + 1));
+  mk('Play again', G.lv < 2 ? 'alt' : '', () => startLevel(G.lv));
+  mk(G.mode === 'lin' ? 'Same level with double hashing' : 'Same level with linear probing', 'alt', () => {
+    MODE = G.mode === 'lin' ? 'dbl' : 'lin'; document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x.dataset.m === MODE)); startLevel(G.lv); });
+  mk('Menu', 'alt', home);
+  beep(523, 1046, 0.4);
+  setTimeout(() => $('#result').classList.add('on'), 700);
+}
+
+/* =============== clock & pause =============== */
+function tick(now){
+  if (G.running && !G.over){ G.t += (now - G.last) / 1000; hud(); }
+  G.last = now; requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+$('#pauseBtn').onclick = () => { if (window.HashRushCancelDrag) window.HashRushCancelDrag(); if (G.over) return; G.wasRunning = G.running; G.running = false; $('#pause').classList.add('on'); };
+$('#resume').onclick = () => { $('#pause').classList.remove('on'); if (G.wasRunning){ G.running = true; G.last = performance.now(); } };
+$('#quit').onclick = () => { $('#pause').classList.remove('on'); G.over = true; G.running = false; home(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.running) $('#pauseBtn').onclick(); });
+
+home();
+window.HashRush = {G, LEVELS, makeKeys, probeSeq, drop, startLevel, setMode: m => { MODE = m; }};
+})();
+</script>
+</body>
+</html>
