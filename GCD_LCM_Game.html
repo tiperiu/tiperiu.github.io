@@ -99,7 +99,9 @@ h1 span{color:var(--warn)}
   <h2>GCD <span style="color:var(--warn)">&amp;</span> LCM</h2>
   <div class="sub" id="startsub"></div>
   <button class="btnfull" id="go">▶ Play</button>
-  <div class="row"><button id="helpbtn">? How to play</button><button id="pausehint" disabled style="opacity:.0"></button></div>
+  <div class="switch" id="modes2" style="margin-top:12px"><button data-m="gcd">GCD</button><button data-m="lcm">LCM (LCD)</button></div>
+  <div class="levels" id="levels2"><button data-l="1">Easy</button><button data-l="2">Medium</button><button data-l="3">Hard</button></div>
+  <div class="row" style="grid-template-columns:1fr"><button id="helpbtn">? How to play</button></div>
   <div class="bests" id="bests"></div>
 </div></div>
 
@@ -188,13 +190,13 @@ function loop(now){const dt=lastT?Math.min(.1,(now-lastT)/1000):0;lastT=now;
  if(phase==='play'&&!lock){tLeft-=dt;bar();if(tLeft<=0){tLeft=0;bar();timeout()}}
  requestAnimationFrame(loop)}
 function menu(){phase='menu';cur=null;$$('.overlay').forEach(o=>o.classList.remove('show'));
- $('#startsub').innerHTML=`Mode: <b>${mode==='gcd'?'GCD (greatest common divisor)':'LCM / LCD (least common multiple)'}</b><br>Level: <b>${LV[level].name}</b>, ${LV[level].time} s per problem<br><span style="font-size:13px">Change mode or level with the buttons at the top.</span>`;
+ $('#startsub').innerHTML=`Mode: <b>${mode==='gcd'?'GCD (greatest common divisor)':'LCM / LCD (least common multiple)'}</b><br>Level: <b>${LV[level].name}</b>, ${LV[level].time} s per problem<br><span style="font-size:13px">Pick the mode and level below.</span>`;
  $('#bests').innerHTML='<div class="h">Best</div><div class="h">Easy</div><div class="h">Medium</div><div class="h">Hard</div>'+['gcd','lcm'].map(m=>`<div>${m.toUpperCase()}</div>`+[1,2,3].map(l=>`<div>${best[m+l]||'–'}</div>`).join('')).join('');
  $('#start').classList.add('show');hud()}
-function setMode(m){mode=m;store.set('mode',m);$$('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));menu()}
-function setLevel(l){level=l;store.set('level',l);$$('#levels button').forEach(b=>b.classList.toggle('on',+b.dataset.l===l));menu()}
-$$('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-$$('#levels button').forEach(b=>b.onclick=()=>setLevel(+b.dataset.l));
+function setMode(m){mode=m;store.set('mode',m);$$('#modes button,#modes2 button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));menu()}
+function setLevel(l){level=l;store.set('level',l);$$('#levels button,#levels2 button').forEach(b=>b.classList.toggle('on',+b.dataset.l===l));menu()}
+$$('#modes button,#modes2 button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$$('#levels button,#levels2 button').forEach(b=>b.onclick=()=>setLevel(+b.dataset.l));
 $$('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();press(b.dataset.k)}));
 document.addEventListener('keydown',e=>{const m={'2':'2','3':'3','5':'5','7':'7','Backspace':'undo','Enter':'done'};if(m[e.key])press(m[e.key])});
 let helpReturn=null;

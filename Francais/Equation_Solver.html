@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Équilibre l’équation</title>
+<style>
+:root{--bg:#1f2430;--panel:#2a3142;--ink:#fff;--mute:#a9b0c2;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b;--accent:#4f7cff;--x:#facc15}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:0}
+h1 span{color:var(--warn)}
+.howbtn{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--warn);background:transparent;color:var(--warn);font-size:22px;font-weight:900;line-height:1;padding:0}
+.howbtn:active{background:var(--warn);color:#1f2430}
+.stats{font-size:13px;color:var(--mute);text-align:right;line-height:1.3;white-space:nowrap}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 6px}
+.levels button{border:2px solid #3a4359;background:var(--panel);color:var(--ink);border-radius:12px;padding:6px 4px;font-size:15px;font-weight:700}
+.levels button small{display:block;font-weight:400;color:var(--mute);font-size:11px}
+.levels button.on{border-color:var(--accent);background:#2b3a66}
+.info{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin:2px 2px 4px}
+.info b{color:#fff}
+.board{flex:1;min-height:120px;overflow-y:auto;background:var(--panel);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column}
+.hist{margin-top:auto}
+.line{display:flex;justify-content:center;align-items:center;font-size:22px;font-weight:700;color:#cfd5e3;padding:2px 0;font-variant-numeric:tabular-nums}
+.op{text-align:center;font-size:14px;color:var(--warn);font-weight:700;padding:1px 0}
+.op::before{content:"↓ "}
+.cur{display:flex;justify-content:center;align-items:center;font-size:min(10vw,40px);font-weight:900;padding:6px 0 2px;text-align:center;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.cur.shake{animation:shake .35s}
+.cur.win{color:var(--good)}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.vx{color:var(--x)}
+.eq{margin:0 .35em;color:var(--mute)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;font-size:.62em;line-height:1.05;vertical-align:middle;margin:0 .08em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.msg{min-height:24px;font-size:16px;font-weight:700;text-align:center;margin:6px 0 2px}
+.msg.good{color:var(--good)}.msg.bad{color:var(--bad)}.msg.hint{color:var(--warn)}
+.compose{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;font-weight:800;min-height:40px;background:#161a23;border-radius:12px;margin:4px 0 6px;padding:4px 10px}
+.compose .val{min-width:60px;text-align:center;color:#cfe0ff}
+.compose .both{color:var(--mute);font-size:14px;font-weight:600}
+.ops{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ops button{border:0;border-radius:14px;height:min(12vw,54px);font-size:min(8vw,32px);font-weight:900;color:#1f2430;background:#e5e7eb;box-shadow:0 4px 0 #9ca3af}
+.ops button.on{background:var(--warn);box-shadow:0 4px 0 #8a5603}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.pad button{border:0;border-radius:14px;height:min(10.5vw,48px);font-size:min(7vw,28px);font-weight:900;color:#fff;background:linear-gradient(180deg,#4f7cff,#3557d1);box-shadow:0 4px 0 #233a94}
+.pad button.xk{background:linear-gradient(180deg,#facc15,#d4a90a);color:#1f2430;box-shadow:0 4px 0 #8a6d05}
+.pad button.gray{background:linear-gradient(180deg,#5b6478,#444c5e);box-shadow:0 4px 0 #2c3140;font-size:min(5vw,20px)}
+.pad button.apply{grid-column:1/-1;background:linear-gradient(180deg,#22c55e,#169a47);box-shadow:0 4px 0 #0f6b31;font-size:min(5.5vw,22px)}
+.pad button:active,.ops button:active{transform:translateY(3px);box-shadow:none}
+.pad button:disabled{opacity:.3}
+.overlay{position:fixed;inset:0;background:rgba(15,18,26,.88);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.overlay.show{display:flex}
+.card{background:var(--panel);border-radius:20px;padding:20px 16px;max-width:440px;width:100%;text-align:center}
+.card h2{margin:0;font-size:28px;color:var(--good)}
+.card .stars{font-size:40px;letter-spacing:6px;margin:6px 0}
+.card .sub{color:var(--mute);font-size:15px;line-height:1.5}
+.card .check{margin-top:10px;font-size:18px;font-weight:700}
+.card .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.card .row button{border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:800}
+.card .row .again{background:var(--warn);color:#1f2430}.card .row .menu{background:#3a4359;color:#fff}
+.help{position:fixed;inset:0;background:rgba(15,18,26,.92);display:none;align-items:center;justify-content:center;padding:16px;z-index:6}
+.help.show{display:flex}
+.help .card{text-align:left;font-size:16px;line-height:1.5}
+.help .card h3{margin:0 0 8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>Équilibre <span>l’équation</span></h1><div style="display:flex;align-items:center;gap:10px"><div class="stats" id="stats"></div><button id="howbtn" class="howbtn" aria-label="Comment jouer">?</button></div></header>
+  <div class="levels" id="levels">
+    <button data-l="1" class="on">Facile<small>2x + 3 = 11</small></button>
+    <button data-l="2">Moyen<small>négatifs, x/3</small></button>
+    <button data-l="3">Difficile<small>x des deux côtés</small></button>
+  </div>
+  <div class="info"><span>Coups : <b id="mv">0</b> · Minimum : <b id="par">0</b></span><span>⏱ <b id="clock">0.0</b> s</span></div>
+  <div class="board" id="board"><div class="hist" id="hist"></div><div class="cur" id="cur"></div></div>
+  <div class="msg" id="msg">Fais la même chose des deux côtés jusqu’à obtenir x = …</div>
+  <div class="compose"><span id="cop" class="val">?</span><span class="both">des deux côtés</span></div>
+  <div class="ops" id="ops"><button data-o="+">+</button><button data-o="-">−</button><button data-o="*">×</button><button data-o="/">÷</button></div>
+  <div class="pad" id="pad">
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="gray" data-k="back">⌫</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="xk" data-k="x">x</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="gray" data-k="frac">a/b</button>
+    <button class="gray" data-k="sign">±</button><button data-k="0">0</button><button class="gray" data-k="hint">Indice</button><button class="gray" data-k="undo">Annuler</button>
+    <button class="apply" data-k="apply">Appliquer des deux côtés ✓</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov"><div class="card">
+  <h2>🎉 Résolu !</h2><div class="stars" id="ovstars"></div><div class="sub" id="ovs"></div>
+  <div class="check" id="ovcheck"></div>
+  <div class="row"><button class="again" id="next">Équation suivante</button><button class="menu" id="close">Voir mes étapes</button></div>
+</div></div>
+
+<div class="help" id="helpov"><div class="card"><h3>Comment jouer</h3>
+Une équation, c’est comme une <b>balance</b>. Tout ce que tu fais d’un côté, tu dois le faire aussi de l’autre côté, pour qu’elle reste en équilibre.<br><br>
+1. Choisis une opération : <b>+ − × ÷</b><br>2. Tape un nombre. Utilise <b>±</b> pour un nombre négatif et <b>a/b</b> pour une fraction. Appuie sur <b style="color:var(--x)">x</b> pour ajouter ou enlever des x (comme −3x).<br>
+3. Appuie sur <b>Appliquer ✓</b>. C’est fait des deux côtés.<br><br>
+Continue jusqu’à ce que l’équation dise <b>x = un nombre</b>. Essaie d’y arriver en un minimum de coups !<br>
+Bloqué ? Appuie sur <b>Indice</b>. Tu t’es trompé ? Appuie sur <b>Annuler</b>.
+<div class="row" style="display:block;margin-top:14px"><button class="again" id="helpok" style="width:100%;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:800;background:var(--warn)">C’est parti !</button></div></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// ---------- fractions ----------
+const g=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
+function F(n,d=1){if(d<0){n=-n;d=-d}const k=g(n,d);return {n:n/k,d:d/k}}
+const add=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d),sub=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d),mul=(a,b)=>F(a.n*b.n,a.d*b.d),div=(a,b)=>F(a.n*b.d,a.d*b.n);
+const isZ=a=>a.n===0,isOne=a=>a.n===1&&a.d===1,eqF=(a,b)=>a.n===b.n&&a.d===b.d,neg=a=>F(-a.n,a.d);
+function fH(a,abs){const n=abs?Math.abs(a.n):a.n;if(a.d===1)return String(n).replace('-','−');return `${n<0?'−':''}<span class="fr"><span>${Math.abs(n)}</span><span>${a.d}</span></span>`}
+function sideH(s){let h='';const hasX=!isZ(s.x),hasC=!isZ(s.c);
+ if(hasX){const ax=Math.abs(s.x.n)===1&&s.x.d===1;h+=(s.x.n<0?'−':'')+(ax?'':fH(s.x,true))+'<span class="vx">x</span>'}
+ if(hasC){if(hasX)h+=s.c.n<0?' − ':' + ';h+=hasX?fH(s.c,true):fH(s.c)}
+ if(!hasX&&!hasC)h='0';return h}
+const eqH=(L,R)=>`<span>${sideH(L)}</span><span class="eq">=</span><span>${sideH(R)}</span>`;
+// ---------- state ----------
+let level=1,L,R,orig,hist=[],moves=0,par=0,op='',val='',isX=false,t0=0,timer=0,hints=0,solved=false;
+const store={get(k,v){try{const x=localStorage.getItem('eqs_'+k);return x===null?v:JSON.parse(x)}catch(e){return v}},set(k,v){try{localStorage.setItem('eqs_'+k,JSON.stringify(v))}catch(e){}}};
+let stats=store.get('stats',{solved:0,stars:0,perfect:0});
+function showStats(){$('#stats').innerHTML=`Résolues ${stats.solved}<br>★ ${stats.stars} · Parfaites ${stats.perfect}`}
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
+const S=(x,c)=>({x:F(x[0]??x,x[1]??1),c:F(c[0]??c,c[1]??1)});
+function gen(){let s,a,b,c,d;
+ if(level===1){s=rnd(1,12);const t=pick(['axb','axb','axb','xb','xmb','ax']);
+  if(t==='xb'){b=rnd(1,20);return [S(1,b),S(0,s+b)]}if(t==='xmb'){b=rnd(1,15);return [S(1,-b),S(0,s-b)]}
+  a=rnd(2,9);if(t==='ax')return [S(a,0),S(0,a*s)];b=rnd(1,20);return [S(a,b),S(0,a*s+b)]}
+ if(level===2){s=rnd(-10,12);if(s===0)s=5;const t=pick(['axmb','neg','right','div','div','bminus']);a=rnd(2,9);b=rnd(1,20);
+  if(t==='axmb')return [S(a,-b),S(0,a*s-b)];
+  if(t==='neg')return [S(-a,b),S(0,-a*s+b)];
+  if(t==='right')return [S(0,a*s+b),S(a,b)];
+  if(t==='bminus')return [S(-1,b),S(0,b-s)];
+  a=rnd(2,6);const m=rnd(-4,6)||2;s=a*m;b=rnd(1,12)*(Math.random()<.5?1:-1);return [S([1,a],b),S(0,m+b)]}
+ // level 3: ax+b = cx+d
+ for(;;){s=rnd(-8,10);a=rnd(-5,9);c=rnd(-5,9);if(!a||!c||a===c)continue;b=rnd(-15,15);d=(a-c)*s+b;if(Math.abs(d)>60)continue;return [S(a,b),S(c,d)]}}
+function isSolved(l,r){return (isOne(l.x)&&isZ(l.c)&&isZ(r.x))||(isOne(r.x)&&isZ(r.c)&&isZ(l.x))}
+function nextMove(l,r){ // returns {op,x:boolean,v:F}
+ const tm=(t,isx)=>({op:t.n>0?'-':'+',x:isx,v:F(Math.abs(t.n),t.d)});
+ if(!isZ(l.x)&&!isZ(r.x)){const d=sub(l.x,r.x);return d.n>0?tm(r.x,true):tm(l.x,true)}
+ const xs=isZ(l.x)?r:l;
+ if(!isZ(xs.c))return tm(xs.c,false);
+ const k=xs.x;if(k.d!==1)return {op:'*',x:false,v:F(k.d)};
+ if(!isOne(k))return {op:'/',x:false,v:k};return null}
+function apply1(l,r,m){const f=s=>{let x=s.x,c=s.c;
+  if(m.op==='+'){m.x?x=add(x,m.v):c=add(c,m.v)}else if(m.op==='-'){m.x?x=sub(x,m.v):c=sub(c,m.v)}
+  else if(m.op==='*'){x=mul(x,m.v);c=mul(c,m.v)}else{x=div(x,m.v);c=div(c,m.v)}return {x,c}};return [f(l),f(r)]}
+function computePar(l,r){let n=0;while(!isSolved(l,r)&&n<8){const m=nextMove(l,r);[l,r]=apply1(l,r,m);n++}return n}
+const fS=v=>(v.d===1?String(v.n):`${v.n}/${v.d}`).replace('-','−');
+function opText(m){const sym={'+':'+','-':'−','*':'×','/':'÷'}[m.op];const v=fS(m.v),neg=m.v.n<0;const t=m.x?((v==='1'?'':v==='−1'?'−':v)+'x'):v;return `${sym} ${neg?'('+t+')':t}`}
+// ---------- UI ----------
+function render(){$('#hist').innerHTML=hist.map(h=>`<div class="line">${h.eq}</div><div class="op">${h.op} des deux côtés</div>`).join('');
+ const c=$('#cur');c.innerHTML=eqH(L,R);$('#mv').textContent=moves;$('#par').textContent=par;$('#board').scrollTop=1e9;
+ const sym={'+':'+','-':'−','*':'×','/':'÷'}[op]||'';$('#cop').innerHTML=op?`${sym} ${(val||(isX?'':'_')).replace('-','−')}${isX?'<span class="vx">x</span>':''}`:'choisis + − × ÷';
+ $$('#ops button').forEach(b=>b.classList.toggle('on',b.dataset.o===op));$('#pad button[data-k="undo"]').disabled=!hist.length||solved}
+function say(t,cls){$('#msg').innerHTML=t;$('#msg').className='msg '+(cls||'')}
+function newEq(){[L,R]=gen();orig=[L,R];hist=[];moves=0;hints=0;op='';val='';isX=false;solved=false;par=computePar(L,R);
+ $('#cur').classList.remove('win');t0=performance.now();clearInterval(timer);timer=setInterval(()=>$('#clock').textContent=((performance.now()-t0)/1000).toFixed(1),100);
+ say('Fais la même chose des deux côtés jusqu’à obtenir <b>x = …</b>');render()}
+function shake(){const c=$('#cur');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
+function parseVal(){let t=val;if(isX&&(t===''||t==='-'))t+='1';if(t===''||t==='-'||t.endsWith('/'))return null;
+ const [p,q]=t.split('/');if(q!==undefined&&+q===0)return 'z';return F(+p,q===undefined?1:+q)}
+function key(k){if(solved)return;
+ if(k==='back'){if(val)val=val.slice(0,-1);else if(isX)isX=false;render();return}
+ if(k==='x'){if(op==='*'||op==='/'){say('On peut seulement multiplier ou diviser par un nombre, pas par x.','bad');shake();return}if(!op){say('Choisis d’abord + ou −','bad');return}isX=!isX;render();return}
+ if(k==='sign'){if(!op){say('Choisis d’abord + − × ou ÷','bad');return}val=val.startsWith('-')?val.slice(1):'-'+val;render();return}
+ if(k==='frac'){if(!op){say('Choisis d’abord + − × ou ÷','bad');return}if(!/[0-9]$/.test(val)||val.includes('/'))return;val+='/';render();return}
+ if(k==='undo'){if(!hist.length)return;const h=hist.pop();L=h.L;R=h.R;moves++;say('Annulé. (Annuler compte comme un coup.)');render();return}
+ if(k==='hint'){const m=nextMove(L,R);hints++;if(m){say(`Indice : essaie <b>${opText(m)}</b> des deux côtés, puis appuie sur Appliquer.`,'hint');op=m.op;isX=m.x;
+   val=m.v.d===1?String(m.v.n):`${m.v.n}/${m.v.d}`;if(isX&&val==='1')val='';if(isX&&val==='-1')val='-'}render();return}
+ if(k==='apply'){doApply();return}
+ if(/^[0-9]$/.test(k)){if(!op){say('Choisis d’abord + − × ou ÷','bad');return}if(val.replace(/[-/]/g,'').length>=6)return;val=(val==='0'?'':val==='-0'?'-':val)+k;render()}}
+function doApply(){if(!op){say('Choisis d’abord + − × ou ÷','bad');shake();return}
+ const v=parseVal();if(v===null){say('Tape un nombre à appliquer.','bad');shake();return}
+ if(v==='z'){say('Une fraction ne peut pas avoir 0 en bas !','bad');shake();return}
+ if((op==='*'||op==='/')&&isX){say('On peut seulement multiplier ou diviser par un nombre, pas par x.','bad');shake();return}
+ if(op==='/'&&isZ(v)){say('On ne peut jamais diviser par 0 !','bad');shake();return}
+ if(op==='*'&&isZ(v)){say('Multiplier par 0 transforme tout en 0 = 0, et tu perds l’équation !','bad');shake();return}
+ if((op==='+'||op==='-')&&isZ(v)){say('Ajouter ou enlever 0 ne change rien.','bad');return}
+ const m={op,x:isX,v},[nl,nr]=apply1(L,R,m);
+ if(isZ(nl.x)&&isZ(nr.x)){say('Cela enlèverait x des deux côtés. Essaie autre chose.','bad');shake();return}
+ hist.push({L,R,eq:eqH(L,R),op:opText(m)});L=nl;R=nr;moves++;op='';val='';isX=false;
+ if(isSolved(L,R))win();else{say('Bien, l’équation est toujours en équilibre. Continue !','good');render()}}
+function win(){solved=true;clearInterval(timer);render();$('#cur').classList.add('win');const secs=(performance.now()-t0)/1000;
+ const st=moves<=par&&hints===0?3:moves<=par+1?2:1;stats.solved++;stats.stars+=st;if(st===3)stats.perfect++;store.set('stats',stats);showStats();
+ const sol=isZ(L.x)?L.c:R.c;
+ const check=(s=>{const v=add(mul(s.x,sol),s.c);return v});const lv=check(orig[0]),rv=check(orig[1]);
+ $('#ovstars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+ $('#ovs').innerHTML=`<b style="color:#fff;font-size:22px">x = ${fH(sol)}</b><br>${moves} coup${moves>1?'s':''} (minimum : ${par}) · ${secs.toFixed(1)} s${hints?` · ${hints} indice${hints>1?'s':''}`:''}`;
+ $('#ovcheck').innerHTML=`Vérification : remplace x par ${fH(sol)}<br><span style="color:var(--mute);font-weight:600">${eqH(...orig)}</span><br>${fH(lv)} = ${fH(rv)} ${eqF(lv,rv)?'✔':'✘'}`;
+ setTimeout(()=>$('#ov').classList.add('show'),500)}
+$$('#ops button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(solved)return;op=b.dataset.o;if((op==='*'||op==='/')&&isX)isX=false;render()}));
+$$('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();key(b.dataset.k)}));
+document.addEventListener('keydown',e=>{if(e.key==='Enter')key('apply');else if(e.key==='±')key('sign');else if(e.key==='Backspace')key('back');else if(/^[0-9x]$/.test(e.key))key(e.key);
+ else if('+-*/'.includes(e.key)&&e.key.length===1&&!solved){op=e.key;render()}});
+$$('#levels button').forEach(b=>b.onclick=()=>{level=+b.dataset.l;$$('#levels button').forEach(x=>x.classList.toggle('on',x===b));newEq()});
+$('#next').onclick=()=>{$('#ov').classList.remove('show');newEq()};
+$('#close').onclick=()=>{$('#ov').classList.remove('show');say('Résolu ! Appuie sur un niveau pour une nouvelle équation.','good')};
+$('#howbtn').onclick=()=>$('#helpov').classList.add('show');
+$('#helpok').onclick=()=>{$('#helpov').classList.remove('show');store.set('seenHelp',1)};
+if(!store.get('seenHelp',0))$('#helpov').classList.add('show');
+showStats();newEq();
+</script>
+</body>
+</html>

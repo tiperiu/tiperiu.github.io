@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Pilote de courbe f′ f″</title>
+<style>
+:root{--bg:#1f2430;--panel:#2a3142;--ink:#fff;--mute:#a9b0c2;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b;--accent:#4f7cff;--d1:#38bdf8;--d2:#f472b6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
+.app{max-width:560px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:40px}
+.lives{font-size:20px;letter-spacing:1px;min-width:78px}
+.score{text-align:center;line-height:1}
+.score b{font-size:26px;font-variant-numeric:tabular-nums}
+.score small{display:block;font-size:11px;color:var(--mute)}
+.info{font-size:12px;color:var(--mute);text-align:right;line-height:1.35;white-space:nowrap}
+.info b{color:#fff}
+.icon{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--warn);background:transparent;color:var(--warn);font-size:16px;font-weight:900;padding:0}
+.stage{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:14px;background:#161a23;margin:4px 0 8px}
+canvas{display:block;position:absolute;left:0;top:0;touch-action:none}
+.msg{min-height:22px;text-align:center;font-size:15px;font-weight:800;margin-bottom:6px}
+.msg.good{color:var(--good)}.msg.bad{color:#fca5a5}.msg.info{color:var(--warn)}
+.ansrow{display:grid;grid-template-columns:62px 1fr 1fr;gap:7px;align-items:center;margin-bottom:7px}
+.ansrow .lab{font-weight:900;font-size:20px;text-align:center;line-height:1.05}
+.ansrow .lab small{display:block;font-size:10px;color:var(--mute);font-weight:700}
+.r1 .lab{color:var(--d1)}.r2 .lab{color:var(--d2)}
+.ansrow button{border:0;border-radius:14px;height:min(15vw,64px);font-size:min(5.4vw,22px);font-weight:900;color:#fff;padding:0 4px;background:linear-gradient(180deg,#4b5468,#394052);box-shadow:0 4px 0 #262b38;line-height:1.05}
+.ansrow button small{display:block;font-size:min(3.2vw,12px);font-weight:700;opacity:.85}
+.ansrow button:active{transform:translateY(3px);box-shadow:none}
+.ansrow button.ok{background:linear-gradient(180deg,#22c55e,#169a47);box-shadow:0 4px 0 #0f6b31}
+.ansrow button.dim{opacity:.35}
+.ansrow button.no{animation:shake .3s;background:linear-gradient(180deg,#ef4444,#b91c1c);box-shadow:0 4px 0 #7f1d1d}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.overlay{position:fixed;inset:0;background:rgba(15,18,26,.94);display:none;align-items:flex-start;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px 16px;z-index:5;overflow-y:auto}
+.overlay.show{display:flex}
+#help{z-index:8}#pause{z-index:6}
+.card{background:var(--panel);border-radius:18px;padding:16px 14px;max-width:460px;width:100%;margin:auto 0}
+.card h1{margin:0 0 2px;text-align:center;font-size:28px}
+.card h1 span{color:var(--d1)}.card h1 em{color:var(--d2);font-style:normal}
+.card h2{margin:0 0 6px;text-align:center;font-size:24px}
+.card .lbl{color:var(--mute);font-size:13px;font-weight:700;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.5px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pick button{border:2px solid #3a4359;background:#1f2430;color:#fff;border-radius:12px;padding:8px 4px;font-size:15px;font-weight:800;line-height:1.2}
+.pick button small{display:block;color:var(--mute);font-size:11px;font-weight:600}
+.pick button.on{border-color:var(--warn);background:#3a3420}
+.big{width:100%;border:0;border-radius:14px;padding:15px;font-size:20px;font-weight:900;background:var(--good);color:#06240f;margin-top:14px;box-shadow:0 4px 0 #0f6b31}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.row2 button{border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;background:#3a4359;color:#fff}
+.bests{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:4px 10px;font-size:14px;margin-top:12px;text-align:right}
+.bests div:nth-child(4n+1){text-align:left;color:var(--mute)}
+.bests .h{color:var(--mute);font-size:12px}
+.over .bigscore{text-align:center;font-size:54px;font-weight:900;color:var(--warn);line-height:1.1}
+.over .stat{text-align:center;font-size:16px;color:var(--mute);line-height:1.6}
+.over .stat b{color:#fff}
+.help p{margin:7px 0;font-size:15px;line-height:1.45}
+.help .d1{color:var(--d1);font-weight:900}.help .d2{color:var(--d2);font-weight:900}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hud">
+    <div class="lives" id="lives">❤️❤️❤️</div>
+    <div class="score"><b id="score">0</b><small>points</small></div>
+    <div class="info" id="info"></div>
+    <button class="icon" id="pausebtn">❚❚</button>
+  </div>
+  <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+  <div class="msg" id="msg"></div>
+  <div class="ansrow r1"><div class="lab">f′<small>pente</small></div>
+    <button data-d="1" data-s="1">+ ↗<small>monte</small></button><button data-d="1" data-s="-1">− ↘<small>descend</small></button></div>
+  <div class="ansrow r2"><div class="lab">f″<small>courbure</small></div>
+    <button data-d="2" data-s="1">+ ∪<small>convexe</small></button><button data-d="2" data-s="-1">− ∩<small>concave</small></button></div>
+</div>
+
+<div class="overlay show" id="menu"><div class="card">
+  <h1>Pilote de courbe <span>f′</span> <em>f″</em></h1>
+  <div class="lbl">Niveau (sections par courbe)</div>
+  <div class="pick" id="levels"></div>
+  <div class="lbl">Accélérations</div>
+  <div class="pick" id="modes"></div>
+  <button class="big" id="startbtn">▶ Jouer</button>
+  <div class="row2"><button id="helpbtn">? Comment jouer</button><button id="demobtn">👀 Montre-moi une courbe</button></div>
+  <div class="bests" id="bests"></div>
+</div></div>
+
+<div class="overlay help" id="help"><div class="card"><h2>Comment jouer</h2>
+<p>Un point se déplace sur la courbe y = f(x), de gauche à droite. La courbe est découpée en <b>sections</b>. Dans chaque section, les signes de f′ et de f″ ne changent pas.</p>
+<p><span class="d1">f′ (dérivée première)</span>, c’est la pente.<br>
+<b>+</b> quand la courbe <b>monte</b> ↗ vers la droite, <b>−</b> quand elle <b>descend</b> ↘.</p>
+<p><span class="d2">f″ (dérivée seconde)</span> dit comment la courbe se courbe.<br>
+<b>+</b> quand elle est <b>convexe</b>, tournée vers le haut comme un bol ∪ (la pente augmente), <b>−</b> quand elle est <b>concave</b>, tournée vers le bas comme un dôme ∩ (la pente diminue).</p>
+<p>Avant que le point quitte la <b style="color:var(--warn)">section jaune</b>, touche le bon bouton <span class="d1">f′</span> <b>et</b> le bon bouton <span class="d2">f″</span>. Dès que les deux sont justes, tu peux déjà répondre pour la section suivante.</p>
+<p>✅ <b>Les deux justes :</b> des points. Plus tu réponds tôt, plus tu en gagnes.<br>
+❌ <b>Mauvaise touche :</b> le point accélère ⚡. Réessaie !<br>
+💥 <b>La section se termine avant ta réponse :</b> tu perds un ❤️. Tu en as 3.<br>
+🏁 Chaque nouvelle courbe va un peu plus vite que la précédente. Une courbe sans erreur donne un bonus.</p>
+<p>Le <b>niveau</b> choisit combien de sections a une courbe. Les <b>accélérations</b> choisissent de combien ça accélère après une mauvaise touche et après chaque courbe.</p>
+<button class="big" id="helpok">Compris !</button></div></div>
+
+<div class="overlay" id="pause"><div class="card" style="text-align:center">
+  <h2>Pause</h2>
+  <button class="big" id="resume">▶ Reprendre</button>
+  <div class="row2"><button id="restart">↻ Recommencer</button><button id="quit">☰ Menu</button></div>
+</div></div>
+
+<div class="overlay over" id="over"><div class="card">
+  <h2>Partie terminée</h2>
+  <div class="bigscore" id="ovscore">0</div>
+  <div class="stat" id="ovstat"></div>
+  <button class="big" id="again">↻ Rejouer</button>
+  <div class="row2"><button id="ovmenu">☰ Menu</button><button id="ovhelp">? Comment jouer</button></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// level: how many sections a curve has, the shortest section allowed (share of the width),
+// seconds for the first curve, points multiplier, and whether the tangent line is drawn as a hint
+const LV=[null,
+ {name:'Facile',  desc:'2–3 sections',sec:[2,3],minW:.22,T:14,mult:1,tangent:true},
+ {name:'Moyen',desc:'4–5 sections',sec:[4,5],minW:.13,T:21,mult:2,tangent:false},
+ {name:'Difficile',  desc:'6–8 sections',sec:[6,8],minW:.09,T:28,mult:3,tangent:false}];
+// speed-up modes: factor after a wrong tap, factor after each new curve, points multiplier
+const MODES={gentle:{name:'Doux',desc:'petites accélérations',pen:1.05,tri:1.04,mult:1},
+             normal:{name:'Normal',desc:'accélérations moyennes',pen:1.10,tri:1.08,mult:1.5},
+             wild:  {name:'Turbo',  desc:'grosses accélérations',   pen:1.20,tri:1.15,mult:2}};
+const store={get(k,v){try{const x=localStorage.getItem('curve_'+k);return x===null?v:JSON.parse(x)}catch(e){return v}},set(k,v){try{localStorage.setItem('curve_'+k,JSON.stringify(v))}catch(e){}}};
+let level=store.get('level',1),mode=store.get('mode','normal'),best=store.get('best',{});
+const rnd=(a,b)=>a+Math.random()*(b-a),irnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+// ---------- curves ----------
+// f(x) = a·(x − ½) + Σ A·sin(2πωx + φ) on 0 ≤ x ≤ 1, with exact derivatives
+function makeFn(p){const TAU=2*Math.PI;
+ return {p,
+  f:x=>p.a*(x-.5)+p.w.reduce((s,t)=>s+t.A*Math.sin(TAU*t.o*x+t.ph),0),
+  d1:x=>p.a+p.w.reduce((s,t)=>s+t.A*TAU*t.o*Math.cos(TAU*t.o*x+t.ph),0),
+  d2:x=>-p.w.reduce((s,t)=>s+t.A*(TAU*t.o)**2*Math.sin(TAU*t.o*x+t.ph),0)}}
+function zeros(g){const N=1500,out=[];let px=0,pv=g(0);
+ for(let i=1;i<=N;i++){const x=i/N,v=g(x);if(pv===0||(pv<0)!==(v<0)){let lo=px,hi=x;for(let k=0;k<40;k++){const m=(lo+hi)/2;((g(lo)<0)!==(g(m)<0))?hi=m:lo=m}const z=(lo+hi)/2;if(z>1e-6&&z<1-1e-6)out.push(z)}px=x;pv=v}return out}
+function sectionsOf(F){const b=[...zeros(F.d1),...zeros(F.d2)].sort((a,b)=>a-b);const cuts=[0];b.forEach(z=>{if(z-cuts[cuts.length-1]>1e-4)cuts.push(z)});cuts.push(1);
+ const S=[];for(let i=0;i<cuts.length-1;i++){const m=(cuts[i]+cuts[i+1])/2;S.push({x0:cuts[i],x1:cuts[i+1],s1:Math.sign(F.d1(m)),s2:Math.sign(F.d2(m)),st:'open',ok1:false,ok2:false})}
+ // neighbours with the same signs are one section
+ const M=[];S.forEach(s=>{const l=M[M.length-1];if(l&&l.s1===s.s1&&l.s2===s.s2)l.x1=s.x1;else M.push(s)});return M}
+function visible(F,s,span){const y0=F.f(s.x0),y1=F.f(s.x1);let sag=0;
+ for(let i=1;i<20;i++){const x=s.x0+(s.x1-s.x0)*i/20,chord=y0+(y1-y0)*i/20;sag=Math.max(sag,Math.abs(F.f(x)-chord))}
+ return Math.abs(y1-y0)/span>.05&&sag/span>.012}
+function genCurve(lv){const L=LV[lv];
+ for(let t=0;t<4000;t++){const k=lv===1?1:(Math.random()<.5?1:2),w=[];
+  const base=lv===1?rnd(.3,.8):lv===2?rnd(.7,1.4):rnd(1.2,2.1);
+  for(let i=0;i<k;i++)w.push({A:i?rnd(.15,.45):1,o:i?base*rnd(1.6,2.6):base,ph:rnd(0,2*Math.PI)});
+  const slopeMax=w[0].A*2*Math.PI*w[0].o,p={a:rnd(-1,1)*slopeMax*(Math.random()<.35?1.2:.7),w};
+  const F=makeFn(p),S=sectionsOf(F);
+  if(S.length<L.sec[0]||S.length>L.sec[1])continue;
+  if(S.some(s=>s.x1-s.x0<L.minW))continue;
+  let lo=1e9,hi=-1e9;for(let i=0;i<=300;i++){const y=F.f(i/300);lo=Math.min(lo,y);hi=Math.max(hi,y)}
+  // every section must visibly rise or fall and visibly bend, or its signs can't be read off the screen
+  if(!S.every(s=>visible(F,s,hi-lo)))continue;
+  return {F,S,lo,hi}}
+ const F=makeFn({a:0,w:[{A:1,o:.75,ph:0}]});return {F,S:sectionsOf(F),lo:-1,hi:1}}
+
+// ---------- state ----------
+let phase='menu',C=null,px=0,speed=1,score=0,lives=3,tries=0,solvedN=0,missedN=0,wrongN=0,wrongCurve=0,readyT=0,lastT=0,floats=[],flash=null,demo=false;
+const curveTime=()=>LV[level].T/speed;
+function hud(){$('#lives').textContent='❤️'.repeat(Math.max(0,lives))+'🖤'.repeat(Math.max(0,3-lives));$('#score').textContent=score;
+ $('#info').innerHTML=`<b>${LV[level].name}</b> · ${MODES[mode].name}<br>courbe <b>${tries}</b> · ⚡ <b>×${speed.toFixed(2)}</b>`}
+function say(t,c){$('#msg').innerHTML=t;$('#msg').className='msg '+(c||'')}
+function curSec(){return C?C.S.findIndex(s=>px>=s.x0&&px<s.x1):-1}
+function activeSec(){if(!C)return -1;const c=Math.max(0,curSec());for(let i=c;i<C.S.length;i++)if(C.S[i].st==='open')return i;return -1}
+function paintButtons(){const a=activeSec(),s=a>=0?C.S[a]:null;
+ $$('.ansrow button').forEach(b=>{const d=+b.dataset.d,v=+b.dataset.s;b.classList.remove('ok','dim');
+  if(s&&(d===1?s.ok1:s.ok2)){if((d===1?s.s1:s.s2)===v)b.classList.add('ok');else b.classList.add('dim')}})}
+function newCurve(){C=genCurve(level);px=0;tries++;wrongCurve=0;phase='ready';readyT=performance.now();hud();paintButtons();
+ say(tries===1?'Prêt…':`Courbe ${tries} · un peu plus vite !`,'info')}
+function startGame(){score=0;lives=3;tries=0;solvedN=0;missedN=0;wrongN=0;speed=1;demo=false;floats=[];
+ $$('.overlay').forEach(o=>o.classList.remove('show'));newCurve()}
+function press(d,v,btn){if(!(phase==='play'||phase==='ready')||demo)return;const a=activeSec();if(a<0)return;const s=C.S[a];
+ if(d===1?s.ok1:s.ok2)return;
+ if((d===1?s.s1:s.s2)===v){if(d===1)s.ok1=true;else s.ok2=true;try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+  if(s.ok1&&s.ok2){s.st='done';solvedN++;const left=Math.max(0,Math.min(1,(s.x1-Math.max(px,s.x0))/(s.x1-s.x0)));
+   const pts=Math.round(LV[level].mult*MODES[mode].mult*(10+10*left));score+=pts;floats.push({x:(s.x0+s.x1)/2,t:performance.now(),txt:'+'+pts,col:'#86efac'});
+   say(`✔ f′ ${s.s1>0?'+':'−'}, f″ ${s.s2>0?'+':'−'} : ${s.s1>0?'monte':'descend'}, ${s.s2>0?'convexe ∪':'concave ∩'}`,'good');hud()}
+  paintButtons()}
+ else{wrongN++;wrongCurve++;speed*=MODES[mode].pen;btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no');setTimeout(()=>btn.classList.remove('no'),320);
+  try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}floats.push({x:px,t:performance.now(),txt:'⚡ plus vite !',col:'#fca5a5'});
+  say(d===1?`✘ Regarde la pente : est-ce que la courbe ${v>0?'descend':'monte'} ici ?`:`✘ Regarde la courbure : est-ce ${v>0?'un dôme ∩':'un bol ∪'} ici ?`,'bad');hud()}}
+function missed(s){s.st='miss';missedN++;lives--;flash={t:performance.now(),x0:s.x0,x1:s.x1};hud();try{navigator.vibrate&&navigator.vibrate([100,50,100])}catch(e){}
+ say(`💥 Raté : cette section était f′ ${s.s1>0?'+':'−'}, f″ ${s.s2>0?'+':'−'}`,'bad');if(lives<=0){phase='over';setTimeout(gameOver,900)}}
+function finishCurve(){phase='between';const perfect=C.S.every(s=>s.st==='done')&&wrongCurve===0;
+ if(perfect){const b=Math.round(20*LV[level].mult*MODES[mode].mult);score+=b;say(`🏁 Courbe parfaite ! +${b} bonus`,'good');floats.push({x:.5,t:performance.now(),txt:'+'+b+' parfait !',col:'#fde047'})}
+ else say('🏁 Courbe terminée !','good');hud();speed*=MODES[mode].tri;setTimeout(()=>{if(phase==='between')newCurve()},1400)}
+function gameOver(){const k=level+'_'+mode,old=best[k]||0,nb=score>old;if(nb){best[k]=score;store.set('best',best)}
+ $('#ovscore').textContent=score;$('#ovstat').innerHTML=`${LV[level].name} · ${MODES[mode].name}<br>Courbes atteintes <b>${tries}</b> · sections justes <b>${solvedN}</b> · mauvaises touches <b>${wrongN}</b><br>vitesse max <b>×${speed.toFixed(2)}</b> · record <b>${Math.max(old,score)}</b>`+(nb&&score>0?'<br><b style="color:var(--good)">⭐ Nouveau record !</b>':'');
+ $('#over').classList.add('show')}
+
+// ---------- drawing ----------
+const cv=$('#cv'),ctx=cv.getContext('2d');let W=300,H=200,dpr=1;
+function resize(){const st=$('#stage');W=Math.max(200,st.clientWidth);H=Math.max(140,st.clientHeight);dpr=window.devicePixelRatio||1;cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+window.addEventListener('resize',resize);
+function draw(now){const c=ctx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);if(!C)return;
+ const m=16,top=30,X=x=>m+x*(W-2*m),span=(C.hi-C.lo)||1,Y=y=>H-m-((y-C.lo)/span)*(H-m-top);
+ const a=activeSec(),cs=curSec();
+ C.S.forEach((s,i)=>{const x0=X(s.x0),x1=X(s.x1);
+  c.fillStyle=s.st==='done'?'rgba(34,197,94,.16)':s.st==='miss'?'rgba(239,68,68,.18)':i===a?'rgba(245,158,11,.14)':(i%2?'rgba(255,255,255,.035)':'rgba(255,255,255,.065)');c.fillRect(x0,0,x1-x0,H);
+  if(i===a&&phase!=='menu'){c.strokeStyle='#f59e0b';c.lineWidth=2;c.setLineDash(i===cs?[]:[6,5]);c.strokeRect(x0+1,1,x1-x0-2,H-2);c.setLineDash([])}
+  if(s.st!=='open'){c.font='800 14px -apple-system,Arial';c.textAlign='center';c.fillStyle=s.st==='done'?'#86efac':'#fca5a5';
+   c.fillText(`${s.s1>0?'↗':'↘'} ${s.s2>0?'∪':'∩'}`,(x0+x1)/2,18)}
+  if(i>0){c.strokeStyle='rgba(255,255,255,.22)';c.setLineDash([3,5]);c.beginPath();c.moveTo(x0,24);c.lineTo(x0,H);c.stroke();c.setLineDash([])}});
+ if(flash&&now-flash.t<500){c.fillStyle=`rgba(239,68,68,${.4*(1-(now-flash.t)/500)})`;c.fillRect(X(flash.x0),0,X(flash.x1)-X(flash.x0),H)}
+ if(C.lo<0&&C.hi>0){c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1;c.beginPath();c.moveTo(m,Y(0));c.lineTo(W-m,Y(0));c.stroke()}
+ const path=(x0,x1)=>{c.beginPath();for(let i=0;i<=240;i++){const x=x0+(x1-x0)*i/240;i?c.lineTo(X(x),Y(C.F.f(x))):c.moveTo(X(x),Y(C.F.f(x)))}c.stroke()};
+ c.lineCap='round';c.lineJoin='round';c.strokeStyle='#e5e7eb';c.lineWidth=3.5;path(0,1);
+ if(px>0){c.strokeStyle='#4f7cff';c.lineWidth=4.5;path(0,px)}
+ const bx=X(px),by=Y(C.F.f(px));
+ if(LV[level].tangent||demo){const sl=C.F.d1(px)*(H-m-top)/span/(W-2*m),L=46/Math.sqrt(1+sl*sl);c.strokeStyle='rgba(56,189,248,.9)';c.lineWidth=2.5;c.beginPath();c.moveTo(bx-L,by+sl*L);c.lineTo(bx+L,by-sl*L);c.stroke()}
+ c.fillStyle='#f59e0b';c.beginPath();c.arc(bx,by,8,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();
+ floats=floats.filter(f=>now-f.t<900);floats.forEach(f=>{const t=(now-f.t)/900;c.globalAlpha=1-t;c.fillStyle=f.col;c.font='900 20px -apple-system,Arial';c.textAlign='center';c.fillText(f.txt,Math.min(W-75,Math.max(75,X(f.x))),H/2-t*40);c.globalAlpha=1});
+ if(phase==='ready'){const left=1.6-(now-readyT)/1000;c.fillStyle='rgba(15,18,26,.55)';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.font='900 46px -apple-system,Arial';c.textAlign='center';c.fillText(left>0?Math.ceil(left/0.55):'Partez !',W/2,H/2+14)}}
+function loop(now){const dt=lastT?Math.min(.05,(now-lastT)/1000):0;lastT=now;
+ if(phase==='ready'&&now-readyT>1600){phase='play';say('')}
+ if(phase==='play'){px+=dt/curveTime();
+  C.S.forEach(s=>{if(phase==='play'&&s.st==='open'&&px>=s.x1)missed(s)});
+  if(phase==='play'&&px>=1){px=1;finishCurve()}paintButtons()}
+ if(demo&&C&&phase==='demo'){px+=dt/8;if(px>=1)px=0;const s=C.S[curSec()];if(s)$$('.ansrow button').forEach(b=>{const ok=(+b.dataset.d===1?s.s1:s.s2)===+b.dataset.s;b.classList.toggle('ok',ok);b.classList.toggle('dim',!ok)});if(s)say(`👀 f′ ${s.s1>0?'+ ↗':'− ↘'} · f″ ${s.s2>0?'+ ∪':'− ∩'} · touche ❚❚ pour jouer`,'info')}
+ draw(now);requestAnimationFrame(loop)}
+
+// ---------- menu ----------
+function renderMenu(){$('#levels').innerHTML=[1,2,3].map(l=>`<button data-l="${l}" class="${l===level?'on':''}">${LV[l].name}<small>${LV[l].desc}</small></button>`).join('');
+ $('#modes').innerHTML=Object.keys(MODES).map(k=>`<button data-m="${k}" class="${k===mode?'on':''}">${MODES[k].name}<small>${MODES[k].desc}</small></button>`).join('');
+ $$('#levels button').forEach(b=>b.onclick=()=>{level=+b.dataset.l;store.set('level',level);renderMenu()});
+ $$('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;store.set('mode',mode);renderMenu()});
+ $('#bests').innerHTML='<div class="h">Record</div>'+Object.keys(MODES).map(k=>`<div class="h">${MODES[k].name}</div>`).join('')+[1,2,3].map(l=>`<div>${LV[l].name}</div>`+Object.keys(MODES).map(k=>`<div>${best[l+'_'+k]||'–'}</div>`).join('')).join('')}
+function toMenu(){phase='menu';demo=false;$$('.overlay').forEach(o=>o.classList.remove('show'));renderMenu();$('#menu').classList.add('show');C=genCurve(level);px=0;say('');hud()}
+let helpThen='';
+$('#startbtn').onclick=()=>{if(!store.get('seen',0)){store.set('seen',1);helpThen='start';$('#help').classList.add('show');return}startGame()};
+$('#helpbtn').onclick=$('#ovhelp').onclick=()=>{helpThen='';$('#help').classList.add('show')};
+$('#helpok').onclick=()=>{$('#help').classList.remove('show');if(helpThen==='start')startGame();helpThen=''};
+$('#demobtn').onclick=()=>{$('#menu').classList.remove('show');C=genCurve(level);px=0;demo=true;phase='demo';$('#resume').textContent='▶ Jouer pour de vrai';hud()};
+$('#pausebtn').onclick=()=>{if(phase==='play'||phase==='ready'){phase='paused';$('#resume').textContent='▶ Reprendre';$('#pause').classList.add('show')}else if(phase==='demo'){$('#pause').classList.add('show')}};
+$('#resume').onclick=()=>{$('#pause').classList.remove('show');if(demo){startGame();return}lastT=0;phase='play'};
+$('#restart').onclick=startGame;$('#quit').onclick=toMenu;$('#again').onclick=startGame;$('#ovmenu').onclick=toMenu;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(phase==='play'||phase==='ready')){phase='paused';$('#resume').textContent='▶ Reprendre';$('#pause').classList.add('show')}});
+$$('.ansrow button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();press(+b.dataset.d,+b.dataset.s,b)}));
+document.addEventListener('keydown',e=>{const k={ArrowUp:[1,1],ArrowDown:[1,-1],u:[2,1],n:[2,-1]}[e.key];if(k)press(k[0],k[1],$(`.ansrow button[data-d="${k[0]}"][data-s="${k[1]}"]`))});
+resize();toMenu();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
