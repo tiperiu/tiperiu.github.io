@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Puissances de dix</title>
+<style>
+:root{--bg:#1f2430;--panel:#2a3142;--ink:#fff;--mute:#a9b0c2;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b;--accent:#4f7cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
+.app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:0}
+h1 span{color:var(--warn)}
+.howbtn{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--warn);background:transparent;color:var(--warn);font-size:18px;font-weight:900;padding:0}
+.hud{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--mute);margin:8px 2px 0}
+.hud b{color:#fff;font-size:18px}
+.bar{height:12px;background:#161a23;border-radius:6px;overflow:hidden;margin:6px 0;position:relative}
+.bar>div{height:100%;width:100%;background:var(--good)}
+.bar.low>div{background:var(--bad)}
+.tleft{position:absolute;right:6px;top:0;font-size:10px;font-weight:800;color:#fff;line-height:12px}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:30px;position:relative}
+.digits{display:flex;gap:3px;justify-content:center}
+.dg{position:relative;width:min(9vw,48px);height:min(13.5vw,68px);display:flex;align-items:center;justify-content:center;font-size:min(8.4vw,44px);font-weight:900;font-variant-numeric:tabular-nums;border-radius:10px;background:var(--panel);color:#fff;transition:background .2s,color .2s}
+.dg.gap{margin-left:min(2vw,9px)}
+.dg.cur{background:#3a3420;color:var(--warn)}
+.dg.cur::after{content:"";position:absolute;left:4px;right:4px;bottom:5px;height:4px;border-radius:2px;background:var(--warn)}
+.dg.done{color:#1f2430}
+.dg.skip{color:#5b6478;background:#232837}
+.dg .tag{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:12px;font-weight:800;color:var(--mute)}
+.expr{min-height:76px;width:100%;background:#161a23;border-radius:14px;padding:10px 12px;font-size:min(5.6vw,24px);font-weight:800;line-height:1.5;text-align:center;font-variant-numeric:tabular-nums;word-spacing:2px}
+.expr .t{white-space:nowrap}
+.expr .q{color:var(--warn)}
+.expr .eq{color:var(--good)}
+.expr sup{font-size:.62em}
+.msg{min-height:44px;font-size:15px;font-weight:700;text-align:center;line-height:1.4}
+.msg.good{color:var(--good)}.msg.bad{color:#fca5a5}.msg.info{color:var(--mute)}
+.float{position:absolute;left:50%;top:6%;transform:translateX(-50%);font-size:30px;font-weight:900;pointer-events:none;white-space:nowrap;animation:up .9s forwards}
+@keyframes up{to{transform:translate(-50%,-50px);opacity:0}}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.pad button{border:0;border-radius:14px;height:min(14vw,60px);font-size:min(6.5vw,27px);font-weight:900;color:#fff;background:linear-gradient(180deg,#4f7cff,#3557d1);box-shadow:0 4px 0 #233a94;padding:0 2px;font-variant-numeric:tabular-nums}
+.pad.easy button{font-size:min(3.7vw,16px)}
+.pad button sup{font-size:.6em}
+.pad button:active{transform:translateY(3px);box-shadow:none}
+.pad button.no{background:linear-gradient(180deg,#ef4444,#b91c1c);box-shadow:0 4px 0 #7f1d1d;animation:shake .3s}
+.pad button.ok{background:linear-gradient(180deg,#22c55e,#169a47);box-shadow:0 4px 0 #0f6b31}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.overlay{position:fixed;inset:0;background:rgba(15,18,26,.93);display:none;align-items:center;justify-content:center;padding:14px;z-index:5;overflow:auto}
+.overlay.show{display:flex}
+#help{z-index:7}
+.card{background:var(--panel);border-radius:18px;padding:18px 14px;max-width:440px;width:100%;text-align:center;margin:auto 0}
+.card h2{margin:0 0 6px;font-size:26px}
+.card .sub{color:var(--mute);font-size:15px;line-height:1.55}
+.card .sub b{color:#fff}
+.card .bigscore{font-size:54px;font-weight:900;color:var(--warn);line-height:1.1}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.levels button{border:2px solid #3a4359;background:#1f2430;color:#fff;border-radius:12px;padding:8px 2px;font-size:15px;font-weight:800;line-height:1.2}
+.levels button small{display:block;color:var(--mute);font-size:11px;font-weight:600}
+.levels button.on{border-color:var(--warn);background:#3a3420}
+.btnfull{width:100%;border:0;border-radius:12px;padding:14px;font-size:18px;font-weight:900;background:var(--good);color:#06240f;margin-top:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.row button{border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;background:#3a4359;color:#fff}
+.help .card{text-align:left;font-size:15px;line-height:1.5}
+.help h2{text-align:center}
+.bests{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px;font-size:14px}
+.bests .h{color:var(--mute);font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>Puissances de <span>dix</span></h1><button class="howbtn" id="howbtn">?</button></header>
+  <div class="hud"><span>Score <b id="score">0</b></span><span>Nombres <b id="done">0</b></span><span>Record <b id="best">0</b></span></div>
+  <div class="bar" id="bar"><div id="barfill"></div><span class="tleft" id="tleft"></span></div>
+  <div class="main" id="main">
+    <div class="digits" id="digits"></div>
+    <div class="expr" id="expr"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="pad" id="pad"></div>
+</div>
+
+<div class="overlay show" id="start"><div class="card">
+  <h2>Puissances de <span style="color:var(--warn)">dix</span></h2>
+  <div class="sub">Décompose un grand nombre en morceaux :<br><b>76378 = 76 × 10³ + 37 × 10 + 8</b></div>
+  <div class="levels" id="levels"></div>
+  <button class="btnfull" id="go">▶ Jouer</button>
+  <div class="row" style="grid-template-columns:1fr"><button id="helpbtn">? Comment jouer</button></div>
+  <div class="bests" id="bests"></div>
+</div></div>
+
+<div class="overlay" id="over"><div class="card">
+  <h2>⏰ Temps écoulé !</h2><div class="bigscore" id="ovscore">0</div><div class="sub" id="ovsub"></div>
+  <button class="btnfull" id="again">↻ Rejouer</button>
+  <div class="row"><button id="tomenu">☰ Menu</button><button id="ovhelp">? Comment jouer</button></div>
+</div></div>
+
+<div class="overlay help" id="help"><div class="card"><h2>Comment jouer</h2>
+<p>Chaque chiffre d’un nombre vaut une <b>puissance de dix</b> : dans 76378, le 7 du début vaut 7 × 10000 = 7 × 10<sup>4</sup>, car 4 chiffres viennent après lui.</p>
+<p>Un groupe de chiffres marche de la même façon : dans 76378, le groupe <b>76</b> a 3 chiffres après lui, donc il vaut 76 × 1000 = 76 × 10<sup>3</sup>.</p>
+<p>Le chiffre ou le groupe <b style="color:var(--warn)">souligné</b> est celui à placer. Touche la puissance de dix qu’il vaut. <b>Astuce :</b> compte les chiffres à sa droite.</p>
+<p>La réponse s’écrit sous le nombre au fur et à mesure : <b>76 × 10³ + 37 × 10 + 8</b>. Les zéros sont sautés, car 0 × 10<sup>k</sup> n’ajoute rien.</p>
+<p>✅ <b>Juste :</b> des points, et un bonus quand le nombre entier est fini.<br>❌ <b>Faux :</b> tu perds <b>5 secondes</b>.</p>
+<p><b>Facile :</b> 6–7 chiffres, surtout un chiffre à la fois (parfois deux), les boutons montrent 100000, 10000, …<br><b>Moyen :</b> 7–8 chiffres, groupes de 1–2 chiffres, les boutons montrent 10<sup>5</sup>, 10<sup>4</sup>, …<br><b>Difficile :</b> 8 chiffres, groupes de 1–5 chiffres (comme 76378 × 10<sup>3</sup>), moins de temps.</p>
+<button class="btnfull" id="helpok">Compris !</button></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// digits: length of the number; gw: how often groups of 1, 2, 3, … digits are picked; minG: fewest pieces per number; time: seconds for the game; mult: points multiplier
+const LV=[null,
+ {name:'Facile',  desc:'surtout des chiffres seuls',digits:[6,7],gw:[3,1],minG:4,time:60,mult:1,words:true},
+ {name:'Moyen',desc:'groupes de 1–2',      digits:[7,8],gw:[1,1],minG:3,time:60,mult:2,words:false},
+ {name:'Difficile',  desc:'groupes de 1–5',      digits:[8,8],gw:[1,1,1.5,2.5,3],minG:2,time:45,mult:3,words:false}];
+const PENALTY=5,COLORS=['#4f7cff','#22c55e','#f59e0b','#a78bfa','#f472b6','#38bdf8','#fb923c'];
+const SUP=['⁰','¹','²','³','⁴','⁵','⁶','⁷'];
+const store={get(k,v){try{const x=localStorage.getItem('pow_'+k);return x===null?v:JSON.parse(x)}catch(e){return v}},set(k,v){try{localStorage.setItem('pow_'+k,JSON.stringify(v))}catch(e){}}};
+let level=store.get('level',1),best=store.get('best',{}),phase='menu',D=[],groups=[],gi=0,score=0,solved=0,wrongs=0,tLeft=0,lastT=0,lock=false;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const big=k=>String(10**k).replace(/\B(?=(\d{3})+(?!\d))/g,' ');   // 100 000 with thin spaces
+const powH=k=>k===0?'1':k===1?'10':`10<sup>${k}</sup>`;
+const powLabel=k=>LV[level].words?big(k):powH(k);
+// a new number and its groups; a group never starts with 0, and all-zero groups are skipped
+function pickSize(w){let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let k=0;k<w.length;k++){if((r-=w[k])<0)return k+1}return 1}
+function newNumber(){const L=LV[level],n=rnd(L.digits[0],L.digits[1]);
+ for(;;){D=[rnd(1,9)];for(let i=1;i<n;i++)D.push(Math.random()<.12?0:rnd(0,9));
+  groups=[];let i=0;while(i<n){if(D[i]===0){groups.push({a:i,b:i,skip:true});i++;continue}
+   let len=Math.min(pickSize(L.gw),n-i);groups.push({a:i,b:i+len-1,skip:false});i+=len}
+  // merge runs of zeros into one skipped block
+  const g2=[];groups.forEach(g=>{const l=g2[g2.length-1];if(g.skip&&l&&l.skip)l.b=g.b;else g2.push(g)});groups=g2;
+  if(groups.filter(g=>!g.skip).length>=L.minG)break}
+ groups.forEach(g=>{g.val=+D.slice(g.a,g.b+1).join('');g.pow=D.length-1-g.b});
+ gi=-1;nextGroup()}
+function nextGroup(){gi++;while(gi<groups.length&&groups[gi].skip)gi++;lock=false;render();if(gi>=groups.length)numberDone()}
+function render(){const cg=groups[gi];let h='';
+ groups.forEach((g,k)=>{for(let i=g.a;i<=g.b;i++){const done=k<gi&&!g.skip,cur=k===gi;
+  h+=`<div class="dg ${i===g.a&&k>0?'gap':''} ${cur?'cur':''} ${done?'done':''} ${g.skip&&k<gi?'skip':''}" style="${done?`background:${COLORS[k%COLORS.length]}`:''}">${D[i]}${done&&i===g.b&&!LV[level].words?`<span class="tag">${g.pow?'×10'+SUP[g.pow]:'×1'}</span>`:''}</div>`}});
+ $('#digits').innerHTML=h;
+ const terms=groups.filter((g,k)=>k<gi&&!g.skip).map(g=>`<span class="t">${g.pow?`${g.val} × ${LV[level].words?big(g.pow):powH(g.pow)}`:g.val}</span>`);
+ $('#expr').innerHTML=(terms.join(' + ')||'')+(gi<groups.length?`${terms.length?' + ':''}<span class="q t">${cg.val} × ?</span>`:` <span class="eq t">= ${D.join('')}</span>`);
+ $('#score').textContent=score;$('#done').textContent=solved;$('#best').textContent=best[level]||0}
+function floatTxt(t,col){const d=document.createElement('div');d.className='float';d.textContent=t;d.style.color=col;$('#main').appendChild(d);setTimeout(()=>d.remove(),900)}
+function press(k,btn){if(phase!=='play'||lock||gi>=groups.length)return;const g=groups[gi];
+ if(k===g.pow){const pts=LV[level].mult*10;score+=pts;floatTxt('+'+pts,'#86efac');btn.classList.add('ok');setTimeout(()=>btn.classList.remove('ok'),250);
+  say(`✔ ${g.val} × ${LV[level].words?big(k):powH(k)}${k?` (${g.pow} chiffre${g.pow===1?'':'s'} après)`:' (rien après)'}`,'good');
+  try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}nextGroup()}
+ else{wrongs++;tLeft-=PENALTY;bar();btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no');setTimeout(()=>btn.classList.remove('no'),320);
+  floatTxt(`−${PENALTY} s`,'#fca5a5');try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
+  say(`✘ Pas ${LV[level].words?big(k):powH(k)}. Compte les chiffres à droite de <b>${g.val}</b>.`,'bad');if(tLeft<=0)gameOver()}}
+function numberDone(){lock=true;solved++;const nG=groups.filter(g=>!g.skip).length,b=LV[level].mult*5*nG;score+=b;floatTxt(`+${b} nombre !`,'#fde047');
+ say(`🎉 ${D.join('')} terminé ! Bonus +${b}`,'good');render();setTimeout(()=>{if(phase==='play')newNumber()},1100)}
+function say(t,c){$('#msg').innerHTML=t;$('#msg').className='msg '+(c||'')}
+function bar(){const f=Math.max(0,tLeft/LV[level].time);$('#barfill').style.width=(f*100)+'%';$('#bar').classList.toggle('low',tLeft<=10);$('#tleft').textContent=Math.ceil(Math.max(0,tLeft))+' s'}
+function buildPad(){const ks=[7,6,5,4,3,2,1,0];$('#pad').className='pad'+(LV[level].words?' easy':'');
+ $('#pad').innerHTML=ks.map(k=>`<button data-k="${k}">${powLabel(k)}</button>`).join('');
+ $$('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();press(+b.dataset.k,b)}))}
+function startGame(){score=0;solved=0;wrongs=0;tLeft=LV[level].time;lastT=0;$$('.overlay').forEach(o=>o.classList.remove('show'));buildPad();phase='play';
+ say('Touche la puissance de dix de la partie <b style="color:var(--warn)">soulignée</b>','info');newNumber();bar()}
+function gameOver(){if(phase!=='play')return;phase='over';tLeft=0;bar();const old=best[level]||0,nb=score>old;if(nb){best[level]=score;store.set('best',best)}
+ $('#ovscore').textContent=score;$('#ovsub').innerHTML=`${LV[level].name}<br>Nombres terminés <b>${solved}</b> · mauvaises touches <b>${wrongs}</b> · record <b>${Math.max(old,score)}</b>${nb&&score>0?'<br><b style="color:var(--good)">⭐ Nouveau record !</b>':''}`;
+ $('#over').classList.add('show');render()}
+function loop(now){const dt=lastT?Math.min(.1,(now-lastT)/1000):0;lastT=now;if(phase==='play'){tLeft-=dt;bar();if(tLeft<=0)gameOver()}requestAnimationFrame(loop)}
+function menu(){phase='menu';$$('.overlay').forEach(o=>o.classList.remove('show'));
+ $('#levels').innerHTML=[1,2,3].map(l=>`<button data-l="${l}" class="${l===level?'on':''}">${LV[l].name}<small>${LV[l].desc}</small></button>`).join('');
+ $$('#levels button').forEach(b=>b.onclick=()=>{level=+b.dataset.l;store.set('level',level);menu()});
+ $('#bests').innerHTML=[1,2,3].map(l=>`<div><div class="h">${LV[l].name}</div><b>${best[l]||'–'}</b></div>`).join('');
+ buildPad();newNumber();tLeft=LV[level].time;bar();say('');$('#start').classList.add('show')}
+let helpReturn='';
+function showHelp(){helpReturn=phase;if(phase==='play')phase='paused';$('#help').classList.add('show')}
+$('#howbtn').onclick=showHelp;$('#helpbtn').onclick=showHelp;$('#ovhelp').onclick=showHelp;
+$('#helpok').onclick=()=>{$('#help').classList.remove('show');store.set('seen',1);if(helpReturn==='play'||helpReturn==='paused'&&phase==='paused'){phase='play';lastT=0}else if(helpReturn==='start')startGame()};
+$('#go').onclick=()=>{if(!store.get('seen',0)){helpReturn='start';$('#help').classList.add('show');return}startGame()};
+$('#again').onclick=startGame;$('#tomenu').onclick=menu;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play'){showHelp()}});
+document.addEventListener('keydown',e=>{if(/^[0-7]$/.test(e.key)){const b=$(`#pad button[data-k="${e.key}"]`);if(b)press(+e.key,b)}});
+menu();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
