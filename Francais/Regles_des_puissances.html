@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Règles des puissances</title>
+<style>
+:root{--bg:#1f2430;--panel:#2a3142;--ink:#fff;--mute:#a9b0c2;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b;--accent:#4f7cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
+.app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:0}
+h1 span{color:var(--warn)}
+.howbtn{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--warn);background:transparent;color:var(--warn);font-size:18px;font-weight:900;padding:0}
+.hud{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--mute);margin:8px 2px 0}
+.hud b{color:#fff;font-size:18px}
+.bar{height:12px;background:#161a23;border-radius:6px;overflow:hidden;margin:6px 0;position:relative}
+.bar>div{height:100%;width:100%;background:var(--good)}
+.bar.low>div{background:var(--bad)}
+.tleft{position:absolute;right:6px;top:0;font-size:10px;font-weight:800;color:#fff;line-height:12px}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;position:relative}
+.q{width:100%;background:var(--panel);border-radius:16px;padding:18px 8px;text-align:center;font-weight:900;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;line-height:1.3}
+.q sup{font-size:.6em;color:var(--warn)}
+.ans{min-width:60%;min-height:min(17vw,76px);display:flex;align-items:center;justify-content:center;background:#161a23;border-radius:16px;padding:6px 16px;font-size:min(10vw,44px);font-weight:900;font-variant-numeric:tabular-nums;border:2px solid #3a4359}
+.ans .eq{color:var(--mute);margin-right:10px}
+.ans .ph{color:#5b6478}
+.ans sup{font-size:.58em;color:var(--warn);min-width:.5em;display:inline-block;align-self:flex-start;margin-top:-.15em}
+.ans .cur{display:inline-block;width:3px;height:1em;background:var(--warn);margin-left:2px;vertical-align:-.1em;animation:blink 1s steps(1) infinite}
+.ans sup .cur{height:.9em}
+.ans.ok{border-color:var(--good);background:#143221}
+.ans.no{border-color:var(--bad);animation:shake .3s}
+@keyframes blink{50%{opacity:0}}
+.msg{min-height:44px;font-size:15px;font-weight:700;text-align:center;line-height:1.45}
+.msg sup{font-size:.7em}
+.msg.good{color:var(--good)}.msg.bad{color:#fca5a5}.msg.info{color:var(--mute)}
+.msg .rule{color:#d6dbe7;font-weight:600}
+.msg .rule b{color:var(--warn)}
+.float{position:absolute;left:50%;top:2%;transform:translateX(-50%);font-size:30px;font-weight:900;pointer-events:none;white-space:nowrap;animation:up .9s forwards}
+@keyframes up{to{transform:translate(-50%,-50px);opacity:0}}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,min(13vw,56px));gap:7px}
+.pad button{border:0;border-radius:14px;font-size:min(6.8vw,28px);font-weight:900;color:#fff;background:linear-gradient(180deg,#4f7cff,#3557d1);box-shadow:0 4px 0 #233a94;padding:0;font-variant-numeric:tabular-nums}
+.pad button:active{transform:translateY(3px);box-shadow:none}
+.pad .k0{grid-column:1/4}
+.pad .kpow{background:linear-gradient(180deg,#f59e0b,#c77a06);box-shadow:0 4px 0 #8a5404}
+.pad .kpow.used{opacity:.35}
+.pad .kdel{background:linear-gradient(180deg,#6b7280,#4b5263);box-shadow:0 4px 0 #343946}
+.pad .kok{grid-row:3/5;grid-column:4;background:linear-gradient(180deg,#22c55e,#169a47);box-shadow:0 4px 0 #0f6b31;font-size:min(8vw,34px)}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.overlay{position:fixed;inset:0;background:rgba(15,18,26,.93);display:none;align-items:center;justify-content:center;padding:14px;z-index:5;overflow:auto}
+.overlay.show{display:flex}
+#help{z-index:7}
+.card{background:var(--panel);border-radius:18px;padding:18px 14px;max-width:440px;width:100%;text-align:center;margin:auto 0}
+.card h2{margin:0 0 6px;font-size:26px}
+.card .sub{color:var(--mute);font-size:15px;line-height:1.55}
+.card .sub b{color:#fff}
+.card .bigscore{font-size:54px;font-weight:900;color:var(--warn);line-height:1.1}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.levels button{border:2px solid #3a4359;background:#1f2430;color:#fff;border-radius:12px;padding:8px 2px;font-size:15px;font-weight:800;line-height:1.2}
+.levels button small{display:block;color:var(--mute);font-size:11px;font-weight:600}
+.levels button.on{border-color:var(--warn);background:#3a3420}
+.btnfull{width:100%;border:0;border-radius:12px;padding:14px;font-size:18px;font-weight:900;background:var(--good);color:#06240f;margin-top:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.row button{border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;background:#3a4359;color:#fff}
+.help .card{text-align:left;font-size:15px;line-height:1.5}
+.help h2{text-align:center}
+.help .r{background:#1f2430;border-radius:10px;padding:6px 10px;margin:6px 0}
+.help .r i{color:var(--warn);font-style:normal;font-weight:800}
+.bests{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px;font-size:14px}
+.bests .h{color:var(--mute);font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>Règles des <span>puissances</span></h1><button class="howbtn" id="howbtn">?</button></header>
+  <div class="hud"><span>Score <b id="score">0</b></span><span>Résolus <b id="done">0</b></span><span>Record <b id="best">0</b></span></div>
+  <div class="bar" id="bar"><div id="barfill"></div><span class="tleft" id="tleft"></span></div>
+  <div class="main" id="main">
+    <div class="q" id="q"></div>
+    <div class="ans" id="ans"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="pad" id="pad">
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="del" class="kdel">⌫</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="pow" class="kpow">^</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="ok" class="kok">✓</button>
+    <button data-k="0" class="k0">0</button>
+  </div>
+</div>
+
+<div class="overlay show" id="start"><div class="card">
+  <h2>Règles des <span style="color:var(--warn)">puissances</span></h2>
+  <div class="sub">Écris la réponse comme une seule puissance :<br><b>2³ × 2⁵ = 2⁸ &nbsp; (2³)² = 2⁶ &nbsp; 2⁴ × 5⁴ = 10⁴</b></div>
+  <div class="levels" id="levels"></div>
+  <button class="btnfull" id="go">▶ Jouer</button>
+  <div class="row" style="grid-template-columns:1fr"><button id="helpbtn">? Comment jouer</button></div>
+  <div class="bests" id="bests"></div>
+</div></div>
+
+<div class="overlay" id="over"><div class="card">
+  <h2>⏰ Temps écoulé !</h2><div class="bigscore" id="ovscore">0</div><div class="sub" id="ovsub"></div>
+  <button class="btnfull" id="again">↻ Rejouer</button>
+  <div class="row"><button id="tomenu">☰ Menu</button><button id="ovhelp">? Comment jouer</button></div>
+</div></div>
+
+<div class="overlay help" id="help"><div class="card"><h2>Comment jouer</h2>
+<p>Transforme toute la formule en <b>une seule puissance</b>, comme 2<sup>8</sup>. Tape la base, touche <b style="color:var(--warn)">^</b>, tape l’exposant, puis touche <b style="color:var(--good)">✓</b>.<br>Exemple : pour 2<sup>19</sup>, touche <b>2 ^ 1 9 ✓</b>.</p>
+<div class="r"><i>Même base, on multiplie → on additionne les exposants</i><br>2<sup>3</sup> × 2<sup>5</sup> = 2<sup>3+5</sup> = 2<sup>8</sup></div>
+<div class="r"><i>Puissance d’une puissance → on multiplie les exposants</i><br>(2<sup>3</sup>)<sup>2</sup> = 2<sup>3×2</sup> = 2<sup>6</sup></div>
+<div class="r"><i>Même exposant → on multiplie les bases</i><br>2<sup>4</sup> × 5<sup>4</sup> = (2×5)<sup>4</sup> = 10<sup>4</sup></div>
+<div class="r"><i>Même base, on divise → on soustrait les exposants</i> (Moyen, Difficile)<br>3<sup>9</sup> ÷ 3<sup>4</sup> = 3<sup>9−4</sup> = 3<sup>5</sup></div>
+<div class="r"><i>Réécrire une base</i> (Difficile)<br>4 = 2<sup>2</sup>, donc 2<sup>5</sup> × 4<sup>3</sup> = 2<sup>5</sup> × 2<sup>6</sup> = 2<sup>11</sup></div>
+<p>Toute puissance correcte compte : 4<sup>4</sup> est aussi juste pour 2<sup>8</sup>.</p>
+<p>✅ <b>Juste :</b> des points, plus un bonus si tu es rapide.<br>❌ <b>Faux :</b> tu perds <b>5 secondes</b>. Après 2 essais faux, la réponse est montrée et tu passes à la suivante.</p>
+<p><b>Facile :</b> une règle, ou deux règles ensemble ; pas de division.<br><b>Moyen :</b> trois morceaux, ou deux règles ensemble, et la division.<br><b>Difficile :</b> un mélange de toutes les règles, et des bases à réécrire comme 4 = 2², 9 = 3².</p>
+<button class="btnfull" id="helpok">Compris !</button></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// ---------- problem generators ----------
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const P=(b,e)=>`${b}<sup>${e}</sup>`;          // b^e
+const PP=(inner,e)=>`(${inner})<sup>${e}</sup>`; // (inner)^e
+const X=' × ',DV=' ÷ ';
+// two different bases from lo..hi whose product is at most max
+function pair(lo,hi,max){for(;;){const a=R(lo,hi),b=R(lo,hi);if(a!==b&&a*b<=max)return a<b?[a,b]:[b,a]}}
+function triple(lo,hi,max){for(;;){const t=[R(lo,hi),R(lo,hi),R(lo,hi)];if(new Set(t).size===3&&t[0]*t[1]*t[2]<=max)return t.sort((x,y)=>x-y)}}
+const RULE={add:'même base → on <b>additionne</b> les exposants',mul:'puissance d’une puissance → on <b>multiplie</b> les exposants',
+ base:'même exposant → on <b>multiplie les bases</b>',sub:'division, même base → on <b>soustrait</b> les exposants'};
+const G={
+ // ---- Easy: one rule, two pieces
+ e_add(){const a=R(2,9),m=R(2,9),n=R(2,9);return{q:P(a,m)+X+P(a,n),b:a,e:m+n,why:`${RULE.add} : ${m} + ${n} = ${m+n}`}},
+ e_pow(){const a=R(2,9),m=R(2,5),n=R(2,4);return{q:PP(P(a,m),n),b:a,e:m*n,why:`${RULE.mul} : ${m} × ${n} = ${m*n}`}},
+ e_base(){const [a,b]=pair(2,9,40),n=R(2,6);return{q:P(a,n)+X+P(b,n),b:a*b,e:n,why:`${RULE.base} : ${a} × ${b} = ${a*b}`}},
+ e_base3(){const [a,b,c]=triple(2,5,40),n=R(2,4);return{q:[P(a,n),P(b,n),P(c,n)].join(X),b:a*b*c,e:n,why:`${RULE.base} : ${a} × ${b} × ${c} = ${a*b*c}`}},
+ e_addpow(){const a=R(2,9),m=R(2,5),n=R(2,5),k=R(2,3);return{q:PP(P(a,m)+X+P(a,n),k),b:a,e:(m+n)*k,why:`dedans : ${m} + ${n} = ${m+n}, puis ${RULE.mul} : ${m+n} × ${k} = ${(m+n)*k}`}},
+ // ---- Medium: three pieces, or two rules
+ m_add3(){const a=R(2,9),m=R(2,9),n=R(2,9),k=R(2,9);return{q:P(a,m)+X+P(a,n)+X+P(a,k),b:a,e:m+n+k,why:`${RULE.add} : ${m} + ${n} + ${k} = ${m+n+k}`}},
+ m_powadd(){const a=R(2,9),m=R(2,5),n=R(2,4),k=R(2,9),t=[PP(P(a,m),n),P(a,k)];if(Math.random()<.5)t.reverse();
+  return{q:t.join(X),b:a,e:m*n+k,why:`(${P(a,m)})<sup>${n}</sup> = ${P(a,m*n)}, puis on additionne : ${m*n} + ${k} = ${m*n+k}`}},
+ m_base3(){const [a,b,c]=triple(2,7,60),n=R(2,5);return{q:[P(a,n),P(b,n),P(c,n)].join(X),b:a*b*c,e:n,why:`${RULE.base} : ${a} × ${b} × ${c} = ${a*b*c}`}},
+ m_sub(){const a=R(2,9),m=R(6,15),n=R(2,m-2);return{q:P(a,m)+DV+P(a,n),b:a,e:m-n,why:`${RULE.sub} : ${m} − ${n} = ${m-n}`}},
+ m_addsub(){const a=R(2,9);let m,n,k;do{m=R(3,9);n=R(3,9);k=R(2,9)}while(m+n-k<2||k>=m+n);
+  return{q:P(a,m)+X+P(a,n)+DV+P(a,k),b:a,e:m+n-k,why:`on additionne, puis on soustrait : ${m} + ${n} − ${k} = ${m+n-k}`}},
+ m_powbase(){const [a,b]=pair(2,9,40),m=R(2,3),n=R(2,3),t=[PP(P(a,m),n),P(b,m*n)];if(Math.random()<.5)t.reverse();
+  return{q:t.join(X),b:a*b,e:m*n,why:`(${P(a,m)})<sup>${n}</sup> = ${P(a,m*n)}, puis même exposant : ${a} × ${b} = ${a*b}`}},
+ // ---- Hard: combinations
+ h_mix(){const a=R(2,7),m=R(2,9),n=R(2,9),p=R(2,4),q=R(2,4),t=shuffle([P(a,m),P(a,n),PP(P(a,p),q)]);
+  return{q:t.join(X),b:a,e:m+n+p*q,why:`(${P(a,p)})<sup>${q}</sup> = ${P(a,p*q)}, puis on additionne : ${m} + ${n} + ${p*q} = ${m+n+p*q}`}},
+ h_base3(){let a,b,c;do{[a,b]=pair(2,6,30);c=Math.random()<.5?a*b:R(2,9)}while(c===a||c===b||a*b*c>300);const n=R(2,4),t=shuffle([a,b,c]);
+  return{q:t.map(x=>P(x,n)).join(X),b:a*b*c,e:n,why:`${RULE.base} : ${t.join(' × ')} = ${a*b*c}`}},
+ h_powpow(){const [a,b]=pair(2,9,40),E=pick([6,8,12]),F={6:[[2,3],[3,2]],8:[[2,4],[4,2]],12:[[2,6],[3,4],[4,3],[6,2]]}[E];
+  let f1,f2;do{f1=pick(F);f2=pick(F)}while(f1===f2);
+  return{q:PP(P(a,f1[0]),f1[1])+X+PP(P(b,f2[0]),f2[1]),b:a*b,e:E,why:`les deux sont à la puissance ${E} (${f1[0]}×${f1[1]} et ${f2[0]}×${f2[1]}), donc on multiplie les bases : ${a} × ${b} = ${a*b}`}},
+ h_rewrite(){const p=pick([2,2,2,3,3,5]),opts={2:[2,3,4],3:[2,3],5:[2]}[p],k=pick(opts),qb=p**k,m=R(2,9),n=R(2,p===2?4:3);
+  const t=[P(p,m),P(qb,n)];if(Math.random()<.5)t.reverse();
+  return{q:t.join(X),b:p,e:m+k*n,why:`${qb} = ${P(p,k)}, donc ${P(qb,n)} = ${P(p,k*n)} ; puis on additionne : ${m} + ${k*n} = ${m+k*n}`}},
+ h_powsub(){const a=R(2,9),m=R(2,5),n=R(2,4);let k,j;do{k=R(2,9);j=R(2,9)}while(m*n-k+j<2||k>=m*n);
+  return{q:PP(P(a,m),n)+DV+P(a,k)+X+P(a,j),b:a,e:m*n-k+j,why:`(${P(a,m)})<sup>${n}</sup> = ${P(a,m*n)}, puis ${m*n} − ${k} + ${j} = ${m*n-k+j}`}},
+ h_prodpow(){const [a,b]=pair(2,9,40),m=R(2,4),n=R(2,3);return{q:PP(P(a,m)+X+P(b,m),n),b:a*b,e:m*n,why:`dedans : ${a} × ${b} = ${a*b}, donc (${P(a*b,m)})<sup>${n}</sup> = ${P(a*b,m*n)}`}},
+ h_div(){let x,c,a,b;for(;;){x=R(2,9);c=R(2,9);const pr=x*c,ds=[];for(let d=2;d*d<=pr;d++)if(pr%d===0)ds.push(d);
+   const ok=ds.filter(d=>d!==c&&pr/d!==c&&d!==pr/d);if(ok.length&&c!==x){a=pick(ok);b=pr/a;break}}
+  const n=R(2,5);return{q:P(a,n)+X+P(b,n)+DV+P(c,n),b:x,e:n,why:`même exposant : ${a} × ${b} ÷ ${c} = ${x}`}}
+};
+const POOL={1:['e_add','e_pow','e_base','e_add','e_pow','e_base','m_add3','m_powadd','m_powbase','e_base3','e_addpow'],
+ 2:['m_add3','m_powadd','m_base3','m_sub','m_addsub','m_powbase','e_pow','e_base'],
+ 3:['h_mix','h_base3','h_powpow','h_rewrite','h_powsub','h_prodpow','h_div','m_powbase','m_addsub']};
+let lastGen='';
+function genProblem(level){let k;do{k=pick(POOL[level])}while(k===lastGen);lastGen=k;const p=G[k]();p.kind=k;return p}
+// is base^exp equal to the answer?  (BigInt, so big numbers are exact)
+function sameValue(b1,e1,b2,e2){try{return BigInt(b1)**BigInt(e1)===BigInt(b2)**BigInt(e2)}catch(e){return false}}
+
+// time: seconds for the game; mult: points multiplier; fast: seconds for the speed bonus
+const LV=[null,
+ {name:'Facile',  desc:'une ou deux règles',time:90,mult:1,fast:8},
+ {name:'Moyen',desc:'deux règles, ÷',  time:90,mult:2,fast:9},
+ {name:'Difficile',  desc:'règles mélangées',   time:90,mult:3,fast:12}];
+const PENALTY=5,MAXB=5,MAXE=3;
+const store={get(k,v){try{const x=localStorage.getItem('pwr_'+k);return x===null?v:JSON.parse(x)}catch(e){return v}},set(k,v){try{localStorage.setItem('pwr_'+k,JSON.stringify(v))}catch(e){}}};
+let level=store.get('level',1),best=store.get('best',{}),phase='menu',prob=null,base='',ex='',powMode=false,tries=0,qStart=0,score=0,solved=0,wrongs=0,tLeft=0,lastT=0,lock=false;
+function fitQ(){const q=$('#q');let f=Math.min(window.innerWidth*0.095,44);q.style.fontSize=f+'px';
+ while(q.scrollWidth>q.clientWidth&&f>12){f-=1;q.style.fontSize=f+'px'}}
+let pid=0;
+function later(ms){const id=pid;setTimeout(()=>{if(phase==='play'&&pid===id)newProblem()},ms)}
+function newProblem(){pid++;prob=genProblem(level);base='';ex='';powMode=false;tries=0;lock=false;qStart=performance.now();
+ $('#q').innerHTML=prob.q+' <span style="color:var(--mute)">=</span> <span style="color:var(--warn)">?</span>';fitQ();
+ $('#ans').className='ans';renderAns()}
+function renderAns(){const cur=lock?'':'<span class="cur"></span>';let h='<span class="eq">=</span>';
+ if(!base&&!powMode)h+='<span class="ph">?</span>'+cur;
+ else{h+=base;if(powMode)h+=`<sup>${ex}${cur}</sup>`;else h+=cur}
+ $('#ans').innerHTML=h;$('.kpow').classList.toggle('used',powMode);
+ $('#score').textContent=score;$('#done').textContent=solved;$('#best').textContent=best[level]||0}
+function floatTxt(t,col){const d=document.createElement('div');d.className='float';d.textContent=t;d.style.color=col;$('#main').appendChild(d);setTimeout(()=>d.remove(),900)}
+function say(t,c){$('#msg').innerHTML=t;$('#msg').className='msg '+(c||'')}
+const pw=(b,e)=>`${b}<sup>${e}</sup>`;
+function press(k){if(phase!=='play'||lock)return;
+ if(k==='del'){if(powMode){if(ex)ex=ex.slice(0,-1);else powMode=false}else base=base.slice(0,-1)}
+ else if(k==='pow'){if(base&&!powMode)powMode=true}
+ else if(k==='ok'){check();return}
+ else{if(powMode){if(ex.length<MAXE&&!(ex===''&&k==='0'))ex+=k}else if(base.length<MAXB&&!(base===''&&k==='0'))base+=k}
+ renderAns()}
+function check(){
+ if(!base){say('Tape d’abord la base, puis <b style="color:var(--warn)">^</b> et l’exposant.','info');return}
+ if(!powMode||!ex){say(`Écris-la comme une puissance : touche <b style="color:var(--warn)">^</b> et tape l’exposant.`,'info');return}
+ const b=+base,e=+ex,ab=prob.b,ae=prob.e;
+ if(e>=2&&b>=2&&sameValue(b,e,ab,ae)){lock=true;solved++;
+  const L=LV[level],t=(performance.now()-qStart)/1000,fast=t<=L.fast,pts=L.mult*10+(fast?L.mult*5:0);score+=pts;
+  floatTxt(fast?`+${pts} rapide !`:`+${pts}`,fast?'#fde047':'#86efac');$('#ans').className='ans ok';
+  const alt=(b!==ab||e!==ae)?` = ${pw(ab,ae)} aussi`:'';
+  say(`✔ ${pw(b,e)}${alt}<br><span class="rule">${prob.why}</span>`,'good');
+  try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}renderAns();later(1500)}
+ else{wrongs++;tries++;tLeft-=PENALTY;bar();floatTxt(`−${PENALTY} s`,'#fca5a5');try{navigator.vibrate&&navigator.vibrate(80)}catch(x){}
+  const a=$('#ans');a.className='ans';void a.offsetWidth;a.className='ans no';
+  if(tLeft<=0){gameOver();return}
+  if(tries>=2){lock=true;renderAns();say(`✘ La réponse était <b>${pw(ab,ae)}</b><br><span class="rule">${prob.why}</span>`,'bad');
+   later(2600)}
+  else{say(`✘ Pas ${pw(b,e)}. Essaie encore !`,'bad');base='';ex='';powMode=false;setTimeout(renderAns,300)}}}
+function bar(){const f=Math.max(0,tLeft/LV[level].time);$('#barfill').style.width=(f*100)+'%';$('#bar').classList.toggle('low',tLeft<=10);$('#tleft').textContent=Math.ceil(Math.max(0,tLeft))+' s'}
+function startGame(){score=0;solved=0;wrongs=0;tLeft=LV[level].time;lastT=0;$$('.overlay').forEach(o=>o.classList.remove('show'));phase='play';
+ say('Tape la réponse sous la forme <b>base ^ exposant</b>','info');newProblem();bar()}
+function gameOver(){if(phase!=='play')return;phase='over';tLeft=0;bar();const old=best[level]||0,nb=score>old;if(nb){best[level]=score;store.set('best',best)}
+ $('#ovscore').textContent=score;$('#ovsub').innerHTML=`${LV[level].name}<br>Résolus <b>${solved}</b> · essais faux <b>${wrongs}</b> · record <b>${Math.max(old,score)}</b>${nb&&score>0?'<br><b style="color:var(--good)">⭐ Nouveau record !</b>':''}`;
+ $('#over').classList.add('show');renderAns()}
+function loop(now){const dt=lastT?Math.min(.1,(now-lastT)/1000):0;lastT=now;if(phase==='play'){tLeft-=dt;bar();if(tLeft<=0)gameOver()}requestAnimationFrame(loop)}
+function menu(){phase='menu';$$('.overlay').forEach(o=>o.classList.remove('show'));
+ $('#levels').innerHTML=[1,2,3].map(l=>`<button data-l="${l}" class="${l===level?'on':''}">${LV[l].name}<small>${LV[l].desc}</small></button>`).join('');
+ $$('#levels button').forEach(b=>b.onclick=()=>{level=+b.dataset.l;store.set('level',level);menu()});
+ $('#bests').innerHTML=[1,2,3].map(l=>`<div><div class="h">${LV[l].name}</div><b>${best[l]||'–'}</b></div>`).join('');
+ newProblem();tLeft=LV[level].time;bar();say('');$('#start').classList.add('show')}
+$$('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();press(b.dataset.k)}));
+let helpReturn='';
+function showHelp(){helpReturn=phase;if(phase==='play')phase='paused';$('#help').classList.add('show')}
+$('#howbtn').onclick=showHelp;$('#helpbtn').onclick=showHelp;$('#ovhelp').onclick=showHelp;
+$('#helpok').onclick=()=>{$('#help').classList.remove('show');store.set('seen',1);if(helpReturn==='play'||helpReturn==='paused'&&phase==='paused'){phase='play';lastT=0}else if(helpReturn==='start')startGame()};
+$('#go').onclick=()=>{if(!store.get('seen',0)){helpReturn='start';$('#help').classList.add('show');return}startGame()};
+$('#again').onclick=startGame;$('#tomenu').onclick=menu;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play'){showHelp()}});
+document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='^')press('pow');else if(e.key==='Backspace')press('del');else if(e.key==='Enter')press('ok')});
+window.addEventListener('resize',fitQ);
+menu();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

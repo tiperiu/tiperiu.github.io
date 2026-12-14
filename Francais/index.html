@@ -15,8 +15,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;min
 h1{font-size:20px;margin:0}
 h1 span{color:var(--warn)}
 .count{font-size:12px;color:var(--mute);text-align:right;line-height:1.3}
-.switch{display:flex;gap:2px;background:#161a23;border-radius:12px;padding:3px;margin:6px 0 8px}
-.switch button{flex:1 1 auto;white-space:nowrap;border:0;border-radius:10px;padding:8px 3px;font-size:min(2.95vw,12.5px);font-weight:800;background:transparent;color:var(--mute)}
+.switch{display:flex;flex-wrap:wrap;gap:2px;background:#161a23;border-radius:12px;padding:3px;margin:6px 0 8px}
+.switch button{flex:1 1 22%;white-space:nowrap;border:0;border-radius:10px;padding:8px 3px;font-size:min(3.5vw,14px);font-weight:800;background:transparent;color:var(--mute)}
 .switch button.on{background:var(--accent);color:#fff}
 .list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -45,6 +45,7 @@ h1 span{color:var(--warn)}
     <button data-f="fact">Facteurs</button>
     <button data-f="frac">Fractions</button>
     <button data-f="eq">Équations</button>
+    <button data-f="count">Comptage</button>
     <button data-f="calc">Calcul</button>
   </div>
   <div class="list" id="list"></div>
@@ -57,6 +58,7 @@ const GAMES=[
  {s:'mult',file:'Hexa_Balle.html',icon:'⬡',big:1,title:'Hexa Balle ×',desc:'Bats la balle jusqu’au côté vert.',c:['#22c55e','#169a47','#0f6b31']},
  {s:'mult',file:'Hexa_Facteurs.html',icon:'⬡',big:1,title:'Hexa Facteurs ÷',desc:'42 = ? × ? Bats la balle.',c:['#818cf8','#6366f1','#3730a3']},
  {s:'mult',file:'Puissances_de_dix.html',icon:'10ⁿ',title:'Puissances de dix',desc:'76378 = 76 × 10³ + 37 × 10 + 8',c:['#f472b6','#e11d48','#881337']},
+ {s:'mult',file:'Regles_des_puissances.html',icon:'aᵇ',title:'Règles des puissances',desc:'2³ × 2⁵ = 2⁸ · (2³)² = 2⁶ · 2⁴ × 5⁴ = 10⁴',c:['#fbbf24','#d97706','#78350f']},
  {s:'fact',file:'Course_aux_facteurs.html',icon:'2·3·5',title:'Course aux facteurs',desc:'Décompose en nombres premiers.',c:['#4f7cff','#3557d1','#233a94']},
  {s:'fact',file:'Divisible.html',icon:'÷ ?',title:'Divisible ?',desc:'Par 2, 3, 4, 5, 6 ou 9 ?',c:['#38bdf8','#0b8fc7','#075b80']},
  {s:'fact',file:'PGCD_PPCM.html',icon:'PGCD',title:'PGCD et PPCM',desc:'Avec les facteurs premiers.',c:['#a78bfa','#7c5ce0','#4c35a8']},
@@ -65,8 +67,9 @@ const GAMES=[
  {s:'eq',file:'Equilibre_l_equation.html',icon:'x = ?',title:'Équilibre l’équation',desc:'Même coup des deux côtés.',c:['#facc15','#d4a90a','#8a6d05'],dark:1},
  {s:'eq',file:'Deux_equations.html',icon:'x, y',title:'Deux équations',desc:'Élimination ou substitution.',c:['#2dd4bf','#0d9488','#115e59']},
  {s:'eq',file:'Trois_equations.html',icon:'x y z',title:'Trois équations',desc:'Trouve x, y et z.',c:['#fb7185','#e11d48','#9f1239']},
+ {s:'count',file:'Groupes_et_rangees.html',icon:'🤚',big:1,title:'Groupes et rangées',desc:'De combien de façons prendre des boules dans un sac ?',c:['#34d399','#059669','#065f46']},
  {s:'calc',file:'Pilote_de_courbe.html',icon:'f′ f″',title:'Pilote de courbe',desc:'Signes de f′ et f″ le long d’une courbe.',c:['#38bdf8','#7c3aed','#4c1d95']}];
-const SECT={mult:'× Multiplication',fact:'Facteurs et divisibilité',frac:'Fractions',eq:'Équations',calc:'Calcul différentiel'};
+const SECT={mult:'× Multiplication',fact:'Facteurs et divisibilité',frac:'Fractions',eq:'Équations',count:'Dénombrement',calc:'Calcul différentiel'};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let filter='all';try{filter=localStorage.getItem('hub_filter')||'all'}catch(e){}
 function tile(g,wide){return `<a class="tile${wide?' wide':''}" href="${g.file}" style="--c1:${g.c[0]};--c2:${g.c[1]};--c3:${g.c[2]}${g.dark?';color:#1f2430':''}">

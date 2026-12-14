@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Groups & Rows</title>
+<style>
+:root{--bg:#1f2430;--panel:#2a3142;--ink:#fff;--mute:#a9b0c2;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b;--accent:#4f7cff;--grp:#2dd4bf;--row:#c4b5fd}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
+.app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:0}
+h1 span{color:var(--warn)}
+.howbtn{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--warn);background:transparent;color:var(--warn);font-size:18px;font-weight:900;padding:0}
+.hud{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--mute);margin:8px 2px 0}
+.hud b{color:#fff;font-size:18px}
+.bar{height:12px;background:#161a23;border-radius:6px;overflow:hidden;margin:6px 0;position:relative}
+.bar>div{height:100%;width:100%;background:var(--good)}
+.bar.low>div{background:var(--bad)}
+.tleft{position:absolute;right:6px;top:0;font-size:10px;font-weight:800;color:#fff;line-height:12px}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;gap:6px;position:relative}
+.qtext{width:100%;background:var(--panel);border-radius:14px;padding:9px 12px;font-size:min(4.3vw,18px);font-weight:600;line-height:1.4;text-align:center}
+.qtext b{font-weight:900}
+.gw{color:var(--grp);font-weight:900}.rw{color:var(--row);font-weight:900}
+.cb{color:#60a5fa}.cr{color:#f87171}
+.scene{display:flex;align-items:flex-start;justify-content:center;gap:4px;width:100%}
+.bagbox{display:flex;flex-direction:column;align-items:center;width:min(38vw,160px)}
+.scene.one .bagbox{width:min(46vw,190px)}
+.bagbox svg{width:100%;height:auto;display:block}
+.join{align-self:center;margin-top:-30px;font-size:min(5vw,22px);font-weight:900;color:var(--warn);padding:0 2px}
+.pick{display:flex;align-items:center;gap:3px;margin-top:2px}
+.pick .ico{font-size:min(5.4vw,24px)}
+.slot{width:min(6.8vw,28px);height:min(6.8vw,28px);display:inline-flex;align-items:center;justify-content:center;font-size:min(3.6vw,15px);font-weight:900;color:#1f2430}
+.pick.g .slot{border-radius:50%;border:2.5px dashed var(--grp)}
+.pick.g{border:2px solid var(--grp);border-radius:22px;padding:2px 7px 2px 4px;background:rgba(45,212,191,.08)}
+.pick.r .slot{border-radius:6px;border:2.5px solid var(--row);background:rgba(196,181,253,.1);position:relative}
+.pick.r .slot i{position:absolute;bottom:-15px;left:-4px;right:-4px;text-align:center;font-style:normal;font-size:10px;font-weight:800;color:var(--row)}
+.pick.r .arrow{color:var(--row);font-weight:900;font-size:13px}
+.slot.sr{background:#ef4444;border-color:#ef4444!important;border-style:solid!important}
+.slot.sb{background:#3b82f6;border-color:#3b82f6!important;border-style:solid!important}
+.slot.pre{background:#fde68a;border-color:#fbbf24!important;border-style:solid!important}
+.lab{font-size:12px;font-weight:800;color:var(--mute);margin-top:3px;text-align:center;line-height:1.2}
+.pick.r+.lab{margin-top:17px}
+.ans{min-width:46%;min-height:min(14vw,60px);display:flex;align-items:center;justify-content:center;background:#161a23;border-radius:16px;padding:4px 16px;font-size:min(9vw,40px);font-weight:900;font-variant-numeric:tabular-nums;border:2px solid #3a4359}
+.ans .eq{color:var(--mute);margin-right:10px}
+.ans .ph{color:#5b6478}
+.ans .cur{display:inline-block;width:3px;height:1em;background:var(--warn);margin-left:2px;animation:blink 1s steps(1) infinite}
+.ans.ok{border-color:var(--good);background:#143221}
+.ans.no{border-color:var(--bad);animation:shake .3s}
+@keyframes blink{50%{opacity:0}}
+.msg{min-height:40px;font-size:14px;font-weight:700;text-align:center;line-height:1.4;width:100%}
+.msg.good{color:var(--good)}.msg.bad{color:#fca5a5}.msg.info{color:var(--mute)}.msg.hint{color:#fde68a}
+.msg .why{color:#d6dbe7;font-weight:600}
+.float{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:30px;font-weight:900;pointer-events:none;white-space:nowrap;animation:up .9s forwards;z-index:2}
+@keyframes up{to{transform:translate(-50%,-50px);opacity:0}}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,min(12vw,52px));gap:7px}
+.pad button{border:0;border-radius:14px;font-size:min(6.8vw,28px);font-weight:900;color:#fff;background:linear-gradient(180deg,#4f7cff,#3557d1);box-shadow:0 4px 0 #233a94;padding:0;font-variant-numeric:tabular-nums}
+.pad button:active{transform:translateY(3px);box-shadow:none}
+.pad .k0{grid-column:1/4}
+.pad .khint{background:linear-gradient(180deg,#f59e0b,#c77a06);box-shadow:0 4px 0 #8a5404;font-size:min(6vw,24px)}
+.pad .khint.used{opacity:.35}
+.pad .kdel{background:linear-gradient(180deg,#6b7280,#4b5263);box-shadow:0 4px 0 #343946}
+.pad .kok{grid-row:3/5;grid-column:4;background:linear-gradient(180deg,#22c55e,#169a47);box-shadow:0 4px 0 #0f6b31;font-size:min(8vw,34px)}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.overlay{position:fixed;inset:0;background:rgba(15,18,26,.93);display:none;align-items:center;justify-content:center;padding:14px;z-index:5;overflow:auto}
+.overlay.show{display:flex}
+#help{z-index:7}
+.card{background:var(--panel);border-radius:18px;padding:18px 14px;max-width:440px;width:100%;text-align:center;margin:auto 0}
+.card h2{margin:0 0 6px;font-size:26px}
+.card .sub{color:var(--mute);font-size:15px;line-height:1.55}
+.card .sub b{color:#fff}
+.card .bigscore{font-size:54px;font-weight:900;color:var(--warn);line-height:1.1}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.levels button{border:2px solid #3a4359;background:#1f2430;color:#fff;border-radius:12px;padding:8px 2px;font-size:15px;font-weight:800;line-height:1.2}
+.levels button small{display:block;color:var(--mute);font-size:11px;font-weight:600}
+.levels button.on{border-color:var(--warn);background:#3a3420}
+.btnfull{width:100%;border:0;border-radius:12px;padding:14px;font-size:18px;font-weight:900;background:var(--good);color:#06240f;margin-top:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.row2 button{border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;background:#3a4359;color:#fff}
+.help .card{text-align:left;font-size:15px;line-height:1.5}
+.help h2{text-align:center}
+.help .r{background:#1f2430;border-radius:10px;padding:8px 10px;margin:8px 0}
+.help .r .pick{margin:4px 0 2px}
+.help .r .pick.r{margin-bottom:16px}
+.bests{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px;font-size:14px}
+.bests .h{color:var(--mute);font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>Groups <span>&amp;</span> Rows</h1><button class="howbtn" id="howbtn">?</button></header>
+  <div class="hud"><span>Score <b id="score">0</b></span><span>Solved <b id="done">0</b></span><span>Best <b id="best">0</b></span></div>
+  <div class="bar" id="bar"><div id="barfill"></div><span class="tleft" id="tleft"></span></div>
+  <div class="main" id="main">
+    <div class="qtext" id="qtext"></div>
+    <div class="scene" id="scene"></div>
+    <div class="ans" id="ans"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="pad" id="pad">
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="del" class="kdel">⌫</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="hint" class="khint">💡</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="ok" class="kok">✓</button>
+    <button data-k="0" class="k0">0</button>
+  </div>
+</div>
+
+<div class="overlay show" id="start"><div class="card">
+  <h2>Groups <span style="color:var(--warn)">&amp;</span> Rows</h2>
+  <div class="sub">How many ways can you pick balls from a bag?<br>A <b class="gw">group</b> is just <b>which</b> balls: {1, 2} = {2, 1}.<br>A <b class="rw">row</b> has places: 1 → 2 is not 2 → 1.</div>
+  <div class="levels" id="levels"></div>
+  <button class="btnfull" id="go">▶ Play</button>
+  <div class="row2" style="grid-template-columns:1fr"><button id="helpbtn">? How to play</button></div>
+  <div class="bests" id="bests"></div>
+</div></div>
+
+<div class="overlay" id="over"><div class="card">
+  <h2>⏰ Time's up!</h2><div class="bigscore" id="ovscore">0</div><div class="sub" id="ovsub"></div>
+  <button class="btnfull" id="again">↻ Play again</button>
+  <div class="row2"><button id="tomenu">☰ Menu</button><button id="ovhelp">? How to play</button></div>
+</div></div>
+
+<div class="overlay help" id="help"><div class="card"><h2>How to play</h2>
+<p>A bag has numbered balls. Count <b>how many different ways</b> you can pick them, type the number and tap <b style="color:var(--good)">✓</b>.</p>
+<div class="r"><b class="gw">Group</b> 🤚: grab balls <b>at once</b>. Only <b>which</b> balls matters.
+<div class="pick g"><span class="ico">🤚</span><span class="slots"><span class="slot"></span> <span class="slot"></span></span></div>
+{1, 2} and {2, 1} are the <b>same</b> group.<br>From 4 balls: {1,2} {1,3} {1,4} {2,3} {2,4} {3,4} → <b>6</b> groups.</div>
+<div class="r"><b class="rw">Row</b>: put the balls in <b>places</b>, 1st, 2nd, …
+<div class="pick r"><span class="slot"><i>1st</i></span><span class="arrow">›</span><span class="slot"><i>2nd</i></span></div>
+1 → 2 and 2 → 1 are <b>different</b> rows.<br>From 4 balls: 4 choices for 1st, 3 for 2nd → 4 × 3 = <b>12</b> rows.</div>
+<div class="r"><b>Groups from rows:</b> every group of 2 shows up as 2 rows, so 12 ÷ 2 = 6. A group of 3 shows up as 3 × 2 × 1 = 6 rows.</div>
+<div class="r"><b>Two bags</b> (Medium): one from blue <b>and</b> one from red → <b>multiply</b>.<br>Blue <b>or</b> red (Hard) → <b>add</b>.</div>
+<div class="r"><b>Hard</b> also has: <b>exactly</b> 2 red, <b>at least</b> 1 red (all − none), groups that <b>include</b> or <b>leave out</b> ball 1, and rows with ball 1 <b>first</b>.</div>
+<p>💡 shows a hint (half points). ✅ <b>Right:</b> points, more if fast. ❌ <b>Wrong:</b> −5 seconds and a hint. After 2 wrong tries the answer is shown. The clock stops while you read the explanation.</p>
+<p><b>Easy:</b> one green bag. <b>Medium:</b> blue bag and red bag. <b>Hard:</b> exactly, at least, or, ball 1.</p>
+<button class="btnfull" id="helpok">Got it!</button></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// ---------- counting helpers ----------
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fact=k=>k<=1?1:k*fact(k-1);
+const Pn=(n,k)=>{let p=1;for(let i=0;i<k;i++)p*=n-i;return p};      // rows of k from n
+const Cn=(n,k)=>k<0||k>n?0:Pn(n,k)/fact(k);                        // groups of k from n
+const prodStr=(n,k)=>Array.from({length:k},(_,i)=>n-i).join(' × '); // 6 × 5 × 4
+const ORD=['1st','2nd','3rd','4th'];
+const GW='<span class="gw">group</span>',GWS='<span class="gw">groups</span>',RW='<span class="rw">row</span>',RWS='<span class="rw">rows</span>';
+// explanation for "groups of k from n"
+function grpWhy(n,k){if(k===1)return `each ball alone is a group: ${n}`;
+ if(k===n)return `all the balls: just 1 group`;
+ const p=Pn(n,k),f=fact(k);return `as rows: ${prodStr(n,k)} = ${p}; each group is ${f} rows (${prodStr(k,k)}), so ${p} ÷ ${f} = ${p/f}`}
+function grpHint(n,k){if(k===1)return `Each ball is a group by itself.`;
+ return `Count the rows first (${n} × ${n-1}${k>2?' × …':''}), then divide by the ways to order ${k} balls (${prodStr(k,k)}).`}
+function rowWhy(n,k){return k===1?`${n} choices`:`${ORD.slice(0,k).map((o,i)=>`${n-i} for ${o}`).join(', ')}: ${prodStr(n,k)} = ${Pn(n,k)}`}
+function rowHint(n,k){return `${n} choices for 1st place, then ${n-1} left for 2nd${k>2?', …':''}. Multiply.`}
+const one=(t,n,k)=>t==='g'?Cn(n,k):Pn(n,k);
+const why1=(t,n,k)=>t==='g'?grpWhy(n,k):rowWhy(n,k);
+const w=(t,k)=>k===1?`<b>1</b> ball`:t==='g'?`a ${GW} of <b>${k}</b>`:`a ${RW} of <b>${k}</b>`;
+const nm=(t,k,v)=>k===1?`${v} ball${v>1?'s':''}`:`${v} ${t==='g'?'groups':'rows'}`;
+// bag spec: {color:'green'|'blue'|'red'|'mix', balls:[{n,c,mark}], pick:{t:'g'|'r',k,slots:[colors],pre:[...]} }
+const balls=(n,c)=>Array.from({length:n},(_,i)=>({n:i+1,c}));
+const G={
+ // ---- Easy: one green bag
+ e_grp(){for(;;){const n=R(3,7),k=R(2,Math.min(3,n-1));const v=Cn(n,k);if(v<=35)
+  return{text:`The green bag has <b>${n}</b> balls. Grab <b>${k}</b> at once. How many different ${GWS}?`,
+   bags:[{c:'green',balls:balls(n,'g'),pick:{t:'g',k}}],ans:v,hint:grpHint(n,k),why:grpWhy(n,k)}}},
+ e_row(){for(;;){const n=R(3,6),k=R(2,3);if(k<n&&Pn(n,k)<=120)
+  return{text:`The green bag has <b>${n}</b> balls. Take out <b>${k}</b> and put them in a ${RW}. How many different ${RWS}?`,
+   bags:[{c:'green',balls:balls(n,'g'),pick:{t:'r',k}}],ans:Pn(n,k),hint:rowHint(n,k),why:rowWhy(n,k)}}},
+ // ---- Medium: blue bag AND red bag → multiply
+ m_two(){for(;;){const a=R(3,6),b=R(3,6),i=R(1,3),j=R(1,3),t1=pick(['g','g','r']),t2=pick(['g','g','r']);
+  if(i>=a||j>=b||i+j<3)continue;const x=one(t1,a,i),y=one(t2,b,j),v=x*y;if(x<2||y<2||v>120||x>20||y>20)continue;
+  return{text:`Take ${w(t1,i)} from the <b class="cb">blue</b> bag <b>and</b> ${w(t2,j)} from the <b class="cr">red</b> bag. How many ways?`,
+   bags:[{c:'blue',balls:balls(a,'b'),pick:{t:t1,k:i}},{join:'and'},{c:'red',balls:balls(b,'r'),pick:{t:t2,k:j}}],ans:v,
+   hint:`Count each bag by itself, then <b>and</b> = multiply.`,why:`blue: ${nm(t1,i,x)} · red: ${nm(t2,j,y)}<br><b>and</b> → ${x} × ${y} = ${v}`}}},
+ // ---- Hard
+ h_exact(){for(;;){const r=R(2,5),b=R(2,5),k=R(2,3),x=R(1,k-1);if(r+b>9)continue;const p=Cn(r,x),q=Cn(b,k-x),v=p*q;if(!p||!q||v>120||v<3)continue;
+  const sl=[...Array(x).fill('r'),...Array(k-x).fill('b')];
+  return{text:`The bag has <b class="cr">${r} red</b> and <b class="cb">${b} blue</b> balls. Grab a ${GW} of <b>${k}</b> with <b>exactly ${x} red</b>. How many ${GWS}?`,
+   bags:[{c:'mix',balls:[...balls(r,'r'),...balls(b,'b')],pick:{t:'g',k,slots:sl}}],ans:v,
+   hint:`Pick the ${x} red from the red balls, <b>and</b> the ${k-x} blue from the blue balls. Multiply.`,
+   why:`red: ${x} of ${r} → ${p}; blue: ${k-x} of ${b} → ${q}; ${p} × ${q} = ${v}`}}},
+ h_least(){for(;;){const r=R(2,5),b=R(2,5),k=R(2,3);if(r+b>9||b<k)continue;const all=Cn(r+b,k),none=Cn(b,k),v=all-none;if(all>60)continue;
+  return{text:`The bag has <b class="cr">${r} red</b> and <b class="cb">${b} blue</b> balls. Grab a ${GW} of <b>${k}</b> with <b>at least 1 red</b>. How many ${GWS}?`,
+   bags:[{c:'mix',balls:[...balls(r,'r'),...balls(b,'b')],pick:{t:'g',k,label:'≥ 1 red'}}],ans:v,
+   hint:`Count <b>all</b> groups of ${k}, then take away the groups with <b>no red</b> (all blue).`,
+   why:`all: ${all} (${r+b} balls); all blue: ${none}; ${all} − ${none} = ${v}`}}},
+ h_or(){for(;;){const a=R(3,6),b=R(3,6),k=R(2,3),t=pick(['g','g','r']);if(k>=a||k>=b)continue;const x=one(t,a,k),y=one(t,b,k),v=x+y;if(v>120||x>40||y>40)continue;
+  return{text:`Take ${w(t,k)} from the <b class="cb">blue</b> bag <b>or</b> from the <b class="cr">red</b> bag (only one bag). How many ways?`,
+   bags:[{c:'blue',balls:balls(a,'b'),pick:{t,k}},{join:'or'},{c:'red',balls:balls(b,'r'),pick:{t,k}}],ans:v,
+   hint:`Count each bag by itself, then <b>or</b> = add.`,why:`blue: ${x}; red: ${y}; <b>or</b> → ${x} + ${y} = ${v}`}}},
+ h_with(){for(;;){const n=R(4,8),k=R(2,3);if(k>=n)continue;const v=Cn(n-1,k-1);if(v<3||v>35)continue;
+  const bl=balls(n,'g');bl[0].mark='star';
+  return{text:`The green bag has <b>${n}</b> balls. Grab a ${GW} of <b>${k}</b> that <b>includes ball 1</b>. How many ${GWS}?`,
+   bags:[{c:'green',balls:bl,pick:{t:'g',k,pre:[1]}}],ans:v,
+   hint:`Ball 1 is already in. How many ways to choose the other ${k-1} from the ${n-1} left?`,
+   why:`ball 1 is in; choose ${k-1} more from ${n-1}: ${k-1===1?`${n-1}`:grpWhy(n-1,k-1)}`}}},
+ h_without(){for(;;){const n=R(4,8),k=R(2,3);if(k>=n-1)continue;const v=Cn(n-1,k);if(v<3||v>35)continue;
+  const bl=balls(n,'g');bl[0].mark='no';
+  return{text:`The green bag has <b>${n}</b> balls. Grab a ${GW} of <b>${k}</b> <b>without ball 1</b>. How many ${GWS}?`,
+   bags:[{c:'green',balls:bl,pick:{t:'g',k}}],ans:v,
+   hint:`Pretend ball 1 is not in the bag: ${n-1} balls left.`,why:`${n-1} balls left; ${grpWhy(n-1,k)}`}}},
+ h_first(){for(;;){const n=R(4,7),k=R(2,3);if(k>=n)continue;const v=Pn(n-1,k-1);if(v<3||v>60)continue;
+  const bl=balls(n,'g');bl[0].mark='star';
+  return{text:`The green bag has <b>${n}</b> balls. Make a ${RW} of <b>${k}</b> with <b>ball 1 in 1st place</b>. How many ${RWS}?`,
+   bags:[{c:'green',balls:bl,pick:{t:'r',k,pre:[1]}}],ans:v,
+   hint:`1st place is taken by ball 1. Fill the other ${k-1} place${k>2?'s':''} from the ${n-1} balls left.`,
+   why:`1st = ball 1; then ${ORD.slice(1,k).map((o,i)=>`${n-1-i} for ${o}`).join(', ')}: ${k===2?`${n-1}`:`${prodStr(n-1,k-1)} = ${v}`}`}}}
+};
+const POOL={1:['e_grp','e_row'],2:['m_two'],3:['h_exact','h_least','h_or','h_with','h_without','h_first','h_exact','h_least','h_or']};
+let lastGen='',lastAns=-1;
+function genProblem(level){for(;;){const ks=POOL[level];let k=pick(ks);if(ks.length>2&&k===lastGen)continue;const p=G[k]();if(p.ans===lastAns)continue;lastGen=k;lastAns=p.ans;p.kind=k;return p}}
+
+// ---------- drawing ----------
+const BAGC={green:['#16a34a','#0d5f2c'],blue:['#2563eb','#173f99'],red:['#dc2626','#851717'],mix:['#8a6a3d','#55401f']};
+const BALLC={g:['#dcfce7','#14532d'],b:['#3b82f6','#fff'],r:['#ef4444','#fff']},LIGHT={b:['#dbeafe','#1e3a8a'],r:['#fee2e2','#7f1d1d']};
+function bagSVG(bag){const [c1,c2]=BAGC[bag.c],B=bag.balls,n=B.length,rows=Math.ceil(n/3);
+ let s=`<svg viewBox="0 0 120 124" xmlns="http://www.w3.org/2000/svg">
+ <path d="M44 34 L38 12 Q60 4 82 12 L76 34 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/>
+ <path d="M36 34 Q60 28 84 34 L86 40 Q60 34 34 40 Z" fill="${c2}"/>
+ <path d="M34 40 Q60 34 86 40 Q110 56 112 84 Q112 120 60 121 Q8 120 8 84 Q10 56 34 40 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/>`;
+ const y0=83-(rows-1)*13.5;let i=0;
+ for(let r=0;r<rows;r++){const cnt=Math.min(3,n-i),x0=60-(cnt-1)*13.5;
+  for(let j=0;j<cnt;j++,i++){const b=B[i],x=x0+j*27,y=y0+r*27,[f,t]=bag.c==='mix'||!LIGHT[b.c]?BALLC[b.c]:LIGHT[b.c];
+   const op=b.mark==='no'?.35:1;
+   s+=`<g opacity="${op}"><circle cx="${x}" cy="${y}" r="12" fill="${f}" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>
+   <text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="900" fill="${t}" font-family="Arial">${b.n}</text></g>`;
+   if(b.mark==='star')s+=`<circle cx="${x}" cy="${y}" r="14.5" fill="none" stroke="#fbbf24" stroke-width="3"/>`;
+   if(b.mark==='no')s+=`<path d="M${x-11} ${y-11} L${x+11} ${y+11} M${x+11} ${y-11} L${x-11} ${y+11}" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>`}}
+ return s+'</svg>'}
+function pickHTML(p){const k=p.k,pre=p.pre||[],sl=p.slots||[];
+ if(p.t==='g'||k===1){let h='';for(let i=0;i<k;i++){const c=pre[i]?'pre':sl[i]==='r'?'sr':sl[i]==='b'?'sb':'';h+=`<span class="slot ${c}">${pre[i]||''}</span>`}
+  return `<div class="pick g"><span class="ico">🤚</span>${h}</div><div class="lab">${k===1?'1 ball':`group of ${k}`}${p.label?' · '+p.label:''}</div>`}
+ let h='';for(let i=0;i<k;i++){h+=(i?'<span class="arrow">›</span>':'')+`<span class="slot ${pre[i]?'pre':''}">${pre[i]||''}<i>${ORD[i]}</i></span>`}
+ return `<div class="pick r">${h}</div><div class="lab">row of ${k}</div>`}
+function drawScene(p){$('#scene').className='scene'+(p.bags.length===1?' one':'');$('#scene').innerHTML=p.bags.map(b=>b.join?`<div class="join">${b.join}</div>`:`<div class="bagbox">${bagSVG(b)}${pickHTML(b.pick)}</div>`).join('')}
+// ---------- game ----------
+// time: seconds for the game; mult: points multiplier; fast: seconds for the speed bonus
+const LV=[null,
+ {name:'Easy',  desc:'one bag',      time:90,mult:1,fast:10},
+ {name:'Medium',desc:'two bags: and',time:90,mult:2,fast:14},
+ {name:'Hard',  desc:'or, exactly…', time:90,mult:3,fast:16}];
+const PENALTY=5,MAXD=3;
+const store={get(k,v){try{const x=localStorage.getItem('cnt_'+k);return x===null?v:JSON.parse(x)}catch(e){return v}},set(k,v){try{localStorage.setItem('cnt_'+k,JSON.stringify(v))}catch(e){}}};
+let level=store.get('level',1),best=store.get('best',{}),phase='menu',prob=null,typed='',tries=0,hinted=false,qStart=0,score=0,solved=0,wrongs=0,tLeft=0,lastT=0,lock=false,pid=0;
+function later(ms){const id=pid;setTimeout(()=>{if(phase==='play'&&pid===id)newProblem()},ms)}
+function newProblem(){pid++;prob=genProblem(level);typed='';tries=0;hinted=false;lock=false;qStart=performance.now();
+ $('#qtext').innerHTML=prob.text;drawScene(prob);$('#ans').className='ans';$('.khint').classList.remove('used');renderAns();
+ if(phase==='play')say('','')}
+function renderAns(){const cur=lock?'':'<span class="cur"></span>';
+ $('#ans').innerHTML='<span class="eq">=</span>'+(typed?typed:'<span class="ph">?</span>')+cur;
+ $('#score').textContent=score;$('#done').textContent=solved;$('#best').textContent=best[level]||0}
+function floatTxt(t,col){const d=document.createElement('div');d.className='float';d.textContent=t;d.style.color=col;$('#main').appendChild(d);setTimeout(()=>d.remove(),900)}
+function say(t,c){$('#msg').innerHTML=t;$('#msg').className='msg '+(c||'')}
+function press(k){if(phase!=='play')return;
+ if(lock){if(k==='ok')newProblem();return}           // tap ✓ to skip the explanation
+ if(k==='del')typed=typed.slice(0,-1);
+ else if(k==='hint'){if(!hinted){hinted=true;$('.khint').classList.add('used')}say('💡 '+prob.hint,'hint')}
+ else if(k==='ok'){check();return}
+ else if(typed.length<MAXD&&!(typed===''&&k==='0'))typed+=k;
+ renderAns()}
+function check(){if(!typed){say('Type a number first.','info');return}
+ const v=+typed;
+ if(v===prob.ans){lock=true;solved++;const L=LV[level],t=(performance.now()-qStart)/1000,fast=!hinted&&t<=L.fast;
+  let pts=L.mult*10;if(hinted)pts=Math.ceil(pts/2);if(fast)pts+=L.mult*5;score+=pts;
+  floatTxt(fast?`+${pts} fast!`:`+${pts}`,fast?'#fde047':'#86efac');$('#ans').className='ans ok';
+  say(`✔ ${prob.ans}<br><span class="why">${prob.why}</span>`,'good');try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}
+  renderAns();later(2600)}
+ else{wrongs++;tries++;tLeft-=PENALTY;bar();floatTxt(`−${PENALTY} s`,'#fca5a5');try{navigator.vibrate&&navigator.vibrate(80)}catch(x){}
+  const a=$('#ans');a.className='ans';void a.offsetWidth;a.className='ans no';
+  if(tLeft<=0){gameOver();return}
+  if(tries>=2){lock=true;renderAns();say(`✘ The answer was <b>${prob.ans}</b><br><span class="why">${prob.why}</span>`,'bad');later(4500)}
+  else{hinted=true;$('.khint').classList.add('used');say(`✘ Not ${v}. 💡 ${prob.hint}`,'bad');typed='';setTimeout(renderAns,300)}}}
+function bar(){const f=Math.max(0,tLeft/LV[level].time);$('#barfill').style.width=(f*100)+'%';$('#bar').classList.toggle('low',tLeft<=10);$('#tleft').textContent=Math.ceil(Math.max(0,tLeft))+' s'}
+function startGame(){score=0;solved=0;wrongs=0;tLeft=LV[level].time;lastT=0;$$('.overlay').forEach(o=>o.classList.remove('show'));phase='play';
+ newProblem();say('Count the ways, type the number, tap ✓','info');bar()}
+function gameOver(){if(phase!=='play')return;phase='over';tLeft=0;bar();const old=best[level]||0,nb=score>old;if(nb){best[level]=score;store.set('best',best)}
+ $('#ovscore').textContent=score;$('#ovsub').innerHTML=`${LV[level].name}<br>Solved <b>${solved}</b> · wrong tries <b>${wrongs}</b> · best <b>${Math.max(old,score)}</b>${nb&&score>0?'<br><b style="color:var(--good)">⭐ New best!</b>':''}`;
+ $('#over').classList.add('show');lock=true;renderAns()}
+// the clock stops while an explanation is on screen (lock)
+function loop(now){const dt=lastT?Math.min(.1,(now-lastT)/1000):0;lastT=now;if(phase==='play'&&!lock){tLeft-=dt;bar();if(tLeft<=0)gameOver()}requestAnimationFrame(loop)}
+function menu(){phase='menu';$$('.overlay').forEach(o=>o.classList.remove('show'));
+ $('#levels').innerHTML=[1,2,3].map(l=>`<button data-l="${l}" class="${l===level?'on':''}">${LV[l].name}<small>${LV[l].desc}</small></button>`).join('');
+ $$('#levels button').forEach(b=>b.onclick=()=>{level=+b.dataset.l;store.set('level',level);menu()});
+ $('#bests').innerHTML=[1,2,3].map(l=>`<div><div class="h">${LV[l].name}</div><b>${best[l]||'–'}</b></div>`).join('');
+ newProblem();tLeft=LV[level].time;bar();say('');$('#start').classList.add('show')}
+$$('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();press(b.dataset.k)}));
+let helpReturn='';
+function showHelp(){helpReturn=phase;if(phase==='play')phase='paused';$('#help').classList.add('show')}
+$('#howbtn').onclick=showHelp;$('#helpbtn').onclick=showHelp;$('#ovhelp').onclick=showHelp;
+$('#helpok').onclick=()=>{$('#help').classList.remove('show');store.set('seen',1);if(helpReturn==='play'||helpReturn==='paused'&&phase==='paused'){phase='play';lastT=0}else if(helpReturn==='start')startGame()};
+$('#go').onclick=()=>{if(!store.get('seen',0)){helpReturn='start';$('#help').classList.add('show');return}startGame()};
+$('#again').onclick=startGame;$('#tomenu').onclick=menu;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play'){showHelp()}});
+document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del');else if(e.key==='Enter')press('ok');else if(e.key==='h')press('hint')});
+menu();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
