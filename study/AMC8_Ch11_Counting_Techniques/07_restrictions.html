@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Restrictions & the complement — Counting Techniques</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Counting Techniques<small>AMC 8 · Chapter 11</small></span><span class="sp"></span>
+<a href="06_water_pipes.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_permutations_factorial.html">1. Permutations & factorial</option><option value="02_combinations.html">2. Combinations: order doesn't matter</option><option value="03_sum_and_product_rule.html">3. Sum rule & product rule</option><option value="04_charts.html">4. Counting with charts</option><option value="05_tree_diagrams.html">5. Tree diagrams</option><option value="06_water_pipes.html">6. Water pipes (grid paths)</option><option value="07_restrictions.html" selected>7. Restrictions & the complement</option><option value="08_grouping.html">8. Grouping & repeated letters</option><option value="09_circular.html">9. Circular permutations</option><option value="10_practice.html">10. Practice generator</option></select>
+<a href="08_grouping.html" class="" title="Next (→)">Next →</a>
+<span class="pg">7 / 10</span></header><main><h1><span class="num">7.</span> Restrictions and counting the complement</h1>
+<p class="lead">Two tricks for counting when there are rules: <b>fill the fussiest slot first</b>, and
+<b>count what you don't want, then subtract</b>.</p>
+<div class="card thm"><b class="t">Trick 1: the fussiest slot goes first.</b> For a 4-digit number, the first digit can't be 0, so decide it before the others.
+Then fill the rest of the slots from what's left.</div>
+<div class="card play"><h3>Digit-slot builder</h3>
+<div class="row">digits: <input type="number" id="k" value="4" min="1" max="6">
+<label><input type="checkbox" id="rep"> digits may repeat</label></div>
+<div style="margin-top:8px">Allowed digits (click to ban one): <span id="dchips"></span></div>
+<div id="kout" style="margin-top:10px"></div></div>
+<div class="card ex"><h3>Example 14</h3><div class="q">How many four-digit whole numbers do not contain the digit 1? No digit is allowed to be used more than once in any such 4-digit number.</div>
+<div class="opts" data-answer="E"><button data-k="A">(A) 4032</button><button data-k="B">(B) 2016</button><button data-k="C">(C) 1024</button><button data-k="D">(D) 8064</button><button data-k="E">(E) 2688</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">The digits we can use are 0, 2, 3, 4, 5, 6, 7, 8, 9 (9 digits).</div><div class="step">First digit: it can't be 0 (or 1), so there are <b>8</b> choices.</div><div class="step">Second digit: 0 is allowed now, but one digit has been used, so there are 9 − 1 = <b>8</b> choices.</div><div class="step">Third digit: <b>7</b> choices. Fourth digit: <b>6</b> choices.</div><div class="step">8 × 8 × 7 × 6 = <b>2688</b>.</div></div><p class="small">Check it in the builder above: 4 digits, ban 1, no repeats.</p></div>
+<div class="card thm"><b class="t">Trick 2: count the complement.</b> "At least one" problems are often easier backwards:
+<div class="mono" style="margin:6px 0;font-size:19px">(what we want) = (all of them) − (the ones we don't want)</div></div>
+<div class="card play"><h3>"At least one 7"</h3>
+<div class="row">How many <input type="number" id="ck" value="5" min="1" max="6">-digit numbers contain at least one <input type="number" id="cd" value="7" min="0" max="9" style="width:70px">?</div>
+<div id="cout" style="margin-top:10px"></div></div>
+<div class="card ex"><h3>Example 3</h3><div class="q">How many 5-digit positive integers have at least one 7 in their decimal representation?</div>
+<div class="numq row" data-answer="37512">Your answer: <input type="number"> <button class="pri">Check</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Total 5-digit numbers: 10000 to 99999, so 90000 of them.</div><div class="step">Count the ones with <b>no</b> 7. First digit: 8 choices (not 0, not 7). Each of the other four digits: 9 choices (not 7).</div><div class="step">No 7: 8 × 9 × 9 × 9 × 9 = 52488.</div><div class="step">At least one 7: 90000 − 52488 = <b>37512</b>.</div></div><p class="small">The book’s page 84 is missing from the scans. This question was rebuilt from the end of its solution, which continues onto page 85.</p></div><div class="foot"><a href="06_water_pipes.html" class="">← Water pipes (grid paths)</a><a href="08_grouping.html" class="">Grouping & repeated letters →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function fact(n){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r}
+function P(n,r){let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function C(n,r){if(r<0||r>n)return 0n;return P(n,r)/fact(r)}
+function fmt(x){return BigInt(x).toLocaleString('en-US')}
+function perms(arr){if(arr.length<=1)return [arr];const out=[];arr.forEach((x,i)=>perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.numq').forEach(q=>{const inp=q.querySelector('input'),b=q.querySelector('button'),fb=q.nextElementSibling;
+    const go=()=>{if(inp.value.trim()==='')return;if(Number(inp.value.replace(/,/g,''))===Number(q.dataset.answer)){fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';inp.disabled=true;b.disabled=true}
+      else fb.innerHTML='<span class="bad">✘ Not quite. Try again.</span>'};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+let banned=new Set([1]);
+function dchips(){$('#dchips').innerHTML='';for(let d=0;d<=9;d++){const b=document.createElement('button');b.textContent=d;b.style.minWidth='40px';
+ if(banned.has(d)){b.style.background='#fbe3e0';b.style.textDecoration='line-through'}b.onclick=()=>{banned.has(d)?banned.delete(d):banned.add(d);dchips();kdraw()};$('#dchips').append(b)}}
+function kdraw(){const k=Math.max(1,Math.min(6,+$('#k').value|0)),rep=$('#rep').checked;const ok=[...Array(10).keys()].filter(d=>!banned.has(d));
+ const first=ok.filter(d=>d!==0).length;const slots=[first];for(let i=1;i<k;i++)slots.push(rep?ok.length:Math.max(0,ok.length-i));
+ let total=slots.reduce((a,b)=>a*b,1);
+ let bf=0;const lo=k===1?1:10**(k-1),hi=10**k-1;for(let n=lo;n<=hi;n++){const s=String(n);if([...s].some(c=>banned.has(+c)))continue;if(!rep&&new Set(s).size!==s.length)continue;bf++}
+ $('#kout').innerHTML=`<div class="row" style="gap:8px">${slots.map((v,i)=>`<div style="text-align:center"><div style="width:56px;height:48px;border:2px solid ${i===0?'#d99a00':'#2f5bd3'};border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;background:${i===0?'#fff3cc':'#e8eefc'}">${v}</div><div class="small">${i===0?'1st (not 0)':'digit '+(i+1)}</div></div>${i<k-1?'<b>×</b>':''}`).join('')}<span style="font-size:22px">= <b>${fmt(total)}</b></span></div>
+ <div class="small" style="margin-top:6px">Allowed digits: ${ok.join(', ')} (${ok.length}). ${rep?'Repeats allowed, so every later slot has all '+ok.length+'.':'No repeats, so each later slot has one fewer.'}
+ &nbsp; Computer check (counting every number one by one): <b class="${bf===total?'ok':'bad'}">${fmt(bf)}</b></div>`}
+$('#k').oninput=kdraw;$('#rep').onchange=kdraw;dchips();kdraw();
+function cdraw(){const k=Math.max(1,Math.min(6,+$('#ck').value|0)),d=Math.max(0,Math.min(9,+$('#cd').value|0));
+ const all=k===1?9:9*10**(k-1);const firstNo=d===0?9:8;const no=k===1?(d===0?9:8):firstNo*9**(k-1);
+ $('#cout').innerHTML=`<div class="mono" style="font-size:18px">All ${k}-digit numbers: ${k===1?'1 to 9 → 9':`9 × 10${k-1>1?'<sup>'+(k-1)+'</sup>':''} = ${fmt(all)}`}<br>
+ With <b>no</b> ${d}: ${firstNo}${k>1?' × 9'+(k-1>1?'<sup>'+(k-1)+'</sup>':''):''} = ${fmt(no)} <span class="small">(first digit: not 0${d?' and not '+d:''}; other digits: anything but ${d})</span><br>
+ At least one ${d}: ${fmt(all)} − ${fmt(no)} = <b>${fmt(all-no)}</b></div>`}
+$('#ck').oninput=cdraw;$('#cd').oninput=cdraw;cdraw();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"08_grouping.html")location.href="08_grouping.html";
+if(e.key==='ArrowLeft'&&"06_water_pipes.html")location.href="06_water_pipes.html";});
+</script></body></html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice generator — Divisibility</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Divisibility<small>AMC 8 · Chapter 12</small></span><span class="sp"></span>
+<a href="08_divisibility_in_disguise.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_what_divisible_means.html">1. What "divisible" means</option><option value="02_last_digits_rules.html">2. Last-digit rules: 2, 4, 8, 16 and 5, 25, 125, 625</option><option value="03_digit_sum_3_9.html">3. Digit-sum rules: 3 and 9</option><option value="04_rule_for_11.html">4. The rule for 11</option><option value="05_rules_7_13.html">5. Rules for 7 and 13</option><option value="06_combined_rules.html">6. Combined rules: 6, 12, 18, 36 …</option><option value="07_missing_digit_solver.html">7. Missing-digit solver</option><option value="08_divisibility_in_disguise.html">8. Divisibility in disguise</option><option value="09_practice.html" selected>9. Practice generator</option></select>
+<a href="#" class="dis" title="Next (→)">Next →</a>
+<span class="pg">9 / 9</span></header><main><h1><span class="num">9.</span> Practice generator</h1>
+<p class="lead">New divisibility questions every time, each with an explanation.</p>
+<div class="card"><div class="row"><b>Topics:</b>
+<label><input type="checkbox" class="tp" value="yn" checked> Is it divisible?</label>
+<label><input type="checkbox" class="tp" value="blank" checked> Fill the blank</label>
+<label><input type="checkbox" class="tp" value="largest" checked> Largest multiple</label>
+<label><input type="checkbox" class="tp" value="eleven" checked> Rule for 11</label>
+<label><input type="checkbox" class="tp" value="combo" checked> Combined rules</label></div></div>
+<div class="card play"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Question <span id="qn">1</span></h3><span>Score: <b id="sc">0</b> / <b id="tot">0</b></span></div>
+<div id="qq" style="font-size:21px;margin:12px 0"></div><div id="qa" class="row"></div><div id="qf" style="margin-top:10px"></div>
+<div class="row" style="margin-top:10px"><button class="pri" id="qnext">Next question →</button></div></div><div class="foot"><a href="08_divisibility_in_disguise.html" class="">← Divisibility in disguise</a><a href="#" class="dis"> →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function fact(n){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r}
+function P(n,r){let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function C(n,r){if(r<0||r>n)return 0n;return P(n,r)/fact(r)}
+function fmt(x){return BigInt(x).toLocaleString('en-US')}
+function perms(arr){if(arr.length<=1)return [arr];const out=[];arr.forEach((x,i)=>perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
+function dsum(s){return [...String(s)].reduce((a,c)=>a+(+c||0),0)}
+function bigmod(s,m){let r=0;for(const c of String(s))r=(r*10+(+c))%m;return r}
+function clean(s){return String(s).replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'')}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.numq').forEach(q=>{const inp=q.querySelector('input'),b=q.querySelector('button'),fb=q.nextElementSibling;
+    const go=()=>{if(inp.value.trim()==='')return;if(Number(inp.value.replace(/,/g,''))===Number(q.dataset.answer)){fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';inp.disabled=true;b.disabled=true}
+      else fb.innerHTML='<span class="bad">✘ Not quite. Try again.</span>'};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+let score=0,total=0,qnum=0,cur=null,answered=false;const pick=a=>a[rnd(0,a.length-1)];
+function why(s,d){const L=s.length;
+ if([2,4,8,16].includes(d)||[5,25,125,625].includes(d)){const k={2:1,4:2,8:3,16:4,5:1,25:2,125:3,625:4}[d],t=+s.slice(-k);return `Look at the last ${k} digit${k>1?'s':''}: ${t} ÷ ${d} leaves remainder ${t%d}.`}
+ if(d===3||d===9)return `Digit sum = ${[...s].join('+')} = ${dsum(s)}, which ${dsum(s)%d?'is not':'is'} divisible by ${d}.`;
+ if(d===11){let x=0,y=0;[...s].forEach((c,i)=>((L-1-i)%2?y+=+c:x+=+c));return `Alternating sums: ${x} − ${y} = ${x-y}, which ${((x-y)%11)?'is not':'is'} a multiple of 11.`}
+ const pairs={6:[2,3],10:[2,5],12:[3,4],14:[2,7],15:[3,5],18:[2,9],24:[3,8],36:[4,9]};if(pairs[d]){const [a,b]=pairs[d];return `${d} = ${a} × ${b} (relatively prime). ÷${a}: ${bigmod(s,a)?'no':'yes'}; ÷${b}: ${bigmod(s,b)?'no':'yes'}.`}
+ return `${s} mod ${d} = ${bigmod(s,d)}.`}
+const gens={
+ yn(){const d=pick([3,4,6,8,9,11,12,25,36,7]);let n=rnd(1000,99999);if(Math.random()<.5)n-=n%d;const s=String(n);return{q:`Is <b>${s}</b> divisible by <b>${d}</b>?`,yn:true,ans:bigmod(s,d)===0?'yes':'no',ex:why(s,d)}},
+ blank(){for(let t=0;t<50;t++){const d=pick([3,9,4,8,6,11]);const len=rnd(4,6);let s=String(rnd(10**(len-1),10**len-1));const pos=rnd(1,len-1);
+  const ok=[];for(let x=0;x<=9;x++){const c=s.slice(0,pos)+x+s.slice(pos+1);if(bigmod(c,d)===0)ok.push(x)}if(!ok.length)continue;
+  const pat=s.slice(0,pos)+'_'+s.slice(pos+1);const kind=ok.length>1?pick(['largest','smallest','sum']):'only';
+  const ans=kind==='largest'?Math.max(...ok):kind==='smallest'?Math.min(...ok):kind==='sum'?ok.reduce((a,b)=>a+b,0):ok[0];
+  const qtxt={largest:'What is the largest digit',smallest:'What is the smallest digit',sum:'What is the sum of all digits',only:'What digit'}[kind];
+  return{q:`${qtxt} that can fill the blank in <b>${pat}</b> so that the number is divisible by <b>${d}</b>?`,ans,ex:`Digits that work: ${ok.join(', ')}. ${why(s.slice(0,pos)+ok[0]+s.slice(pos+1),d)}`}}return gens.yn()},
+ largest(){const d=pick([6,7,8,9,11,12,13,15,18,24,36]),lim=pick([100,200,500,1000]);const small=Math.random()<.4;
+  if(small){const v=(Math.floor(lim/d)+1)*d;return{q:`What is the smallest multiple of <b>${d}</b> greater than <b>${lim}</b>?`,ans:v,ex:`${lim} ÷ ${d} = ${Math.floor(lim/d)} remainder ${lim%d}, so the next multiple is ${d} × ${Math.floor(lim/d)+1} = ${v}.`}}
+  const v=Math.floor((lim-1)/d)*d;return{q:`What is the largest multiple of <b>${d}</b> less than <b>${lim}</b>?`,ans:v,ex:`${d} × ${Math.floor((lim-1)/d)} = ${v}, and ${d} × ${Math.floor((lim-1)/d)+1} = ${v+d} is too big.`}},
+ eleven(){let s;do{s=String(rnd(10000,999999))}while(bigmod(s,11)===0&&Math.random()<.3);const k=rnd(0,s.length-1);
+  for(let x=0;x<=9;x++){const c=s.slice(0,k)+x+s.slice(k+1);if((k>0||x>0)&&bigmod(c,11)===0){const pat=s.slice(0,k)+'_'+s.slice(k+1);return{q:`What digit fills the blank in <b>${pat}</b> to make it divisible by 11?`,ans:x,ex:why(c,11)}}}return gens.yn()},
+ combo(){const d=pick([6,12,15,18,24,36]);const n=d*rnd(30,2700);const s=String(n);const len=s.length,k=rnd(1,len-1);const ok=[];
+  for(let x=0;x<=9;x++)if(bigmod(s.slice(0,k)+x+s.slice(k+1),d)===0)ok.push(x);const pat=s.slice(0,k)+'_'+s.slice(k+1);
+  if(ok.length===1)return{q:`What digit fills the blank in <b>${pat}</b> to make it divisible by <b>${d}</b>?`,ans:ok[0],ex:why(s.slice(0,k)+ok[0]+s.slice(k+1),d)};
+  return{q:`How many digits can fill the blank in <b>${pat}</b> to make it divisible by <b>${d}</b>?`,ans:ok.length,ex:`They are ${ok.join(', ')}. ${why(s,d)}`}}};
+function check(v){if(answered)return;answered=true;total++;const ok=String(v).trim().toLowerCase()===String(cur.ans);if(ok)score++;
+ $('#qf').innerHTML=(ok?'<div class="verdict p">✔ Correct!</div>':`<div class="verdict c">✘ The answer is ${cur.ans}.</div>`)+`<div class="note">${cur.ex}</div>`;$('#sc').textContent=score;$('#tot').textContent=total}
+function newQ(){const tp=$$('.tp').filter(c=>c.checked).map(c=>c.value);if(!tp.length){$('#qq').textContent='Pick at least one topic.';return}
+ cur=gens[pick(tp)]();answered=false;qnum++;$('#qn').textContent=qnum;$('#qq').innerHTML=cur.q;$('#qf').innerHTML='';
+ if(cur.yn){$('#qa').innerHTML='<button class="pri" id="by">Yes</button><button class="pri" id="bn">No</button>';$('#by').onclick=()=>check('yes');$('#bn').onclick=()=>check('no')}
+ else{$('#qa').innerHTML='<input type="number" id="qin"><button class="pri" id="qgo">Check</button>';const i=$('#qin');i.focus();$('#qgo').onclick=()=>check(i.value);i.onkeydown=e=>{if(e.key==='Enter')check(i.value)}}}
+$('#qnext').onclick=newQ;newQ();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&null)location.href=null;
+if(e.key==='ArrowLeft'&&"08_divisibility_in_disguise.html")location.href="08_divisibility_in_disguise.html";});
+</script></body></html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digit-sum rules: 3 and 9 — Divisibility</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Divisibility<small>AMC 8 · Chapter 12</small></span><span class="sp"></span>
+<a href="02_last_digits_rules.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_what_divisible_means.html">1. What "divisible" means</option><option value="02_last_digits_rules.html">2. Last-digit rules: 2, 4, 8, 16 and 5, 25, 125, 625</option><option value="03_digit_sum_3_9.html" selected>3. Digit-sum rules: 3 and 9</option><option value="04_rule_for_11.html">4. The rule for 11</option><option value="05_rules_7_13.html">5. Rules for 7 and 13</option><option value="06_combined_rules.html">6. Combined rules: 6, 12, 18, 36 …</option><option value="07_missing_digit_solver.html">7. Missing-digit solver</option><option value="08_divisibility_in_disguise.html">8. Divisibility in disguise</option><option value="09_practice.html">9. Practice generator</option></select>
+<a href="04_rule_for_11.html" class="" title="Next (→)">Next →</a>
+<span class="pg">3 / 9</span></header><main><h1><span class="num">3.</span> Digit-sum rules: 3 and 9</h1>
+<p class="lead">For 3 and 9, look at <b>all</b> the digits. Add them up.</p>
+<div class="card thm"><b class="t">Rule.</b> A number is divisible by 3 if the sum of its digits is divisible by 3.
+A number is divisible by 9 if the sum of its digits is divisible by 9.</div>
+<div class="card"><h3>Why does it work?</h3><p>10 = 9 + 1, 100 = 99 + 1, 1000 = 999 + 1, and so on. So, for example,
+<span class="mono">4 527 = 4×999 + 5×99 + 2×9 + (4 + 5 + 2 + 7)</span>.
+Everything except the digit sum is a multiple of 9 (and so also of 3). That means the number and its digit sum leave the <b>same remainder</b> when divided by 9, and also when divided by 3.</p></div>
+<div class="card play"><h3>Digit-sum machine</h3>
+<div class="row">number: <input type="text" id="n" value="437832" style="width:200px"></div><div id="out" style="margin-top:10px"></div></div>
+<div class="card play"><h3>Fill the blank</h3>
+<p>Type a number with one <b>_</b> for the missing digit. Each digit lights up green if it makes the number divisible.</p>
+<div class="row"><input type="text" id="fb" value="47_21" style="width:160px"> divisible by <select id="fd" style="font-size:17px;padding:6px"><option>3</option><option>9</option></select></div><div id="fbout" style="margin-top:10px"></div></div>
+<div class="card ex"><h3>Example 4</h3><div class="q">What is the sum of all possible digits which could fill the blank in 47,_21 so that the resulting five-digit number is divisible by 3?</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 3</button><button data-k="B">(B) 6</button><button data-k="C">(C) 9</button><button data-k="D">(D) 12</button><button data-k="E">(E) 18</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Let the digit be x. The digit sum is 4 + 7 + x + 2 + 1 = 14 + x.</div><div class="step">14 + x is divisible by 3 when x = 1, 4 or 7 (sums 15, 18, 21).</div><div class="step">The sum of these digits is 1 + 4 + 7 = <b>12</b>.</div></div></div><div class="card ex"><h3>Example 5</h3><div class="q">Find the least possible value of digit d so that 437,d03 is divisible by 9.</div>
+<div class="opts" data-answer="A"><button data-k="A">(A) 1</button><button data-k="B">(B) 2</button><button data-k="C">(C) 3</button><button data-k="D">(D) 4</button><button data-k="E">(E) 5</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Digit sum: 4 + 3 + 7 + d + 0 + 3 = 17 + d.</div><div class="step">The next multiple of 9 after 17 is 18, so d = <b>1</b>. (It's the only value: 27 would need d = 10.)</div></div></div><div class="card ex"><h3>Example 13</h3><div class="q">If k is a positive integer divisible by 3, and if k &lt; 80, what is the greatest possible value of k?</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 75</button><button data-k="B">(B) 76</button><button data-k="C">(C) 77</button><button data-k="D">(D) 78</button><button data-k="E">(E) 79</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Check the options from the largest down: 79 (7 + 9 = 16), no. 78 (7 + 8 = 15), yes!</div><div class="step">So k = <b>78</b>.</div></div></div><div class="card ex"><h3>Example 19</h3><div class="q">What is the largest digit which can replace b to make the number 437,b32 divisible by 3?</div>
+<div class="opts" data-answer="E"><button data-k="A">(A) 3</button><button data-k="B">(B) 6</button><button data-k="C">(C) 2</button><button data-k="D">(D) 5</button><button data-k="E">(E) 8</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Digit sum: 4 + 3 + 7 + b + 3 + 2 = 19 + b.</div><div class="step">19 + b is divisible by 3 when b = 2, 5 or 8.</div><div class="step">The greatest value is <b>8</b>.</div></div></div><div class="card ex"><h3>Example 20</h3><div class="q">The three-digit number <span style="text-decoration:overline">2a3</span> is added to the number 326 to give the three-digit number <span style="text-decoration:overline">5b9</span>. If <span style="text-decoration:overline">5b9</span> is divisible by 9, then a + b equals:</div>
+<div class="opts" data-answer="C"><button data-k="A">(A) 2</button><button data-k="B">(B) 4</button><button data-k="C">(C) 6</button><button data-k="D">(D) 8</button><button data-k="E">(E) 9</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">5 + b + 9 = 14 + b must be divisible by 9, so b = 4 and the number is 549.</div><div class="step">Then <span style="text-decoration:overline">2a3</span> = 549 − 326 = 223, so a = 2.</div><div class="step">a + b = 2 + 4 = <b>6</b>.</div></div></div><div class="foot"><a href="02_last_digits_rules.html" class="">← Last-digit rules: 2, 4, 8, 16 and 5, 25, 125, 625</a><a href="04_rule_for_11.html" class="">The rule for 11 →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function fact(n){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r}
+function P(n,r){let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function C(n,r){if(r<0||r>n)return 0n;return P(n,r)/fact(r)}
+function fmt(x){return BigInt(x).toLocaleString('en-US')}
+function perms(arr){if(arr.length<=1)return [arr];const out=[];arr.forEach((x,i)=>perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
+function dsum(s){return [...String(s)].reduce((a,c)=>a+(+c||0),0)}
+function bigmod(s,m){let r=0;for(const c of String(s))r=(r*10+(+c))%m;return r}
+function clean(s){return String(s).replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'')}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.numq').forEach(q=>{const inp=q.querySelector('input'),b=q.querySelector('button'),fb=q.nextElementSibling;
+    const go=()=>{if(inp.value.trim()==='')return;if(Number(inp.value.replace(/,/g,''))===Number(q.dataset.answer)){fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';inp.disabled=true;b.disabled=true}
+      else fb.innerHTML='<span class="bad">✘ Not quite. Try again.</span>'};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+function go(){let s=clean($('#n').value);if(!s){$('#out').innerHTML='';return}let h='',x=s,guard=0;
+ while(x.length>1&&guard++<6){const t=dsum(x);h+=`<div class="mono" style="font-size:19px">${[...x].join(' + ')} = <b>${t}</b></div>`;x=String(t)}
+ const t=dsum(s);
+ h+=`<div style="margin-top:8px">Digit sum = <b>${t}</b>. &nbsp; ${t%3===0?chip('÷3 ✔','p'):chip('not ÷3','c')} ${t%9===0?chip('÷9 ✔','p'):chip('not ÷9','c')}</div>
+ <div class="small">The number and its digit sum leave the same remainder: ${s} mod 9 = ${bigmod(s,9)}, and ${t} mod 9 = ${t%9}.</div>`;$('#out').innerHTML=h}
+$('#n').oninput=go;go();
+function fb(){const p=$('#fb').value.replace(/[^0-9_]/g,''),d=+$('#fd').value;if((p.match(/_/g)||[]).length!==1){$('#fbout').innerHTML='Use exactly one _ for the blank.';return}
+ const known=dsum(p.replace('_',''));let ok=[];
+ let h=`<div>Known digits add to <b>${known}</b>. The sum ${known} + x must be a multiple of ${d}.</div><div class="row" style="margin-top:8px;gap:6px">`;
+ for(let x=0;x<=9;x++){if(x===0&&p[0]==='_'){h+=chip('0 (leading)','');continue}const good=(known+x)%d===0;if(good)ok.push(x);
+  h+=`<span class="chip ${good?'p':''}" title="${p.replace('_',x)}">${x}</span>`}
+ h+=`</div><div class="verdict p">${ok.length?`Works: ${ok.join(', ')} (sum ${ok.reduce((a,b)=>a+b,0)})`:'No digit works.'}</div>`;$('#fbout').innerHTML=h}
+$('#fb').oninput=fb;$('#fd').onchange=fb;fb();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"04_rule_for_11.html")location.href="04_rule_for_11.html";
+if(e.key==='ArrowLeft'&&"02_last_digits_rules.html")location.href="02_last_digits_rules.html";});
+</script></body></html>

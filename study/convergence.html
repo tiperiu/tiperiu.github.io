@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do the points settle down?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a curious kid's math notebook; try a guess, get a straight answer about why it works or fails.
+IDEA: the same Seyès school notebook as the π page; the guess is a red pen mark, the window a highlighter stroke.
+PICTURE: points piling up on a number line, a magnifying glass around the guess, and the n-versus-value chart with ε and n₀.
+COLOUR and TYPE: white paper, lilac ruling, pen-blue points, margin-red guess and misses, highlighter-yellow window. Kalam + Atkinson Hyperlegible.
+LAYOUT: pictures on the left, controls and the verdict on the right; one column on phones.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1c2331);--paper:light-dark(#ffffff,#1c2331);
+--fine:light-dark(#f0eef9,rgba(255,255,255,.028));--strong:light-dark(#dedaf2,rgba(255,255,255,.065));
+--margin:light-dark(#e03a3a,#ff7b7b);--ink:light-dark(#1d3594,#f4f2e6);--text:light-dark(#1b1d29,#e4e6ee);
+--pencil:light-dark(#5b6074,#a8aec2);--red:light-dark(#d23030,#ff8f86);
+--hi:light-dark(#ffe760,rgba(255,215,80,.36));--fill:light-dark(rgba(29,53,148,.08),rgba(244,242,230,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--text);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;background-color:var(--bg);
+background-image:linear-gradient(var(--strong) 1px,transparent 1px),linear-gradient(90deg,var(--strong) 1px,transparent 1px),linear-gradient(var(--fine) 1px,transparent 1px);
+background-size:100% 32px,32px 100%,100% 8px}
+.page{position:relative;max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,44px) max(3vw,16px) 40px}
+h1,h2,.big{font-family:Kalam,cursive;color:var(--ink);font-weight:700;line-height:1.08;text-wrap:balance;margin:0 0 10px}
+h1{font-size:clamp(34px,5vw,50px)}h2{font-size:clamp(22px,2.6vw,28px)}
+.big{font-size:clamp(24px,3vw,30px)}
+p{margin:0 0 12px;max-width:68ch}
+.small{font-size:14px;color:var(--pencil)}
+mark{background:var(--hi);color:inherit;padding:0 2px;border-radius:2px}
+.num{font-family:"Atkinson Hyperlegible Mono",monospace;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:700;cursor:pointer}
+button:hover{background:var(--fill)}button.go{background:var(--ink);color:var(--paper)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--margin);outline-offset:2px}
+input[type=text]{min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--pencil);background:var(--paper);color:var(--text);width:11em}
+input[type=range]{width:100%;accent-color:var(--margin);min-height:32px}
+label{font-weight:700}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 12px}
+.modes button{font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chips button{border-width:1.5px;font-weight:400;font-size:15px;min-height:40px;padding:6px 12px;border-color:var(--strong);color:var(--text)}
+.chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper);font-weight:700}
+.grp{font-size:14px;color:var(--pencil);margin-top:6px}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:14px}
+.panel{position:sticky;top:12px;display:grid;gap:14px}
+.fig{position:relative;width:100%}
+.fig canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
+#ovF{height:150px}#mgF{height:110px}#chF{height:clamp(260px,32vw,340px)}
+.cap{font-family:Kalam,cursive;font-size:19px;color:var(--ink);margin:14px 0 2px}
+.cap span{font-family:"Atkinson Hyperlegible",sans-serif;font-size:14px;color:var(--pencil)}
+.box{background:var(--paper);border:2px solid var(--strong);border-radius:12px;padding:14px 16px}
+.verdict{border-left:6px solid var(--pencil)}
+.verdict.pass{border-left-color:var(--ink)}.verdict.fail{border-left-color:var(--red)}.verdict.warn{border-left-color:#d4a000}
+.verdict h2{margin-bottom:6px}
+.verdict p:last-child{margin-bottom:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.row>div{display:grid;gap:4px}
+.epsv{font:700 22px/1.2 "Atkinson Hyperlegible Mono",monospace;color:var(--ink)}
+.def p{margin-bottom:8px}.def .sym{font:18px/1.5 "Atkinson Hyperlegible Mono",monospace;color:var(--ink)}
+.first{font-size:15px;color:var(--pencil)}
+details summary{cursor:pointer;font-weight:700}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Do the points settle down?</h1>
+  <p>A sequence is a never-ending list of numbers: a₁, a₂, a₃, … Plot them and watch where they pile up. An infinite sum works the same way: add one term at a time and plot each running total. Then make a guess L and test it the way mathematicians do, with a radius ε and a starting point n₀.</p>
+  <div class="modes" role="group" aria-label="Mode">
+    <button id="mSeq" aria-pressed="true">Sequences</button><button id="mSum" aria-pressed="false">Infinite sums</button>
+  </div>
+  <div class="grp">These settle down (converge):</div>
+  <div class="chips" id="chipsC"></div>
+  <div class="grp">These never settle (diverge):</div>
+  <div class="chips" id="chipsD"></div>
+
+  <div class="layout">
+    <div>
+      <p class="big" id="exTitle" style="margin-top:8px"></p>
+      <p id="exDesc"></p>
+      <p class="first num" id="exFirst"></p>
+      <p class="cap">All the points <span id="ovNote">Click anywhere on this line to place your guess L.</span></p>
+      <div class="fig" id="ovF"><canvas id="ov" aria-label="Number line with all the points"></canvas></div>
+      <p class="cap">Magnifying glass around L <span id="mgNote">Place a guess to look closely.</span></p>
+      <div class="fig" id="mgF"><canvas id="mg" aria-label="Zoomed-in number line around the guess L"></canvas></div>
+      <p class="cap">Point number n, and its value <span id="chNote"></span></p>
+      <div class="fig" id="chF"><canvas id="ch" aria-label="Chart of the value of each point against its number n"></canvas></div>
+      <p class="small"><label style="font-weight:400"><input type="checkbox" id="zoomY"> Zoom the chart onto the window around L</label></p>
+    </div>
+
+    <div class="panel">
+      <div class="box">
+        <div class="row">
+          <div><label for="Lin">Your guess L</label><input type="text" id="Lin" inputmode="decimal" placeholder="click a line" autocomplete="off"></div>
+          <button id="Lset">Set</button>
+          <button id="Ltrue">Show the real limit</button>
+        </div>
+        <p class="small" style="margin:8px 0 0">Or click on any of the three pictures.</p>
+      </div>
+      <div class="box">
+        <label for="eps">Radius ε (how close is close enough)</label>
+        <div class="epsv" id="epsV">ε = 0.1</div>
+        <input type="range" id="eps" min="-5" max="0.7" step="0.01" value="-1" aria-label="Radius epsilon, logarithmic">
+        <div class="row" style="margin-top:6px"><button data-eps="1">1</button><button data-eps="0.1">0.1</button><button data-eps="0.01">0.01</button><button data-eps="0.001">0.001</button><button data-eps="0.0001">0.0001</button></div>
+      </div>
+      <div class="box verdict" id="verdict" aria-live="polite"></div>
+      <div class="box def">
+        <p><b>What "converges to ℓ" means.</b> Whatever radius ε you pick, as small as you like, there is a point number n₀ such that every point from n₀ on is closer to ℓ than ε.</p>
+        <p class="sym">∀ε &gt; 0 ∃n₀ ∀n ≥ n₀ : |aₙ − ℓ| &lt; ε</p>
+        <p class="small" id="defSum" style="margin:0">For an infinite sum, the points are the running totals Sₙ = a₁ + a₂ + … + aₙ. The sum converges to S when the running totals do.</p>
+      </div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:24px">The page computes the first 1,000,000 points of each example. Companion page: how people compute the digits of π.</p>
+</div>
+
+<script>
+{
+const NMAX = 1000000;
+const $ = (s) => document.querySelector(s);
+const fmt = (n) => n.toLocaleString('en-US');
+const SUB = (n) => String(n).split('').map((c) => '₀₁₂₃₄₅₆₇₈₉'[+c]).join('');
+const cssColor = (v) => { const el = document.createElement('span'); el.style.color = `var(${v})`; document.body.appendChild(el); const c = getComputedStyle(el).color; el.remove(); return c; };
+const H = 0.5772156649015329;
+
+/* ---------- Examples ---------- */
+const seqFill = (f) => (A) => { for (let n = 1; n <= NMAX; n++) A[n] = f(n); };
+const sumFill = (t, start = 1) => (A) => { let s = 0, c = 0; for (let n = 1; n <= NMAX; n++){ const y = t(n - 1 + start) - c, u = s + y; c = (u - s) - y; s = u; A[n] = s; } };
+const EX = {
+  seq: [
+    { id: 'inv', label: '1/n', title: 'aₙ = 1/n', fill: seqFill((n) => 1 / n), lim: 0, limTxt: '0', desc: 'Shrinks toward 0, always staying above it.' },
+    { id: 'up', label: 'n/(n+1)', title: 'aₙ = n/(n + 1)', fill: seqFill((n) => n / (n + 1)), lim: 1, limTxt: '1', desc: 'Climbs toward 1 from below and never quite gets there.' },
+    { id: 'alt', label: '(−1)ⁿ/n', title: 'aₙ = (−1)ⁿ/n', fill: seqFill((n) => (n % 2 ? -1 : 1) / n), lim: 0, limTxt: '0', desc: 'Hops left and right of 0, a little closer each time.' },
+    { id: 'nines', label: '0.9, 0.99, 0.999, …', title: 'aₙ = 0.99…9 (n nines)', fill: seqFill((n) => 1 - Math.pow(10, -n)), lim: 1, limTxt: '1', desc: 'Every point is short of 1, yet they pile up at 1. That is why 0.999… (forever) equals 1.' },
+    { id: 'e', label: '(1 + 1/n)ⁿ', title: 'aₙ = (1 + 1/n)ⁿ', fill: seqFill((n) => Math.pow(1 + 1 / n, n)), lim: Math.E, limTxt: 'e = 2.718281…', desc: 'Interest added to a bank account more and more often. Climbs slowly toward the number e.' },
+    { id: 'fib', label: 'Fibonacci ratios', title: 'aₙ = Fₙ₊₁ / Fₙ: 1/1, 2/1, 3/2, 5/3, 8/5, …', fill: (A) => { let r = 1; A[1] = 1; for (let n = 2; n <= NMAX; n++){ r = 1 + 1 / r; A[n] = r; } }, lim: (1 + Math.sqrt(5)) / 2, limTxt: 'φ = 1.618033… (the golden ratio)', desc: 'Jumps above and below the golden ratio, closing in very fast.' },
+    { id: 'bounce', label: '(−1)ⁿ', title: 'aₙ = (−1)ⁿ', fill: seqFill((n) => (n % 2 ? -1 : 1)), lim: null, kind: 'bounce', wit: 1, desc: 'Jumps between −1 and 1 forever.',
+      why: 'The points keep landing on −1 and on 1, forever. Those are 2 apart, so a window of radius 1 around any L can never hold both. With ε = 1, points keep landing outside, however far you go.' },
+    { id: 'sin', label: 'sin(n)', title: 'aₙ = sin(n), with n in radians', fill: seqFill((n) => Math.sin(n)), lim: null, kind: 'bounce', wit: 0.5, desc: 'Wanders around between −1 and 1 without ever settling.',
+      why: 'The points keep coming back close to −1 and close to 1, forever. A window of radius 0.5 can never reach both, so with ε = 0.5 points keep landing outside it.' },
+    { id: 'sqrt', label: '√n', title: 'aₙ = √n', fill: seqFill((n) => Math.sqrt(n)), lim: null, kind: 'run', exit: (x) => Math.ceil(x * x), desc: 'Keeps growing, slowly but without end.',
+      why: 'The points grow past every number and never come back. Once n is bigger than (L + ε)², every point is beyond the window.' },
+  ],
+  sum: [
+    { id: 'half', label: '1/2 + 1/4 + 1/8 + …', title: '1/2 + 1/4 + 1/8 + 1/16 + …', fill: sumFill((n) => Math.pow(2, -n)), lim: 1, limTxt: '1', desc: 'Each hop covers half of the distance that is left to 1.' },
+    { id: 'nines', label: '9/10 + 9/100 + …', title: '9/10 + 9/100 + 9/1000 + …', fill: sumFill((n) => 9 * Math.pow(10, -n)), lim: 1, limTxt: '1', desc: 'The running totals are 0.9, 0.99, 0.999, … The sum is exactly 1.' },
+    { id: 'mad', label: '1 − 1/3 + 1/5 − …', title: '1 − 1/3 + 1/5 − 1/7 + …', fill: sumFill((n) => (n % 2 ? 1 : -1) / (2 * n - 1)), lim: Math.PI / 4, limTxt: 'π/4 = 0.785398…', desc: "Madhava's sum from the π page. Hops back and forth around π/4, slowly." },
+    { id: 'basel', label: '1 + 1/4 + 1/9 + …', title: '1 + 1/4 + 1/9 + 1/16 + … (one over the squares)', fill: sumFill((n) => 1 / (n * n)), lim: Math.PI * Math.PI / 6, limTxt: 'π²/6 = 1.644934…', desc: 'Euler found in 1734 that this adds up to π²/6. It gets there slowly.' },
+    { id: 'efact', label: '1 + 1 + 1/2 + 1/6 + …', title: '1 + 1 + 1/2 + 1/6 + 1/24 + … (one over the factorials)', fill: (A) => { let s = 0, t = 1; for (let n = 1; n <= NMAX; n++){ s += t; t /= n; A[n] = s; } }, lim: Math.E, limTxt: 'e = 2.718281…', desc: 'The terms shrink super fast, so it settles very quickly: 10 terms already give 6 correct decimals.' },
+    { id: 'ln2', label: '1 − 1/2 + 1/3 − …', title: '1 − 1/2 + 1/3 − 1/4 + …', fill: sumFill((n) => (n % 2 ? 1 : -1) / n), lim: Math.LN2, limTxt: 'ln 2 = 0.693147…', desc: 'Hops back and forth around ln 2.' },
+    { id: 'harm', label: '1 + 1/2 + 1/3 + …', title: '1 + 1/2 + 1/3 + 1/4 + … (the harmonic sum)', fill: sumFill((n) => 1 / n), lim: null, kind: 'run', exit: (x) => Math.ceil(Math.exp(x - H)), desc: 'The hops shrink to nothing, yet the sum never settles!',
+      why: 'The terms shrink to 0, but not fast enough. 1/3 + 1/4 is more than 1/2. 1/5 + 1/6 + 1/7 + 1/8 is more than 1/2. The next eight terms are more than 1/2 again, and so on forever. Infinitely many halves pass any number, just very slowly: it takes 12,367 terms to pass 10.' },
+    { id: 'grandi', label: '1 − 1 + 1 − 1 + …', title: '1 − 1 + 1 − 1 + …', fill: sumFill((n) => (n % 2 ? 1 : -1)), lim: null, kind: 'bounce', wit: 0.5, desc: 'The running totals go 1, 0, 1, 0, … forever.',
+      why: 'The running totals keep jumping between 1 and 0. A window of radius ½ can never hold both, so with ε = ½ points keep landing outside, however far you go.' },
+    { id: 'tri', label: '1 + 2 + 3 + …', title: '1 + 2 + 3 + 4 + …', fill: sumFill((n) => n), lim: null, kind: 'run', exit: (x) => Math.ceil((Math.sqrt(8 * x + 1) - 1) / 2), desc: 'Grows without end, faster and faster.',
+      why: 'Each running total is bigger than the one before, by more and more. They pass every number and never come back.' },
+  ],
+};
+
+/* ---------- State ---------- */
+let mode = 'seq', ex = EX.seq[0], A = new Float64Array(NMAX + 1), L = null, eps = 0.1, an = null;
+const nm = () => mode === 'seq' ? 'a' : 'S';
+function loadEx(e){ ex = e; ex.fill(A); L = null; $('#Lin').value = ''; renderChips(); renderEx(); update(); }
+function renderChips(){
+  const list = EX[mode];
+  const chip = (e) => `<button data-ex="${e.id}" aria-pressed="${e === ex}">${e.label}</button>`;
+  $('#chipsC').innerHTML = list.filter((e) => e.lim !== null).map(chip).join('');
+  $('#chipsD').innerHTML = list.filter((e) => e.lim === null).map(chip).join('');
+  document.querySelectorAll('[data-ex]').forEach((b) => b.addEventListener('click', () => loadEx(EX[mode].find((e) => e.id === b.dataset.ex))));
+}
+const vfmt = (v) => { if (!isFinite(v)) return String(v); if (Math.abs(v) >= 1e5) return fmt(Math.round(v)); const d = Math.min(10, Math.max(3, Math.ceil(-Math.log10(eps)) + 2)); return v.toFixed(d); };
+function renderEx(){
+  $('#exTitle').textContent = ex.title;
+  $('#exDesc').textContent = ex.desc;
+  const f = []; for (let n = 1; n <= 6; n++) f.push(`${nm()}${SUB(n)} = ${+A[n].toFixed(6)}`);
+  $('#exFirst').textContent = f.join(',  ') + ', …';
+  $('#Ltrue').disabled = ex.lim === null;
+  $('#Ltrue').title = ex.lim === null ? 'This one has no limit' : '';
+  $('#defSum').style.display = mode === 'sum' ? '' : 'none';
+}
+
+/* ---------- Analysis ---------- */
+function analyze(){
+  if (L === null) return null;
+  const r = { isLim: ex.lim !== null && Math.abs(L - ex.lim) < 1e-12 };
+  let lastBad = 0; for (let n = NMAX; n >= 1; n--) if (!(Math.abs(A[n] - L) < eps)){ lastBad = n; break; }
+  r.lastBad = lastBad; r.n0 = lastBad < NMAX ? lastBad + 1 : null;
+  let lastIn = 0; for (let n = NMAX; n >= 1; n--) if (Math.abs(A[n] - L) < eps){ lastIn = n; break; }
+  r.lastIn = lastIn;
+  if (ex.kind === 'run'){
+    let nx = null; for (let n = 1; n <= NMAX; n++) if (A[n] >= L + eps){ nx = n; break; }
+    r.nx = nx; r.nxEst = nx === null ? ex.exit(L + eps) : null;
+  }
+  return r;
+}
+function focusN(r){
+  if (!r) return 60;
+  if (ex.kind === 'bounce') return 80;
+  if (ex.kind === 'run') return r.nx ? Math.max(30, r.nx) : 400;
+  if (r.isLim || (ex.lim !== null && eps > Math.abs(L - ex.lim))) return r.n0 ? Math.max(20, r.n0) : NMAX / 1.6;
+  return Math.max(20, r.lastIn + 1);
+}
+
+/* ---------- Verdict ---------- */
+function verdict(r){
+  const v = $('#verdict'); v.className = 'box verdict';
+  const a = nm(), sv = (x) => `<span class="num">${vfmt(x)}</span>`, E = `<span class="num">${+eps.toPrecision(3)}</span>`;
+  if (!r){ v.innerHTML = `<h2>Make a guess</h2><p>Where do you think the points pile up? Click on a picture, or type a number for L. Then try different radii ε.</p>`; return; }
+  if (r.isLim){
+    v.classList.add('pass');
+    v.innerHTML = r.n0 ? `<h2>That's the limit</h2><p>For ε = ${E}, every point from n₀ = <b>${fmt(r.n0)}</b> on is inside the window around L = ${ex.limTxt.endsWith('…') ? ex.limTxt : ex.limTxt + '.'}</p><p>Make ε smaller: n₀ gets bigger, but there is always one. That is exactly what "converges to ${ex.limTxt.split(' =')[0]}" means.</p>`
+      : `<h2>That's the limit</h2><p>For ε = ${E} this one is slow: n₀ is bigger than ${fmt(NMAX)}, more than this page computes. It still exists. Try a bigger ε to see it.</p>`;
+    return;
+  }
+  if (ex.lim !== null){
+    const d = Math.abs(L - ex.lim), side = ex.lim > L ? 'right' : 'left';
+    if (eps > d){
+      v.classList.add('warn');
+      v.innerHTML = `<h2>Passes for this ε, but…</h2><p>Your window is so wide that it also covers the spot where the points really pile up, so ${r.n0 ? `from n₀ = ${fmt(r.n0)} on the points are inside it` : 'the points end up inside it'}.</p><p>The definition says <b>every</b> ε must work, even tiny ones. Your L is ${sv(d)} away from the pile-up spot, so any ε smaller than that will fail.</p><button class="go" id="why">Show why it's wrong</button>`;
+      $('#why').addEventListener('click', () => setEps(d / 2));
+      return;
+    }
+    v.classList.add('fail');
+    let crossed = false; for (let n = 1; n <= Math.min(NMAX, 5000); n++) if ((A[n] - L) * (ex.lim - L) < 0){ crossed = true; break; }
+    const how = crossed ? `The points start on the other side of L, go past it, and pile up to its ${side}.` : `The points never even reach L: they pile up to its ${side}.`;
+    if (r.lastIn >= NMAX - 1){ v.innerHTML = `<h2>Not the limit, but very close</h2><p>Your L is only ${sv(d)} away from where the points pile up. With ε = ${E}, points are still landing in the window at n = ${fmt(NMAX)}; the gap would show up later than this page computes. Try a smaller ε.</p>`; return; }
+    v.innerHTML = `<h2>Not the limit: there is a gap</h2><p>${how} ${r.lastIn ? `After point ${a}${SUB(r.lastIn)}, no point ever lands in the window around L again.` : 'No point ever lands in the window around L.'} Between the window and the pile-up there is an empty gap.</p><p>So for ε = ${E} no n₀ works: whatever n₀ you pick, the points after it are all outside the window. L is not the limit.</p>`;
+    return;
+  }
+  // divergent
+  v.classList.add('fail');
+  if (ex.kind === 'run'){
+    const at = r.nx ? `After point ${a}${SUB(r.nx)}, every point is beyond the window, forever.` : `Up to n = ${fmt(NMAX)} the points have not left the window yet, but they never stop growing: they pass L + ε at about n = ${fmt(r.nxEst)}.`;
+    v.innerHTML = `<h2>No limit: the points run away</h2><p>${at} So no n₀ works, and that is true for every L.</p><p>${ex.why}</p>`;
+    return;
+  }
+  if (r.n0){
+    v.className = 'box verdict warn';
+    v.innerHTML = `<h2>Passes for this ε, but…</h2><p>With ε = ${E}, the window is wide enough to hold every point from n₀ = ${fmt(r.n0)} on. But the definition must work for every ε.</p><button class="go" id="why">Try ε = ${ex.wit}</button>`;
+    $('#why').addEventListener('click', () => setEps(ex.wit));
+    return;
+  }
+  v.innerHTML = `<h2>No limit: points keep jumping out</h2><p>With ε = ${E}, points keep landing outside the window around L: the last one we checked is ${a}${SUB(r.lastBad)}, at the very end of the ${fmt(NMAX)} we computed. No n₀ works, and that is true for every L.</p><p>${ex.why}</p>`;
+}
+
+/* ---------- Drawing ---------- */
+const canv = {};
+function ctx(id){
+  const c = $('#' + id), W = c.clientWidth, Hh = c.clientHeight, r = devicePixelRatio || 1;
+  if (c.width !== Math.round(W * r) || c.height !== Math.round(Hh * r)){ c.width = Math.round(W * r); c.height = Math.round(Hh * r); }
+  const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, Hh);
+  g.font = '13px "Atkinson Hyperlegible", sans-serif'; g.textBaseline = 'alphabetic';
+  return { c, g, W, H: Hh };
+}
+function ticks(a, b, n){
+  const span = b - a; if (!(span > 0)) return [a];
+  const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p, step = (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
+  const out = []; for (let t = Math.ceil(a / step) * step; t <= b + step * 1e-9; t += step) out.push(Math.abs(t) < step * 1e-9 ? 0 : t);
+  return out;
+}
+const tfmt = (t, step) => { const d = Math.max(0, -Math.floor(Math.log10(step) + 1e-9)); return Math.abs(t) >= 1e5 ? fmt(Math.round(t)) : t.toFixed(Math.min(d, 8)); };
+let COL = {};
+function colors(){ COL = { ink: cssColor('--ink'), red: cssColor('--red'), pencil: cssColor('--pencil'), hi: cssColor('--hi'), fill: cssColor('--fill'), strong: cssColor('--strong'), paper: cssColor('--paper') }; }
+let view = { ov: null, mg: null, ch: null };
+
+function drawOv(r, Nshow){
+  const { g, W, H: Hh } = ctx('ov'), l = 22, rr = 22, ay = Hh - 42, py = ay - 16;
+  const M = Math.min(Nshow, NMAX);
+  let lo = Infinity, hi = -Infinity; for (let n = 1; n <= M; n++){ const v = A[n]; if (v < lo) lo = v; if (v > hi) hi = v; }
+  if (mode === 'sum'){ lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+  if (L !== null){ lo = Math.min(lo, L - eps); hi = Math.max(hi, L + eps); }
+  if (L !== null && eps > (hi - lo) * 0.6){ lo = Math.min(lo, L - eps); hi = Math.max(hi, L + eps); }
+  if (hi - lo < 1e-9){ lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+  const X = (v) => l + (v - lo) / (hi - lo) * (W - l - rr);
+  view.ov = { lo, hi, l, rr, W };
+  if (L !== null){
+    const x0 = X(L - eps), x1 = X(L + eps);
+    g.fillStyle = COL.hi; g.fillRect(Math.min(x0, x1 - 2), py - 26, Math.max(2, x1 - x0), 44);
+  }
+  g.strokeStyle = COL.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(l - 10, ay); g.lineTo(W - rr + 10, ay); g.stroke();
+  const tk = ticks(lo, hi, Math.max(3, Math.floor(W / 110))), step = tk.length > 1 ? tk[1] - tk[0] : 1;
+  g.fillStyle = COL.pencil; g.textAlign = 'center'; g.lineWidth = 1.2;
+  for (const t of tk){ const x = X(t); g.beginPath(); g.moveTo(x, ay); g.lineTo(x, ay + 7); g.stroke(); g.fillText(tfmt(t, step), x, ay + 22); }
+  if (mode === 'sum'){
+    g.strokeStyle = COL.ink; g.globalAlpha = 0.55; g.lineWidth = 1.4;
+    let prev = 0; for (let n = 1; n <= Math.min(M, 14); n++){ const x0 = X(prev), x1 = X(A[n]), h = Math.min(34, Math.abs(x1 - x0) / 2 + 4); g.beginPath(); g.moveTo(x0, py); g.quadraticCurveTo((x0 + x1) / 2, py - h * 1.6, x1, py); g.stroke(); prev = A[n]; }
+    g.globalAlpha = 1; g.strokeStyle = COL.ink; g.lineWidth = 1.6; g.beginPath(); g.arc(X(0), py, 4.5, 0, 7); g.stroke();
+  }
+  g.fillStyle = COL.ink; g.globalAlpha = 0.5;
+  const stp = M > 4000 ? Math.ceil(M / 4000) : 1;
+  for (let n = 1; n <= M; n += (n < 400 ? 1 : stp)){ const x = X(A[n]); g.beginPath(); g.arc(x, py, 3.6, 0, 7); g.fill(); }
+  g.globalAlpha = 1; g.font = '15px Kalam, cursive'; g.fillStyle = COL.ink;
+  let lastX = -99; for (let n = 1; n <= Math.min(M, 5); n++){ const x = X(A[n]); if (Math.abs(x - lastX) > 26){ g.fillText(nm() + SUB(n), x, py - 12 - (mode === 'sum' ? 22 : 0)); lastX = x; } }
+  if (L !== null){
+    const x = X(L); g.strokeStyle = COL.red; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, py - 30); g.lineTo(x, ay + 2); g.stroke();
+    g.fillStyle = COL.red; g.font = 'bold 17px Kalam, cursive'; g.fillText('L', x, py - 34);
+  }
+}
+function drawMg(r, Nshow){
+  const { g, W, H: Hh } = ctx('mg'), l = 22, rr = 22, ay = Hh - 36, py = ay - 18;
+  if (L === null){ g.fillStyle = COL.pencil; g.textAlign = 'center'; g.fillText('Place a guess L first.', W / 2, Hh / 2); view.mg = null; return; }
+  const lo = L - 3.5 * eps, hi = L + 3.5 * eps, X = (v) => l + (v - lo) / (hi - lo) * (W - l - rr);
+  view.mg = { lo, hi, l, rr, W };
+  g.fillStyle = COL.hi; g.fillRect(X(L - eps), py - 22, X(L + eps) - X(L - eps), 40);
+  g.strokeStyle = COL.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(l - 10, ay); g.lineTo(W - rr + 10, ay); g.stroke();
+  g.textAlign = 'center'; g.fillStyle = COL.pencil; g.lineWidth = 1.2;
+  for (const [v, t] of [[L - eps, 'L − ε'], [L, 'L'], [L + eps, 'L + ε']]){ const x = X(v); g.beginPath(); g.moveTo(x, ay); g.lineTo(x, ay + 7); g.stroke(); g.fillText(t, x, ay + 21); }
+  const M = Math.min(NMAX, Math.max(Nshow, 2000)), n0 = r && r.n0 ? r.n0 : Infinity;
+  let drawn = 0;
+  for (let n = 1; n <= M && drawn < 6000; n++){
+    const v = A[n]; if (v < lo || v > hi) continue;
+    const inside = Math.abs(v - L) < eps;
+    g.fillStyle = inside ? (n >= n0 ? COL.ink : COL.pencil) : COL.red; g.globalAlpha = 0.6;
+    g.beginPath(); g.arc(X(v), py, 3.4, 0, 7); g.fill(); drawn++;
+  }
+  g.globalAlpha = 1;
+  const x = X(L); g.strokeStyle = COL.red; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, py - 24); g.lineTo(x, ay + 2); g.stroke();
+  if (ex.lim !== null && r && !r.isLim){ const xl = X(ex.lim); if (xl < l || xl > W - rr){ g.fillStyle = COL.pencil; g.textAlign = xl < l ? 'left' : 'right'; g.fillText(xl < l ? '◀ the points pile up this way' : 'the points pile up this way ▶', xl < l ? l : W - rr, py - 28); } }
+}
+function drawCh(r, Nshow){
+  const { g, W, H: Hh } = ctx('ch'), l = 58, rr = 14, t = 14, b = 46;
+  const N = Math.max(10, Math.min(NMAX, Math.round(Nshow))), stp = N > 3000 ? Math.ceil(N / 3000) : 1;
+  const zoom = $('#zoomY').checked && L !== null;
+  let lo = Infinity, hi = -Infinity;
+  if (zoom){ lo = L - 4 * eps; hi = L + 4 * eps; }
+  else { for (let n = 1; n <= N; n += (n < 400 ? 1 : stp)){ const v = A[n]; if (v < lo) lo = v; if (v > hi) hi = v; } if (L !== null){ lo = Math.min(lo, L - eps); hi = Math.max(hi, L + eps); } if (hi - lo < 1e-9){ lo -= 1; hi += 1; } const p = (hi - lo) * 0.06; lo -= p; hi += p; }
+  const X = (n) => l + (n - 1) / Math.max(1, N - 1) * (W - l - rr), Y = (v) => t + (hi - v) / (hi - lo) * (Hh - t - b);
+  view.ch = { lo, hi, t, b, H: Hh };
+  if (L !== null){
+    const y0 = Y(L + eps), y1 = Y(L - eps);
+    g.fillStyle = COL.hi; g.fillRect(l, Math.min(y0, y1 - 2), W - l - rr, Math.max(2, y1 - y0));
+    if (r && r.n0 && r.n0 <= N){ g.fillStyle = COL.fill; g.fillRect(X(r.n0), t, W - rr - X(r.n0), Hh - t - b); }
+  }
+  g.strokeStyle = COL.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(l, t); g.lineTo(l, Hh - b); g.lineTo(W - rr, Hh - b); g.stroke();
+  g.fillStyle = COL.pencil; g.textAlign = 'right'; g.lineWidth = 1;
+  const ty = ticks(lo, hi, 5), sy = ty.length > 1 ? ty[1] - ty[0] : 1;
+  for (const v of ty){ const y = Y(v); if (y < t || y > Hh - b) continue; g.fillText(tfmt(v, sy), l - 8, y + 4); g.strokeStyle = COL.strong; g.beginPath(); g.moveTo(l, y); g.lineTo(W - rr, y); g.stroke(); }
+  g.textAlign = 'center'; const tx = ticks(1, N, Math.max(3, Math.floor(W / 120))), sx = tx.length > 1 ? tx[1] - tx[0] : 1;
+  for (const n of tx){ if (n < 1) continue; g.fillText(fmt(Math.round(n)), X(n), Hh - b + 18); }
+  g.fillText('point number n', (l + W - rr) / 2, Hh - 6);
+  const n0 = r && r.n0 ? r.n0 : Infinity, sz = N > 300 ? 2.2 : N > 80 ? 3 : 4;
+  for (let n = 1; n <= N; n += (n < 400 ? 1 : stp)){
+    let v = A[n], y = Y(v), clipped = false;
+    if (y < t){ y = t; clipped = true; } else if (y > Hh - b){ y = Hh - b; clipped = true; }
+    const inside = L !== null && Math.abs(v - L) < eps;
+    g.fillStyle = L === null ? COL.ink : inside ? (n >= n0 ? COL.ink : COL.pencil) : COL.red;
+    if (clipped){ g.fillRect(X(n) - 1, y - (y === t ? 0 : 5), 2, 5); } else g.fillRect(X(n) - sz / 2, y - sz / 2, sz, sz);
+  }
+  if (L !== null){ g.strokeStyle = COL.red; g.lineWidth = 1.5; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(l, Y(L)); g.lineTo(W - rr, Y(L)); g.stroke(); g.setLineDash([]); g.fillStyle = COL.red; g.textAlign = 'left'; g.font = 'bold 16px Kalam, cursive'; if (Y(L) > t && Y(L) < Hh - b) g.fillText('L', l + 4, Y(L) - 5); }
+  if (r && r.n0 && r.n0 <= N && L !== null){
+    const x = X(r.n0); g.strokeStyle = COL.ink; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(x, t); g.lineTo(x, Hh - b); g.stroke(); g.setLineDash([]);
+    g.fillStyle = COL.ink; g.font = 'bold 16px Kalam, cursive'; g.textAlign = x > W - 140 ? 'right' : 'left'; g.fillText(`n₀ = ${fmt(r.n0)}`, x + (x > W - 140 ? -6 : 6), t + 16);
+  }
+  $('#chNote').textContent = L === null ? `First ${fmt(N)} points.` : `First ${fmt(N)} points. Yellow band: within ε of L. Red: outside it.`;
+}
+function update(){
+  colors();
+  an = analyze();
+  const Nshow = Math.min(NMAX, Math.round(focusN(an) * 1.6) + 5);
+  drawOv(an, Nshow); drawMg(an, Nshow); drawCh(an, Nshow);
+  verdict(an);
+  $('#epsV').textContent = 'ε = ' + (+eps.toPrecision(3));
+  if (L !== null && view.ov){ const z = (view.ov.hi - view.ov.lo) / (7 * eps); $('#mgNote').textContent = z > 1.5 ? `Zoomed in about ${fmt(Math.round(z))} times. Yellow: the window from L − ε to L + ε.` : 'Yellow: the window from L − ε to L + ε.'; }
+  else $('#mgNote').textContent = 'Place a guess to look closely.';
+  $('#ovNote').textContent = L === null ? 'Click anywhere on this line to place your guess L.' : 'The red mark is your guess L; the yellow window reaches ε to each side.';
+}
+
+/* ---------- Input ---------- */
+function setL(v, snapped){ L = v; $('#Lin').value = String(+v.toPrecision(snapped ? 15 : 10)); update(); }
+function setEps(v){ eps = Math.min(Math.pow(10, 0.7), Math.max(1e-5, v)); $('#eps').value = Math.log10(eps); update(); }
+function clickLine(view, ev, snapPx){
+  if (!view) return; const rect = ev.currentTarget.getBoundingClientRect(), x = ev.clientX - rect.left;
+  let v = view.lo + (x - view.l) / (view.W - view.l - view.rr) * (view.hi - view.lo);
+  const pxPer = (view.W - view.l - view.rr) / (view.hi - view.lo);
+  if (ex.lim !== null && Math.abs(v - ex.lim) * pxPer < snapPx){ setL(ex.lim, true); return; }
+  setL(v);
+}
+$('#ov').addEventListener('click', (e) => clickLine(view.ov, e, 6));
+$('#mg').addEventListener('click', (e) => clickLine(view.mg, e, 3));
+$('#ch').addEventListener('click', (e) => { const vw = view.ch; if (!vw) return; const rect = e.currentTarget.getBoundingClientRect(), y = e.clientY - rect.top; const v = vw.hi - (y - vw.t) / (vw.H - vw.t - vw.b) * (vw.hi - vw.lo); const pxPer = (vw.H - vw.t - vw.b) / (vw.hi - vw.lo); if (ex.lim !== null && Math.abs(v - ex.lim) * pxPer < 5) setL(ex.lim, true); else setL(v); });
+$('#Lset').addEventListener('click', () => { const v = parseFloat($('#Lin').value.replace(',', '.').replace('−', '-')); if (isFinite(v)) setL(v); });
+$('#Lin').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#Lset').click(); });
+$('#Ltrue').addEventListener('click', () => { if (ex.lim !== null) setL(ex.lim, true); });
+$('#eps').addEventListener('input', (e) => { eps = Math.pow(10, +e.target.value); update(); });
+document.querySelectorAll('[data-eps]').forEach((b) => b.addEventListener('click', () => setEps(+b.dataset.eps)));
+$('#zoomY').addEventListener('change', update);
+const setMode = (m) => { mode = m; $('#mSeq').setAttribute('aria-pressed', m === 'seq'); $('#mSum').setAttribute('aria-pressed', m === 'sum'); loadEx(EX[m][0]); };
+$('#mSeq').addEventListener('click', () => setMode('seq'));
+$('#mSum').addEventListener('click', () => setMode('sum'));
+let raf = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); });
+['#ovF', '#mgF', '#chF'].forEach((s) => ro.observe($(s)));
+new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', update);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(update);
+loadEx(EX.seq[0]);
+}
+</script>
+</body>
+</html>

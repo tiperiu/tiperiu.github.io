@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circular permutations — Counting Techniques</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Counting Techniques<small>AMC 8 · Chapter 11</small></span><span class="sp"></span>
+<a href="08_grouping.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_permutations_factorial.html">1. Permutations & factorial</option><option value="02_combinations.html">2. Combinations: order doesn't matter</option><option value="03_sum_and_product_rule.html">3. Sum rule & product rule</option><option value="04_charts.html">4. Counting with charts</option><option value="05_tree_diagrams.html">5. Tree diagrams</option><option value="06_water_pipes.html">6. Water pipes (grid paths)</option><option value="07_restrictions.html">7. Restrictions & the complement</option><option value="08_grouping.html">8. Grouping & repeated letters</option><option value="09_circular.html" selected>9. Circular permutations</option><option value="10_practice.html">10. Practice generator</option></select>
+<a href="10_practice.html" class="" title="Next (→)">Next →</a>
+<span class="pg">9 / 10</span></header><main><h1><span class="num">9.</span> Circular permutations</h1>
+<p class="lead">At a round table, turning everyone one seat to the left gives the <b>same</b> seating. Only who sits next to whom matters.</p>
+<div class="card thm"><b class="t">Theorem 3.</b> The number of ways to arrange n different objects in a circle is (n − 1)!.</div>
+<div class="card"><h3>Why?</h3><p>Rotating the table doesn't change the arrangement, so put person A in a fixed seat.
+Then go clockwise from A and seat B, C, …, M. That's the same as arranging the other n − 1 people in a <b>row</b>: (n − 1)! ways.
+<br>Another way to see it: n! row arrangements, but each circle arrangement shows up n times (once per rotation). n! ÷ n = (n − 1)!.</p></div>
+<div class="card play"><h3>Round table</h3>
+<div class="row">people: <input type="number" id="cn" value="4" min="3" max="6"> <button id="rot">Rotate ⟳</button> <button id="shuf">Another seating</button> <button id="cls">Show all different tables</button></div>
+<div class="row" style="align-items:flex-start;gap:20px;margin-top:8px"><div id="table"></div><div id="cmsg" style="max-width:480px"></div></div>
+<div id="call" style="margin-top:10px"></div></div>
+<div class="card ex"><h3>Example 18</h3><div class="q">In how many ways is it possible to seat seven people at a round table?</div>
+<div class="numq row" data-answer="720">Your answer: <input type="number"> <button class="pri">Check</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">(n − 1)! = (7 − 1)! = 6! = <b>720</b>.</div></div></div><div class="card ex"><h3>Example 19</h3><div class="q">In how many ways is it possible to seat seven people at a round table if Alex and Bob must not sit in adjacent seats?</div>
+<div class="opts" data-answer="B"><button data-k="A">(A) 720</button><button data-k="B">(B) 480</button><button data-k="C">(C) 120</button><button data-k="D">(D) 60</button><button data-k="E">(E) 90</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">All seatings: (7 − 1)! = 720.</div><div class="step">Count the seatings where Alex and Bob <i>are</i> together. Glue them into one unit, which leaves 6 units around the table: (6 − 1)! = 5! = 120.</div><div class="step">The unit can be Alex-Bob or Bob-Alex, so multiply by 2: 240.</div><div class="step">Not together: 720 − 240 = <b>480</b>.</div></div><button class="bf" data-ex="19">Check by computer</button> <span class="bfo"></span></div><div class="card ex"><h3>Example 20</h3><div class="q">In how many ways can four men and four women be seated at a round table if no two men are to be in adjacent seats?</div>
+<div class="opts" data-answer="B"><button data-k="A">(A) 120</button><button data-k="B">(B) 144</button><button data-k="C">(C) 121</button><button data-k="D">(D) 60</button><button data-k="E">(E) 72</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Seat the four women first, around the table: (4 − 1)! = 3! = 6 ways.</div><div class="step">That leaves exactly 4 gaps, one between each pair of neighbouring women. The men go in the gaps, one per gap, so no two men sit together: 4! = 24 ways.</div><div class="step">Product rule: 3! × 4! = 6 × 24 = <b>144</b>.</div></div><div id="ex20pic"></div><button class="bf" data-ex="20">Check by computer</button> <span class="bfo"></span></div><div class="card ex"><h3>Example 21</h3><div class="q">In how many ways can a family of six people be seated at a round table if the youngest kid must sit between the parents?</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 6</button><button data-k="B">(B) 7</button><button data-k="C">(C) 10</button><button data-k="D">(D) 12</button><button data-k="E">(E) 24</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Glue Parent – Kid – Parent into one unit. That leaves 4 units around the table: (4 − 1)! = 3! = 6 ways.</div><div class="step">The two parents can swap places, so multiply by 2.</div><div class="step">(4 − 1)! × 2 = <b>12</b>.</div></div><button class="bf" data-ex="21">Check by computer</button> <span class="bfo"></span></div><div class="foot"><a href="08_grouping.html" class="">← Grouping & repeated letters</a><a href="10_practice.html" class="">Practice generator →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function fact(n){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r}
+function P(n,r){let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function C(n,r){if(r<0||r>n)return 0n;return P(n,r)/fact(r)}
+function fmt(x){return BigInt(x).toLocaleString('en-US')}
+function perms(arr){if(arr.length<=1)return [arr];const out=[];arr.forEach((x,i)=>perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.numq').forEach(q=>{const inp=q.querySelector('input'),b=q.querySelector('button'),fb=q.nextElementSibling;
+    const go=()=>{if(inp.value.trim()==='')return;if(Number(inp.value.replace(/,/g,''))===Number(q.dataset.answer)){fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';inp.disabled=true;b.disabled=true}
+      else fb.innerHTML='<span class="bad">✘ Not quite. Try again.</span>'};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+const NAMES='ABCDEF',COL=['#e74c3c','#2f5bd3','#1f9d55','#d99a00','#8e44ad','#16a085'];
+let seat=[],angle=0;
+function tsvg(arr,r=95,size=240,rotDeg=0){const c=size/2;let s=`<svg width="${size}" height="${size}"><circle cx="${c}" cy="${c}" r="${r-28}" fill="#f1e6d0" stroke="#c9b48a" stroke-width="3"/>`;
+ arr.forEach((p,i)=>{const a=(i/arr.length)*2*Math.PI+rotDeg*Math.PI/180;const x=c+r*Math.sin(a),y=c-r*Math.cos(a);const ci=NAMES.indexOf(p);
+  s+=`<circle cx="${x}" cy="${y}" r="${size>150?18:11}" fill="${COL[ci]}"/><text x="${x}" y="${y+(size>150?6:4)}" text-anchor="middle" fill="#fff" font-weight="700" font-size="${size>150?16:11}">${p}</text>`});return s+'</svg>'}
+function canon(a){const i=a.indexOf('A');return a.slice(i).concat(a.slice(0,i)).join('')}
+function cdraw(){const n=seat.length;$('#table').innerHTML=tsvg(seat,95,240,angle);
+ $('#cmsg').innerHTML=`<div>Going clockwise from A: <b>${canon(seat)}</b></div><div class="small">Rotating doesn't change this, because it's still the same table.</div>
+ <div class="mono" style="margin-top:8px;font-size:18px">${n}! ÷ ${n} = ${fmt(fact(n))} ÷ ${n} = <b>${fmt(fact(n-1))}</b> = (${n} − 1)!</div>`}
+function cinit(){const n=Math.max(3,Math.min(6,+$('#cn').value|0));seat=NAMES.slice(0,n).split('');angle=0;$('#call').innerHTML='';cdraw()}
+$('#cn').oninput=cinit;
+$('#rot').onclick=()=>{seat.push(seat.shift());cdraw()};
+$('#shuf').onclick=()=>{for(let i=seat.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[seat[i],seat[j]]=[seat[j],seat[i]]}cdraw()};
+$('#cls').onclick=()=>{const n=seat.length;const rest=perms(NAMES.slice(1,n).split(''));if(rest.length>24){$('#call').innerHTML=`<div class="small">${rest.length} tables: too many to draw. Try 3, 4 or 5 people.</div>`;return}
+ $('#call').innerHTML=`<b>All ${rest.length} different tables (A fixed at the top):</b><div class="row">`+rest.map(r=>`<div style="text-align:center">${tsvg(['A',...r],46,120)}<div class="small">A${r.join('')}</div></div>`).join('')+'</div>'};
+cinit();
+// brute-force checks: fix person 0 in seat 0, permute the rest
+function circ(n,test){let c=0;perms([...Array(n-1)].map((_,i)=>i+1)).forEach(p=>{if(test([0,...p]))c++});return c}
+const adj=(t,a,b)=>{const n=t.length,i=t.indexOf(a),j=t.indexOf(b);return (i-j+n)%n===1||(j-i+n)%n===1};
+const checks={19:()=>{const c=circ(7,t=>!adj(t,0,1));return `Went through all 720 seatings: Alex (0) and Bob (1) are apart in <b>${c}</b> of them.`},
+ 20:()=>{const c=circ(8,t=>{for(let i=0;i<8;i++)if(t[i]<4&&t[(i+1)%8]<4)return false;return true});return `Went through all 5040 seatings of 8 people (0–3 are men): <b>${c}</b> have no two men next to each other.`},
+ 21:()=>{const c=circ(6,t=>{const n=6,k=t.indexOf(2),L=t[(k+5)%n],R=t[(k+1)%n];return (L===0&&R===1)||(L===1&&R===0)});return `Went through all 120 seatings (0, 1 = parents, 2 = youngest kid): <b>${c}</b> have the kid between the parents.`}};
+$$('.bf').forEach(b=>b.onclick=()=>{b.nextElementSibling.innerHTML=checks[b.dataset.ex]()});
+$('#ex20pic').innerHTML=(()=>{const arr=['W','M','W','M','W','M','W','M'];const c=90,r=62;let s=`<svg width="180" height="180"><circle cx="${c}" cy="${c}" r="40" fill="#f1e6d0"/>`;
+ arr.forEach((p,i)=>{const a=i/8*2*Math.PI,x=c+r*Math.sin(a),y=c-r*Math.cos(a);s+=p==='W'?`<circle cx="${x}" cy="${y}" r="13" fill="#e74c3c"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="#fff" font-weight="700">W</text>`:`<rect x="${x-12}" y="${y-12}" width="24" height="24" fill="#fff" stroke="#2f5bd3" stroke-width="2" stroke-dasharray="4 2"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="#2f5bd3" font-size="12">M?</text>`});
+ return s+'</svg><div class="small">Women first, then a man in each gap.</div>'})();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"10_practice.html")location.href="10_practice.html";
+if(e.key==='ArrowLeft'&&"08_grouping.html")location.href="08_grouping.html";});
+</script></body></html>

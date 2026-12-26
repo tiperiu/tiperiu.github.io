@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finding the number — Remainders</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Remainders<small>AMC 8 · Chapter 20</small></span><span class="sp"></span>
+<a href="04_same_remainder.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_division_with_remainder.html">1. Division with remainder</option><option value="02_residue_classes.html">2. Residue classes</option><option value="03_finding_the_divisor.html">3. Finding the divisor</option><option value="04_same_remainder.html">4. Same remainder, common divisor</option><option value="05_finding_the_number.html" selected>5. Finding the number</option><option value="06_remainder_arithmetic.html">6. Remainders of sums and products</option><option value="07_calendar_problems.html">7. Calendar problems</option><option value="08_practice.html">8. Practice generator</option></select>
+<a href="06_remainder_arithmetic.html" class="" title="Next (→)">Next →</a>
+<span class="pg">5 / 8</span></header><main><h1><span class="num">5.</span> Finding the number</h1>
+<p class="lead">"Divided by 2, 3, 4 it leaves 1, 2, 3." The trick is to shift the number so that every remainder becomes 0.</p>
+<div class="card thm"><b class="t">The shift trick.</b><br>
+• Same remainder every time (x = 3k + 1 = 4m + 1 = 5n + 1): then x − 1 is a multiple of every divisor, so x − 1 is a multiple of their <b>LCM</b>.<br>
+• Same "shortfall" every time (remainders 1, 2, 3 when dividing by 2, 3, 4, always 1 short of a full group): then x + 1 is a multiple of the LCM.<br>
+Find the right multiple of the LCM, then shift back.</div>
+<div class="card play"><h3>Search for numbers that fit</h3>
+<p>Each row is one condition "leaves remainder r when divided by d". The numbers that pass all the conditions are green.</p>
+<div id="conds"></div><div class="row" style="margin-top:6px"><button id="addc">+ condition</button> up to <input type="number" id="cmax" value="200" style="width:90px">
+<button data-p="2:1,3:1,4:1,5:1">Ex 10</button><button data-p="2:1,3:2,4:3">Ex 11</button><button data-p="8:6,9:6">Ex 12</button><button data-p="5:3,7:5">Ex 20</button><button data-p="11:10,10:7,6:3">Ex 27</button></div>
+<div id="o5" style="margin-top:10px"></div></div>
+<div class="card ex"><h3>Example 10</h3><div class="q">If a certain number is divided by 2, 3, 4 or 5, the remainder is 1 in each case. What is the least number that satisfies these conditions?</div>
+<div class="opts" data-answer="C"><button data-k="A">(A) 59</button><button data-k="B">(B) 60</button><button data-k="C">(C) 61</button><button data-k="D">(D) 121</button><button data-k="E">(E) 30</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">The number a leaves 1 each time, so a − 1 is divisible by 2, 3, 4 and 5.</div><div class="step">So a − 1 is a multiple of LCM(2, 3, 4, 5) = 60.</div><div class="step">The least is a − 1 = 60, so a = <b>61</b>. (a − 1 = 0 would give a = 1, which is smaller than the divisors; the book wants a number that is actually divided.)</div></div></div><div class="card ex"><h3>Example 11</h3><div class="q">What is the smallest whole number such that if it is divided by 2, 3 and 4, the remainders will be 1, 2 and 3, respectively?</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 21</button><button data-k="B">(B) 31</button><button data-k="C">(C) 12</button><button data-k="D">(D) 11</button><button data-k="E">(E) 10</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">x = 2q₁ + 1 = 3q₂ + 2 = 4q₃ + 3. Each time x is exactly 1 short of a full group.</div><div class="step">Add 1: x + 1 = 2(q₁ + 1) = 3(q₂ + 1) = 4(q₃ + 1), so x + 1 is a multiple of LCM(2, 3, 4) = 12.</div><div class="step">The smallest is x + 1 = 12, so x = <b>11</b>.</div></div></div><div class="card ex"><h3>Example 12</h3><div class="q">The members of a band are arranged in a rectangular formation. When they are arranged in 8 rows, there are 2 positions unoccupied in the formation. When they are arranged in 9 rows, there are 3 positions unoccupied. How many members are in the band if the membership is between 100 and 200?</div>
+<div class="opts" data-answer="B"><button data-k="A">(A) 144</button><button data-k="B">(B) 150</button><button data-k="C">(C) 120</button><button data-k="D">(D) 60</button><button data-k="E">(E) 72</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">x = 8q₁ − 2 = 9q₂ − 3.</div><div class="step">Subtract 6: x − 6 = 8q₁ − 8 = 8(q₁ − 1) and x − 6 = 9q₂ − 9 = 9(q₂ − 1). So x − 6 is a multiple of LCM(8, 9) = 72.</div><div class="step">x − 6 can be 72, 144, 216, … so x can be 78, 150, 222, …</div><div class="step">Between 100 and 200: <b>150</b>.</div></div></div><div class="card ex"><h3>Example 20</h3><div class="q">Wendy noticed when she stacked her quarters in piles of 5 she had 3 left over, and when she stacked them in piles of 7 she had 5 left over. If she has less than ten dollars worth of quarters, how many quarters does she have?</div>
+<div class="opts" data-answer="C"><button data-k="A">(A) 11</button><button data-k="B">(B) 22</button><button data-k="C">(C) 33</button><button data-k="D">(D) 44</button><button data-k="E">(E) 55</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">x = 5q₁ + 3 = 7q₂ + 5. Each time she is 2 short of another pile.</div><div class="step">x + 2 is a multiple of LCM(5, 7) = 35, so x can be 33, 68, 103, …</div><div class="step">Less than $10 means fewer than 40 quarters, so x = <b>33</b>.</div></div></div><div class="card ex"><h3>Example 21</h3><div class="q">Natasha has more than $1 but less than $10 worth of dimes. When she puts her dimes in stacks of 3, she has 1 left over. When she puts them in stacks of 4, she has 1 left over. When she puts them in stacks of 5, she also has 1 left over. How many dimes does Natasha have?</div>
+<div class="opts" data-answer="B"><button data-k="A">(A) 60</button><button data-k="B">(B) 61</button><button data-k="C">(C) 62</button><button data-k="D">(D) 54</button><button data-k="E">(E) 66</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">x − 1 is divisible by 3, 4 and 5, so by LCM(3, 4, 5) = 60.</div><div class="step">x can be 1, 61, 121, …</div><div class="step">More than $1 and less than $10 means between 11 and 99 dimes, so x = <b>61</b>.</div></div></div><div class="card ex"><h3>Example 27</h3><div class="q">Amy has fewer than 100 computer disks. When she stacks them by elevens, ten are left over. When she stacks them by tens, seven are left over, and three are left over when she stacks them by sixes. How many disks does she have?</div>
+<div class="opts" data-answer="E"><button data-k="A">(A) 30</button><button data-k="B">(B) 60</button><button data-k="C">(C) 57</button><button data-k="D">(D) 77</button><button data-k="E">(E) 87</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Look at the tens and sixes first: x = 10q₂ + 7 = 6q₃ + 3. Add 3: x + 3 = 10(q₂ + 1) = 6(q₃ + 1).</div><div class="step">So x + 3 is a multiple of LCM(10, 6) = 30: x can be 27, 57, 87.</div><div class="step">Now use the elevens: 27 = 2 × 11 + 5, 57 = 5 × 11 + 2, 87 = 7 × 11 + 10. Only 87 leaves 10.</div><div class="step">Amy has <b>87</b> disks.</div></div></div><div class="foot"><a href="04_same_remainder.html" class="">← Same remainder, common divisor</a><a href="06_remainder_arithmetic.html" class="">Remainders of sums and products →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function fact(n){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r}
+function P(n,r){let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function C(n,r){if(r<0||r>n)return 0n;return P(n,r)/fact(r)}
+function fmt(x){return BigInt(x).toLocaleString('en-US')}
+function perms(arr){if(arr.length<=1)return [arr];const out=[];arr.forEach((x,i)=>perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
+function dsum(s){return [...String(s)].reduce((a,c)=>a+(+c||0),0)}
+function bigmod(s,m){let r=0;for(const c of String(s))r=(r*10+(+c))%m;return r}
+function clean(s){return String(s).replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'')}
+function lcm(a,b){return a/gcd(a,b)*b}
+function expMap(n){const m={};factorize(n).forEach(p=>m[p]=(m[p]||0)+1);return m}
+function Fr(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(Math.abs(n),Math.abs(d))||1;return {n:n/g,d:d/g}}
+function fH(f){if(f.d===1)return String(f.n).replace('-','−');return `${f.n<0?'−':''}<span class="frac"><span>${Math.abs(f.n)}</span><span>${f.d}</span></span>`}
+function sgn(v,first){if(first)return String(v).replace('-','−');return v<0?` − ${-v}`:` + ${v}`}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.numq').forEach(q=>{const inp=q.querySelector('input'),b=q.querySelector('button'),fb=q.nextElementSibling;
+    const go=()=>{if(inp.value.trim()==='')return;if(Number(inp.value.replace(/,/g,''))===Number(q.dataset.answer)){fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';inp.disabled=true;b.disabled=true}
+      else fb.innerHTML='<span class="bad">✘ Not quite. Try again.</span>'};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+let CONDS=[[2,1],[3,1],[4,1],[5,1]];
+function rowsC(){$('#conds').innerHTML=CONDS.map((c,i)=>`<div class="row" style="margin:3px 0">divided by <input type="number" class="cd" data-i="${i}" value="${c[0]}" min="2" style="width:70px"> leaves <input type="number" class="cr" data-i="${i}" value="${c[1]}" min="0" style="width:70px"> <button class="cx" data-i="${i}">✕</button></div>`).join('');
+ $$('.cd').forEach(e=>e.oninput=()=>{CONDS[+e.dataset.i][0]=Math.max(1,+e.value|0);draw5()});$$('.cr').forEach(e=>e.oninput=()=>{CONDS[+e.dataset.i][1]=Math.max(0,+e.value|0);draw5()});
+ $$('.cx').forEach(e=>e.onclick=()=>{CONDS.splice(+e.dataset.i,1);rowsC();draw5()})}
+function draw5(){const M=Math.min(2000,Math.max(1,+$('#cmax').value|0));const bad=CONDS.find(c=>c[1]>=c[0]);if(bad){$('#o5').innerHTML=`<span class="bad">A remainder must be smaller than the divisor (${bad[1]} ≥ ${bad[0]}).</span>`;return}
+ const ok=[];let g='';for(let x=1;x<=M;x++){const pass=CONDS.every(c=>x%c[0]===c[1]);if(pass)ok.push(x);if(M<=300)g+=`<span class="chip mono" style="margin:0;min-width:40px;text-align:center;${pass?'background:#c6ecd3;border-color:#1f9d55;font-weight:800':''}">${x}</span>`}
+ const L=CONDS.reduce((a,c)=>lcm(a,c[0]),1),sh=CONDS.map(c=>c[1]),short=CONDS.map(c=>c[0]-c[1]);
+ let hint='';if(sh.every(v=>v===sh[0]))hint=`Every remainder is ${sh[0]}: x − ${sh[0]} is a multiple of LCM = ${L}.`;else if(short.every(v=>v===short[0]))hint=`Each time x is ${short[0]} short of a full group: x + ${short[0]} is a multiple of LCM = ${L}.`;else hint=`The answers repeat every LCM = ${L}.`;
+ $('#o5').innerHTML=`<div class="verdict p">${ok.length?ok.slice(0,12).join(', ')+(ok.length>12?', …':''):'no number up to '+M}</div><div class="small">${hint}</div><div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:6px">${g}</div>`}
+$('#addc').onclick=()=>{CONDS.push([7,1]);rowsC();draw5()};$('#cmax').oninput=draw5;
+$$('button[data-p]').forEach(b=>b.onclick=()=>{CONDS=b.dataset.p.split(',').map(t=>t.split(':').map(Number));rowsC();draw5()});rowsC();draw5();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"06_remainder_arithmetic.html")location.href="06_remainder_arithmetic.html";
+if(e.key==='ArrowLeft'&&"04_same_remainder.html")location.href="04_same_remainder.html";});
+</script></body></html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Property 1: p = p × 1 — Prime Numbers</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Prime Numbers<small>AMC 8 · Chapter 15</small></span><span class="sp"></span>
+<a href="05_twin_primes.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_what_is_a_prime.html">1. What is a prime?</option><option value="02_sieve_25_primes.html">2. The 25 primes up to 100</option><option value="03_infinitely_many_primes.html">3. Infinitely many primes</option><option value="04_square_root_rule.html">4. The square root rule</option><option value="05_twin_primes.html">5. Twin primes</option><option value="06_property1_p_times_1.html" selected>6. Property 1: p = p × 1</option><option value="07_property2_the_number_2.html">7. Property 2: odd sum → 2</option><option value="08_how_many_primes.html">8. How many primes?</option><option value="09_prime_factorization.html">9. Prime factorization</option><option value="10_practice.html">10. Practice generator</option></select>
+<a href="07_property2_the_number_2.html" class="" title="Next (→)">Next →</a>
+<span class="pg">6 / 10</span></header><main><h1><span class="num">6.</span> Property 1: a prime can only be written as p × 1</h1>
+<p class="lead">This sounds obvious, but it's one of the most useful tricks in competition math.</p>
+<div class="card thm"><b class="t">Property 1.</b> If <i>p</i> is prime and <i>p</i> = <i>m</i> × <i>n</i> (with <i>m</i>, <i>n</i> positive integers), then one of <i>m</i>, <i>n</i> must be 1 and the other must be <i>p</i>.</div>
+<div class="card"><h3>How to use it</h3><p>Rewrite the problem as <b>(something) × (something else) = a prime</b>.
+Then the smaller something must be 1 and the bigger one must be the prime. That gives you two simple equations.
+The usual way to get a product is the difference of squares: <b>m² − n² = (m − n)(m + n)</b>.</p></div>
+<div class="card play"><h3>Difference of squares, in pictures</h3>
+<p>Take an <i>m</i> × <i>m</i> square and cut an <i>n</i> × <i>n</i> square out of one corner. The leftover L-shape has area <i>m</i>² − <i>n</i>² = (<i>m</i> − <i>n</i>)(<i>m</i> + <i>n</i>).
+Choose a number N and see every way to write N = <i>m</i>² − <i>n</i>².</p>
+<div class="row">N = <input type="number" id="dn" value="21" min="3" max="99" step="2"> <span class="small">(odd numbers from 3 to 99; try 21, 45, then the prime 89)</span></div>
+<div id="dout" style="margin-top:10px"></div></div>
+<div class="card ex"><h3>Example 5</h3><div class="q">Find the value of a positive integer <i>x</i> such that when 64 is taken away from it, the result is a square number, and when 25 is added to it, the result is also a square number.</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 1400</button><button data-k="B">(B) 1600</button><button data-k="C">(C) 1980</button><button data-k="D">(D) 2000</button><button data-k="E">(E) 1125</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Write <i>x</i> − 64 = <i>n</i>² and <i>x</i> + 25 = <i>m</i>².</div><div class="step">Subtract the first equation from the second: <i>m</i>² − <i>n</i>² = 89, so (<i>m</i> − <i>n</i>)(<i>m</i> + <i>n</i>) = 89.</div><div class="step">89 is prime and <i>m</i> + <i>n</i> &gt; <i>m</i> − <i>n</i>. By Property 1: <i>m</i> + <i>n</i> = 89 and <i>m</i> − <i>n</i> = 1.</div><div class="step">Add the two equations: 2<i>m</i> = 90, so <i>m</i> = 45 and <i>n</i> = 44.</div><div class="step"><i>x</i> = 45² − 25 = 2025 − 25 = <b>2000</b>. (Check: 2000 − 64 = 1936 = 44².)</div></div><p class="small">Set N = 89 in the picture above: there is exactly one L-shape, with <i>m</i> = 45 and <i>n</i> = 44.</p></div><div class="card ex"><h3>Example 6</h3><div class="q">Find the value of <i>b</i> − <i>c</i> if <i>a</i>³ = <i>b</i>², <i>c</i>² = <i>d</i>, and <i>d</i> − <i>a</i> = 5, where <i>a</i>, <i>b</i>, <i>c</i>, <i>d</i> are positive integers.</div>
+<div class="opts" data-answer="A"><button data-k="A">(A) 5</button><button data-k="B">(B) 9</button><button data-k="C">(C) 12</button><button data-k="D">(D) 24</button><button data-k="E">(E) 25</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">If <i>a</i>³ = <i>b</i>², both equal a sixth power: <i>a</i>³ = <i>b</i>² = <i>t</i>⁶. So <i>a</i> = <i>t</i>² and <i>b</i> = <i>t</i>³.</div><div class="step"><i>d</i> − <i>a</i> = 5 becomes <i>c</i>² − <i>t</i>² = 5, so (<i>c</i> − <i>t</i>)(<i>c</i> + <i>t</i>) = 5.</div><div class="step">5 is prime and <i>c</i> + <i>t</i> &gt; <i>c</i> − <i>t</i>, so <i>c</i> + <i>t</i> = 5 and <i>c</i> − <i>t</i> = 1. That gives <i>c</i> = 3, <i>t</i> = 2.</div><div class="step"><i>b</i> − <i>c</i> = 2³ − 3 = 8 − 3 = <b>5</b>. (Check: <i>a</i> = 4, <i>b</i> = 8, <i>c</i> = 3, <i>d</i> = 9, so 4³ = 64 = 8² and 9 − 4 = 5.)</div></div></div><div class="card ex"><h3>Example 21</h3><div class="q">Two prime numbers <i>p</i> and <i>q</i> satisfy <i>p</i> = <i>m</i> + <i>n</i> and <i>q</i> = <i>mn</i>, where <i>m</i> and <i>n</i> are positive integers. Find the value of <i>p</i><sup><i>q</i></sup> + <i>q</i><sup><i>p</i></sup>.</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 11</button><button data-k="B">(B) 13</button><button data-k="C">(C) 15</button><button data-k="D">(D) 17</button><button data-k="E">(E) 19</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step"><i>q</i> = <i>mn</i> is prime, so by Property 1 one of <i>m</i>, <i>n</i> is 1. Say <i>n</i> = 1 and <i>m</i> = <i>q</i>.</div><div class="step">Then <i>p</i> = <i>m</i> + <i>n</i> = <i>q</i> + 1, so <i>p</i> and <i>q</i> are two primes that differ by 1.</div><div class="step">One of two consecutive numbers is even, and the only even prime is 2. So <i>q</i> = 2 and <i>p</i> = 3.</div><div class="step"><i>p</i><sup><i>q</i></sup> + <i>q</i><sup><i>p</i></sup> = 3² + 2³ = 9 + 8 = <b>17</b>.</div></div><p class="small">The book’s page with the rest of this solution wasn’t readable in the scan, so steps 2–4 were written separately.</p></div><div class="foot"><a href="05_twin_primes.html" class="">← Twin primes</a><a href="07_property2_the_number_2.html" class="">Property 2: odd sum → 2 →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+function dsq(){let N=+$('#dn').value|0;if(N<3||N>99)return;if(N%2===0){$('#dout').innerHTML='Pick an odd number (even numbers work differently).';return}
+ const pairs=divisors(N).filter(a=>a*a<N).map(a=>[a,N/a]);
+ let h=`<div class="verdict ${isPrime(N)?'p':'c'}">${N} is ${isPrime(N)?'prime: only 1 × '+N+', so there is exactly ONE way.':'composite: '+pairs.length+' ways.'}</div><div class="row" style="align-items:flex-start;gap:26px">`;
+ pairs.forEach(([a,b])=>{const m=(a+b)/2,n=(b-a)/2,cs=Math.max(5,Math.min(26,Math.floor(360/m)));
+  let s=`<svg width="${m*cs+2}" height="${m*cs+2}">`;
+  for(let i=0;i<m;i++)for(let j=0;j<m;j++){const cut=i<n&&j<n;s+=`<rect x="${j*cs+1}" y="${i*cs+1}" width="${cs}" height="${cs}" fill="${cut?'#f4f4f4':'#2f5bd3'}" stroke="#fff" stroke-width="0.5"/>`}
+  s+=`<rect x="1" y="1" width="${n*cs}" height="${n*cs}" fill="none" stroke="#999" stroke-dasharray="3 2"/></svg>`;
+  h+=`<div style="text-align:center">${s}<div class="mono">(m − n)(m + n) = ${a} × ${b}<br>m = ${m}, n = ${n}<br>${m}² − ${n}² = ${m*m} − ${n*n} = <b>${N}</b></div></div>`});
+ $('#dout').innerHTML=h+'</div>'+(isPrime(N)?`<div class="small">For a prime, m − n = 1, so the L-shape is always a strip one square thick around the corner.</div>`:'')}
+$('#dn').oninput=dsq;dsq();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"07_property2_the_number_2.html")location.href="07_property2_the_number_2.html";
+if(e.key==='ArrowLeft'&&"05_twin_primes.html")location.href="05_twin_primes.html";});
+</script></body></html>

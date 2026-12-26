@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Counting with three sets — Sets and Venn Diagrams</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Sets and Venn Diagrams<small>AMC 8 · Chapter 10</small></span><span class="sp"></span>
+<a href="02_two_set_formula.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_sets_union_intersection.html">1. Sets, intersection and union</option><option value="02_two_set_formula.html">2. Counting with two sets</option><option value="03_three_set_formula.html" selected>3. Counting with three sets</option><option value="04_subsets.html">4. How many subsets?</option><option value="05_counting_multiples.html">5. Counting multiples</option><option value="06_at_least_at_most.html">6. At least and at most</option><option value="07_transforming_a_set.html">7. Transforming a set</option><option value="08_practice.html">8. Practice generator</option></select>
+<a href="04_subsets.html" class="" title="Next (→)">Next →</a>
+<span class="pg">3 / 8</span></header><main><h1><span class="num">3.</span> Counting with three sets</h1>
+<p class="lead">With three sets, adding n(A) + n(B) + n(C) counts each two-set overlap twice and the middle three times.
+Subtracting the three overlaps takes the middle away three times, so it has to be added back once.</p>
+<div class="card thm"><b class="t">Union formula for three sets.</b>
+<div style="font-size:21px;text-align:center;margin:8px 0" class="mono">n(A ∪ B ∪ C) = n(A) + n(B) + n(C)<br>− n(A ∩ B) − n(B ∩ C) − n(C ∩ A)<br>+ n(A ∩ B ∩ C)</div>
+Careful: n(A ∩ B) means <b>everyone</b> in both A and B, including the people in the very middle.</div>
+<div class="card play"><h3>Fill the seven regions</h3>
+<p>Type how many are in each region. The page works out the totals and checks the formula.</p>
+<div class="row" style="flex-wrap:wrap;gap:8px">
+only A <input type="number" id="ra" value="9" style="width:70px"> only B <input type="number" id="rb" value="5" style="width:70px"> only C <input type="number" id="rc" value="4" style="width:70px">
+A&amp;B only <input type="number" id="rab" value="3" style="width:70px"> B&amp;C only <input type="number" id="rbc" value="2" style="width:70px"> C&amp;A only <input type="number" id="rca" value="6" style="width:70px">
+all three <input type="number" id="rabc" value="1" style="width:70px"></div>
+<div class="row" style="gap:20px;align-items:flex-start;margin-top:8px"><div id="v3"></div><div id="o3" class="mono" style="font-size:18px;line-height:1.75"></div></div></div>
+<div class="card ex"><h3>Example 9</h3><div class="q">Of the 400 eighth-graders at Pascal Middle School, 117 take algebra, 109 take advanced computer, and 114 take industrial technology. Furthermore, 70 take both algebra and advanced computer, 34 take both algebra and industrial technology, and 29 take both advanced computer and industrial technology. Finally, 164 students take none of these courses. How many students take all three courses?</div>
+<div class="opts" data-answer="B"><button data-k="A">(A) 28</button><button data-k="B">(B) 29</button><button data-k="C">(C) 34</button><button data-k="D">(D) 35</button><button data-k="E">(E) 63</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Students taking at least one course: 400 − 164 = 236. That is n(A ∪ B ∪ C).</div><div class="step">Use the formula with x = n(A ∩ B ∩ C): 236 = 117 + 109 + 114 − 70 − 34 − 29 + x.</div><div class="step">117 + 109 + 114 − 70 − 34 − 29 = 207, so 236 = 207 + x.</div><div class="step">x = <b>29</b>.</div></div></div><div class="card ex"><h3>Example 10</h3><div class="q">Out of 22 students surveyed on ice cream flavors, 12 liked chocolate, 5 liked only strawberry, and 6 liked vanilla. If 3 liked chocolate and vanilla, how many students did not like any of these flavors?</div>
+<div class="opts" data-answer="A"><button data-k="A">(A) 2</button><button data-k="B">(B) 9</button><button data-k="C">(C) 3</button><button data-k="D">(D) 5</button><button data-k="E">(E) 6</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Chocolate or vanilla: 12 + 6 − 3 = 15 students.</div><div class="step">The 5 "only strawberry" students are not in either of those sets, so add them: 15 + 5 = 20 liked at least one flavor.</div><div class="step">In regions: 9 only chocolate, 3 chocolate and vanilla, 3 only vanilla, 5 only strawberry. 9 + 3 + 3 + 5 = 20.</div><div class="step">None of the flavors: 22 − 20 = <b>2</b>.</div></div></div><div class="card ex"><h3>Example 11</h3><div class="q">There are 100 5th graders in Hope Middle School. 58 like English, 38 like Math, and 52 like Spanish. 6 students like Math and English only (not Spanish), 4 students like Math and Spanish only (not English), and 12 students like all three subjects. Each student likes at least one subject. How many students only like English?</div>
+<div class="opts" data-answer="E"><button data-k="A">(A) 18</button><button data-k="B">(B) 19</button><button data-k="C">(C) 24</button><button data-k="D">(D) 25</button><button data-k="E">(E) 26</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Let x be the number who like English and Spanish but not Math.</div><div class="step">The pairs, counting the middle: English∩Math = 6 + 12 = 18, Math∩Spanish = 4 + 12 = 16, English∩Spanish = x + 12.</div><div class="step">100 = 58 + 38 + 52 − 18 − 16 − (x + 12) + 12 = 114 − x, so x = 14.</div><div class="step">Only English = 58 − 6 − 12 − 14 = <b>26</b>.</div></div></div><div class="card ex"><h3>Example 23</h3><div class="q">In a class of 500 students, every student liked at least one of three kinds of music. 260 liked classical music, 260 liked jazz music, 75 liked classical and rock music, 115 liked rock and jazz music, 130 liked classical and jazz music, and 45 liked classical, jazz, and rock music. How many of the students in this class liked only rock music?</div>
+<div class="opts" data-answer="B"><button data-k="A">(A) 190</button><button data-k="B">(B) 110</button><button data-k="C">(C) 255</button><button data-k="D">(D) 390</button><button data-k="E">(E) 45</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Method 1. Let x be the number who like rock. 500 = 260 + 260 + x − (75 + 115 + 130) + 45, so x = 255.</div><div class="step">Only rock = all rock − rock&classical − rock&jazz + all three (it was taken away twice) = 255 − 75 − 115 + 45 = <b>110</b>.</div><div class="step">Method 2. Only rock = everyone − (classical or jazz) = 500 − (260 + 260 − 130) = 500 − 390 = 110.</div></div></div><div class="foot"><a href="02_two_set_formula.html" class="">← Counting with two sets</a><a href="04_subsets.html" class="">How many subsets? →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function fact(n){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r}
+function P(n,r){let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function C(n,r){if(r<0||r>n)return 0n;return P(n,r)/fact(r)}
+function fmt(x){return BigInt(x).toLocaleString('en-US')}
+function perms(arr){if(arr.length<=1)return [arr];const out=[];arr.forEach((x,i)=>perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
+function dsum(s){return [...String(s)].reduce((a,c)=>a+(+c||0),0)}
+function bigmod(s,m){let r=0;for(const c of String(s))r=(r*10+(+c))%m;return r}
+function clean(s){return String(s).replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'')}
+function lcm(a,b){return a/gcd(a,b)*b}
+function expMap(n){const m={};factorize(n).forEach(p=>m[p]=(m[p]||0)+1);return m}
+function Fr(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(Math.abs(n),Math.abs(d))||1;return {n:n/g,d:d/g}}
+function fH(f){if(f.d===1)return String(f.n).replace('-','−');return `${f.n<0?'−':''}<span class="frac"><span>${Math.abs(f.n)}</span><span>${f.d}</span></span>`}
+function sgn(v,first){if(first)return String(v).replace('-','−');return v<0?` − ${-v}`:` + ${v}`}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.numq').forEach(q=>{const inp=q.querySelector('input'),b=q.querySelector('button'),fb=q.nextElementSibling;
+    const go=()=>{if(inp.value.trim()==='')return;if(Number(inp.value.replace(/,/g,''))===Number(q.dataset.answer)){fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';inp.disabled=true;b.disabled=true}
+      else fb.innerHTML='<span class="bad">✘ Not quite. Try again.</span>'};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+function venn2(labels,regions,opt={}){ // regions: [onlyA, both, onlyB, outside]; each a string (HTML-free text)
+ const W=440,H=250,r=92,cxA=165,cxB=275,cy=128,sh=opt.shade||[];
+ const fill=(k,c)=>sh.includes(k)?c:'none';
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%">`;
+ s+=`<rect x="4" y="4" width="${W-8}" height="${H-8}" rx="10" fill="${sh.includes('out')?'#fde7c2':'#fff'}" stroke="#c9c3b3"/>`;
+ s+=`<defs><clipPath id="cA${opt.id||''}"><circle cx="${cxA}" cy="${cy}" r="${r}"/></clipPath></defs>`;
+ if(sh.includes('A'))s+=`<circle cx="${cxA}" cy="${cy}" r="${r}" fill="#bcd0fa"/>`;
+ if(sh.includes('B'))s+=`<circle cx="${cxB}" cy="${cy}" r="${r}" fill="#c6ecd3"/>`;
+ if(sh.includes('AB'))s+=`<circle cx="${cxB}" cy="${cy}" r="${r}" fill="#f6c96b" clip-path="url(#cA${opt.id||''})"/>`;
+ s+=`<circle cx="${cxA}" cy="${cy}" r="${r}" fill="none" stroke="#2f5bd3" stroke-width="3"/><circle cx="${cxB}" cy="${cy}" r="${r}" fill="none" stroke="#1f9d55" stroke-width="3"/>`;
+ s+=`<text x="${cxA-70}" y="40" font-weight="700" fill="#2f5bd3" font-size="18">${labels[0]}</text><text x="${cxB+55}" y="40" font-weight="700" fill="#1f9d55" font-size="18">${labels[1]}</text>`;
+ const T=(x,y,t,fs=20)=>`<foreignObject x="${x-60}" y="${y-40}" width="120" height="80"><div xmlns="http://www.w3.org/1999/xhtml" style="height:80px;display:flex;align-items:center;justify-content:center;text-align:center;font:700 ${fs}px -apple-system,Arial;line-height:1.15;word-break:break-word">${t}</div></foreignObject>`;
+ s+=T(cxA-45,cy,regions[0],opt.fs||20)+T((cxA+cxB)/2,cy,regions[1],opt.fs||20)+T(cxB+45,cy,regions[2],opt.fs||20);
+ if(regions[3]!==undefined&&regions[3]!=='')s+=T(W-55,H-34,regions[3],opt.fs||18);
+ return s+'</svg>'}
+function venn3(labels,reg,opt={}){ // reg: {a,b,c,ab,bc,ca,abc,out}
+ const W=440,H=330,r=88,A=[170,118],B=[270,118],C=[220,205];
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%"><rect x="4" y="4" width="${W-8}" height="${H-8}" rx="10" fill="#fff" stroke="#c9c3b3"/>`;
+ [[A,'#2f5bd3','rgba(47,91,211,.10)'],[B,'#1f9d55','rgba(31,157,85,.10)'],[C,'#c0392b','rgba(192,57,43,.10)']].forEach(([p,c,f])=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${f}" stroke="${c}" stroke-width="3"/>`);
+ s+=`<text x="${A[0]-95}" y="38" font-weight="700" fill="#2f5bd3" font-size="17">${labels[0]}</text><text x="${B[0]+40}" y="38" font-weight="700" fill="#1f9d55" font-size="17">${labels[1]}</text><text x="${C[0]+75}" y="${C[1]+90}" font-weight="700" fill="#c0392b" font-size="17">${labels[2]}</text>`;
+ const T=(x,y,t,hl)=>t===undefined||t===''?'':`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-weight="800" font-size="19" fill="${hl?'#c0392b':'#1f2430'}">${t}</text>`;
+ const h=opt.hl||'';
+ s+=T(130,95,reg.a,h==='a')+T(310,95,reg.b,h==='b')+T(220,262,reg.c,h==='c')+T(220,85,reg.ab,h==='ab')+T(270,180,reg.bc,h==='bc')+T(170,180,reg.ca,h==='ca')+T(220,148,reg.abc,h==='abc')+T(392,300,reg.out,h==='out');
+ return s+'</svg>'}
+
+const ids=['ra','rb','rc','rab','rbc','rca','rabc'];
+function draw3(){const v={};ids.forEach(i=>v[i]=Math.max(0,+$('#'+i).value||0));
+ const A=v.ra+v.rab+v.rca+v.rabc,B=v.rb+v.rab+v.rbc+v.rabc,C=v.rc+v.rbc+v.rca+v.rabc,AB=v.rab+v.rabc,BC=v.rbc+v.rabc,CA=v.rca+v.rabc,ABC=v.rabc,U=ids.reduce((s,i)=>s+v[i],0);
+ $('#v3').innerHTML=venn3(['A','B','C'],{a:v.ra,b:v.rb,c:v.rc,ab:v.rab,bc:v.rbc,ca:v.rca,abc:v.rabc});
+ $('#o3').innerHTML=`n(A) = ${A}, n(B) = ${B}, n(C) = ${C}<br>n(A∩B) = ${AB}, n(B∩C) = ${BC}, n(C∩A) = ${CA}<br>n(A∩B∩C) = ${ABC}<br><br>
+ Formula: ${A} + ${B} + ${C} − ${AB} − ${BC} − ${CA} + ${ABC} = <b>${A+B+C-AB-BC-CA+ABC}</b><br>Adding the regions: <b>${U}</b> ${A+B+C-AB-BC-CA+ABC===U?'<span class="ok">✔ same</span>':''}`}
+ids.forEach(i=>$('#'+i).oninput=draw3);draw3();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"04_subsets.html")location.href="04_subsets.html";
+if(e.key==='ArrowLeft'&&"02_two_set_formula.html")location.href="02_two_set_formula.html";});
+</script></body></html>

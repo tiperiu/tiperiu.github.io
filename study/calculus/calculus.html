@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculus, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a curious kid's math notebook; one idea per page, always something to drag.
+IDEA: the same Seyès school notebook as the π and convergence pages; numbered pages like a workbook.
+PICTURE: each page is a live drawing: a function machine, a moving point, a surface, a tangent sliding on a curve.
+COLOUR and TYPE: white paper, lilac ruling, pen-blue curves, margin-red points and tangents, highlighter yellow. Kalam + Atkinson Hyperlegible.
+LAYOUT: page tabs on top; drawing left, controls and words right; one column on phones.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1c2331);--paper:light-dark(#ffffff,#1c2331);
+--fine:light-dark(#f0eef9,rgba(255,255,255,.028));--strong:light-dark(#dedaf2,rgba(255,255,255,.07));
+--margin:light-dark(#e03a3a,#ff7b7b);--ink:light-dark(#1d3594,#f4f2e6);--text:light-dark(#1b1d29,#e4e6ee);
+--pencil:light-dark(#5b6074,#a8aec2);--red:light-dark(#d23030,#ff8f86);--amber:light-dark(#c98200,#ffc24a);
+--hi:light-dark(#ffe760,rgba(255,215,80,.34));--fill:light-dark(rgba(29,53,148,.08),rgba(244,242,230,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;color:var(--text);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;background-color:var(--bg);
+background-image:linear-gradient(var(--strong) 1px,transparent 1px),linear-gradient(90deg,var(--strong) 1px,transparent 1px),linear-gradient(var(--fine) 1px,transparent 1px);
+background-size:100% 32px,32px 100%,100% 8px}
+.page{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(3vw,16px) 40px}
+h1,h2,.big{font-family:Kalam,cursive;color:var(--ink);font-weight:700;line-height:1.08;text-wrap:balance;margin:0 0 10px}
+h1{font-size:clamp(32px,4.6vw,48px)}h2{font-size:clamp(26px,3.2vw,36px)}h3{font:700 22px/1.2 Kalam,cursive;color:var(--ink);margin:18px 0 6px}
+.big{font-size:clamp(22px,2.6vw,28px)}
+p{margin:0 0 12px;max-width:68ch}
+.small{font-size:14px;color:var(--pencil)}
+mark{background:var(--hi);color:inherit;padding:0 2px;border-radius:2px}
+.num{font-family:"Atkinson Hyperlegible Mono",monospace;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:700;cursor:pointer}
+button:hover{background:var(--fill)}button.go{background:var(--ink);color:var(--paper)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--margin);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--margin);min-height:30px}
+label{font-weight:700}
+nav.steps{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin:8px 0 6px}
+nav.steps a{flex:none;text-decoration:none;color:var(--text);border:2px solid var(--strong);background:var(--paper);border-radius:999px;padding:7px 14px;min-height:44px;display:inline-flex;align-items:center;gap:6px;font-size:15px}
+nav.steps a b{font-family:Kalam,cursive;color:var(--margin);font-size:18px}
+nav.steps a[aria-current=page]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+nav.steps a[aria-current=page] b{color:var(--paper)}
+section{padding-top:10px}
+.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;align-items:start}
+.fig{position:relative;width:100%}
+.fig canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.box{background:var(--paper);border:2px solid var(--strong);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.box p:last-child{margin-bottom:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.chips button{border-width:1.5px;font-weight:400;font-size:15px;min-height:40px;padding:6px 12px;border-color:var(--strong);color:var(--text)}
+.chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper);font-weight:700}
+.ctl{display:grid;gap:2px;margin:6px 0 10px}
+.ctl .lab{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.ctl .lab span{font-family:"Atkinson Hyperlegible Mono",monospace;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.machine{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
+.machine .io,.machine .rule{border:2px solid var(--ink);border-radius:12px;padding:6px 14px;background:var(--paper);display:grid;text-align:center;min-width:90px}
+.machine .rule{border-style:dashed;background:var(--fill)}
+.machine span{font-size:13px;color:var(--pencil)}
+.machine b{font:700 22px/1.25 Kalam,cursive;color:var(--ink)}
+.machine .out b{color:var(--red)}
+.machine i{font:700 26px Kalam,cursive;color:var(--pencil);font-style:normal}
+.note{border-left:5px solid var(--margin);padding:6px 0 6px 14px;margin:12px 0;background:var(--paper)}
+.note p:last-child{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:right;color:var(--pencil);font-size:13px;font-weight:700;padding:4px 8px;border-bottom:2px solid var(--ink)}
+td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--strong);font-family:"Atkinson Hyperlegible Mono",monospace;font-variant-numeric:tabular-nums;background:var(--paper)}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:26px;padding-top:14px;border-top:2px dashed var(--strong)}
+.pager a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);text-decoration:none;font-weight:700;color:var(--ink);background:var(--paper)}
+.pager a.next{background:var(--ink);color:var(--paper)}
+.verdict{font-weight:700;color:var(--ink)}
+.stack .fig{margin-bottom:6px}
+.two.wr{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+@media(max-width:900px){.two,.two.wr{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.machine{flex-direction:column;align-items:stretch}.machine i{transform:rotate(90deg);align-self:center;line-height:1}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Calculus, step by step</h1>
+<p>Calculus is the mathematics of change: how fast things grow, turn and bend. To get there we need a few ideas first. Each page has something to drag and play with.</p>
+<nav class="steps" aria-label="Pages">
+  <a href="#function"><b>1</b> What is a function?</a>
+  <a href="#path"><b>2</b> One in, two out</a>
+  <a href="#surface"><b>3</b> Two in, three out</a>
+  <a href="#exactly-one"><b>4</b> Exactly one output</a>
+  <a href="#continuity"><b>5</b> No jumps</a>
+  <a href="#tangent"><b>6</b> Tangents</a>
+  <a href="#idea"><b>7</b> Finding zero</a>
+  <a href="#newton"><b>8</b> Newton's method</a>
+  <a href="#second"><b>9</b> Second derivative</a>
+  <a href="#smooth"><b>10</b> How smooth?</a>
+  <a href="#motion"><b>11</b> Motion</a>
+</nav>
+
+<!-- 1 -->
+<section data-page="function" hidden>
+  <h2>1. What is a function?</h2>
+  <p>A function is a rule, like a machine: you put a number in, and <b>exactly one</b> number comes out. Mathematicians call the input x and write the output as f(x), "f of x".</p>
+  <div class="machine"><div class="io"><span>number in</span><b id="m1in">x = 1.5</b></div><i>→</i><div class="rule"><span>the rule</span><b id="m1rule"></b></div><i>→</i><div class="io out"><span>number out</span><b id="m1out"></b></div></div>
+  <div class="two">
+    <div class="fig" style="height:clamp(320px,42vw,470px)"><canvas id="c1" aria-label="Graph: drag the red triangle along the x axis to change the input"></canvas></div>
+    <div>
+      <div class="box">
+        <label>Pick a machine</label>
+        <div class="chips" id="r1"></div>
+        <div class="ctl" id="a1w"><div class="lab"><label for="a1">a</label><span id="a1v"></span></div><input type="range" id="a1" min="-3" max="3" step="0.5"></div>
+        <div class="ctl" id="b1w"><div class="lab"><label for="b1">b</label><span id="b1v"></span></div><input type="range" id="b1" min="-4" max="4" step="0.5"></div>
+        <p class="small">a and b are <b>parameters</b>: knobs that change the machine itself.</p>
+      </div>
+      <div class="box">
+        <div class="ctl"><div class="lab"><label for="x1">Input x</label><span id="x1v"></span></div><input type="range" id="x1" min="-5" max="5" step="0.1"></div>
+        <p class="small" style="margin:0 0 8px">Or drag the red triangle on the picture. Every input you try leaves a dot.</p>
+        <div class="btns"><button class="go" id="all1">Draw all the points</button><button id="clr1">Clear my dots</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="note"><p>Each pair (input, output) is a point. All of them together make the <b>graph</b> of the function. Because each input gives exactly one output, every vertical line hits the graph at most once.</p></div>
+  <p>That's why a circle is not the graph of a function: the input 0 would need two outputs, the top and the bottom. On the next page a function with <b>two</b> outputs draws a circle anyway, and page 4 tests the "exactly one" rule.</p>
+  <div class="pager"><span></span><a class="next" href="#path">Next: one in, two out</a></div>
+</section>
+
+<!-- 2 -->
+<section data-page="path" hidden>
+  <h2>2. One number in, two numbers out</h2>
+  <p>Now the machine gives back two numbers, x and y. Think of the input t as <b>time</b>: at each moment the machine says where a bug is on the page. As time runs, the bug draws a path.</p>
+  <div class="machine"><div class="io"><span>time in</span><b id="m2in"></b></div><i>→</i><div class="rule"><span>the rule</span><b id="m2rule"></b></div><i>→</i><div class="io out"><span>position out</span><b id="m2out"></b></div></div>
+  <div class="two">
+    <div>
+      <div class="fig" style="height:clamp(300px,40vw,440px)"><canvas id="c2" aria-label="The path drawn by the moving point"></canvas></div>
+    </div>
+    <div>
+      <div class="box">
+        <label>Pick a path</label>
+        <div class="chips" id="r2"></div>
+        <div class="ctl"><div class="lab"><label for="t2">Time t</label><span id="t2v"></span></div><input type="range" id="t2" min="0" max="1" step="0.001"></div>
+        <div class="btns"><button class="go" id="play2">Play</button><label class="small" style="display:flex;align-items:center;gap:6px;font-weight:400"><input type="checkbox" id="whole2" checked> show the whole path faintly</label></div>
+      </div>
+      <p class="small" style="margin-bottom:4px">The two outputs are really two ordinary functions of t, one for x and one for y:</p>
+      <div class="fig" style="height:120px"><canvas id="c2x" aria-label="x as a function of t"></canvas></div>
+      <div class="fig" style="height:120px;margin-top:6px"><canvas id="c2y" aria-label="y as a function of t"></canvas></div>
+    </div>
+  </div>
+  <div class="note"><p>A function with one input and two outputs draws a <b>curve</b>. It can loop, cross itself and draw circles, which a one-output function cannot.</p></div>
+  <div class="pager"><a href="#function">Back</a><a class="next" href="#surface">Next: two in, three out</a></div>
+</section>
+
+<!-- 3 -->
+<section data-page="surface" hidden>
+  <h2>3. Two numbers in, three numbers out</h2>
+  <p>Two inputs, u and v, give a point in space with three numbers (x, y, z). Every input pair is a spot in the flat square; the machine sends it to a spot on a <b>surface</b> in space. Drag the dot in the square. Drag the surface to turn it.</p>
+  <div class="machine"><div class="io"><span>two in</span><b id="m3in"></b></div><i>→</i><div class="rule"><span>the rule</span><b id="m3rule"></b></div><i>→</i><div class="io out"><span>three out</span><b id="m3out"></b></div></div>
+  <div class="chips" id="r3"></div>
+  <div class="two wr">
+    <div>
+      <div class="fig" style="aspect-ratio:1/1;max-width:380px"><canvas id="c3in" aria-label="The square of inputs u and v; drag the dot"></canvas></div>
+      <div class="btns" id="mtl3"></div>
+      <p class="small">The red line in the square (u stays the same) becomes the red curve on the surface. The orange line (v stays the same) becomes the orange curve.</p>
+    </div>
+    <div class="fig" style="height:clamp(330px,44vw,520px)"><canvas id="c3" aria-label="The surface in 3D; drag to turn it" style="cursor:grab"></canvas></div>
+  </div>
+  <div class="note"><p id="n3">A map is exactly this kind of function: two numbers say where you are, and the output says where that spot is in space.</p></div>
+  <div class="pager"><a href="#path">Back</a><a class="next" href="#exactly-one">Next: exactly one output</a></div>
+</section>
+
+<!-- 4 -->
+<section data-page="exactly-one" hidden>
+  <h2>4. Exactly one output</h2>
+  <p>For f to be a function, every input x must give <b>exactly one</b> output f(x). Not zero: then the machine has no answer. Not two or more: then the machine can't decide. Two different inputs may share the same output, though; that's allowed.</p>
+  <h3>The vertical line test</h3>
+  <p>All the points with the same input x lie on one vertical line. So slide a vertical line across a drawing and count where it crosses: the drawing is the graph of a function only if <b>every</b> vertical line crosses it exactly once.</p>
+  <div class="chips" id="r4e"></div>
+  <div class="two">
+    <div class="fig" style="height:clamp(320px,42vw,460px)"><canvas id="c4e" aria-label="A drawing with a vertical line; drag the line"></canvas></div>
+    <div>
+      <div class="box">
+        <div class="ctl"><div class="lab"><label for="x4e">Vertical line at x =</label><span id="x4ev"></span></div><input type="range" id="x4e" min="-2.9" max="2.9" step="0.01"></div>
+        <p class="small" style="margin:0">Or drag the line on the picture.</p>
+      </div>
+      <div class="box"><p class="big" id="n4e" style="margin-bottom:6px"></p><p class="num" id="o4e"></p><p id="v4e" style="margin:0"></p></div>
+    </div>
+  </div>
+  <h3>Arrow pictures</h3>
+  <p>Another way to draw a function: inputs on the left, outputs on the right, and an arrow from each input to its output. Think of <b>person → birthday</b>. Everyone has exactly one birthday, so it's a function. Two people can share a birthday, and that's fine. But nobody has two birthdays, and nobody has none.</p>
+  <div class="chips" id="r4a"></div>
+  <div class="two">
+    <div class="fig" style="height:300px"><canvas id="c4a" aria-label="Arrow picture: click a person, then a date, to add or remove an arrow" style="cursor:pointer"></canvas></div>
+    <div>
+      <div class="box" id="v4a"></div>
+      <p class="small">Click a person, then a date, to add or remove an arrow. Try to break the rule, then fix it.</p>
+    </div>
+  </div>
+  <div class="pager"><a href="#surface">Back</a><a class="next" href="#continuity">Next: no jumps</a></div>
+</section>
+
+<!-- 5 -->
+<section data-page="continuity" hidden>
+  <h2>5. No jumps: continuity</h2>
+  <p>Back to one number in, one number out. A function is <b>continuous</b> if you can draw its graph without lifting your pencil: no jumps, no holes, no wild wiggles. Let's test one spot, x = 1. Slide the input x across 1 and watch the red output dot on the f(x) axis.</p>
+  <div class="chips" id="r4"></div>
+  <div class="two">
+    <div class="fig" style="height:clamp(320px,42vw,460px)"><canvas id="c4" aria-label="Graph: slide the input across 1 and watch the output"></canvas></div>
+    <div>
+      <div class="box">
+        <div class="ctl"><div class="lab"><label for="x4">Input x</label><span id="x4v"></span></div><input type="range" id="x4" min="-0.5" max="2.5" step="0.001"></div>
+        <div class="btns"><button id="dn4">◀ 0.01</button><button id="up4">0.01 ▶</button><button id="one4">x = 1</button></div>
+        <p class="small" style="margin:0">Or drag on the picture. Use the small steps to cross 1 slowly.</p>
+      </div>
+      <div class="box">
+        <p class="num" id="o4" style="font-size:19px"></p>
+        <table><thead><tr><th>input</th><th>output</th></tr></thead><tbody id="t4"></tbody></table>
+        <p class="verdict" id="v4" style="margin-top:10px"></p>
+      </div>
+    </div>
+  </div>
+  <div class="note"><p><b>Continuous at 1</b> means: as x gets closer and closer to 1, from either side, f(x) gets closer and closer to f(1). If the output dot jumps when x slides across 1, the function is not continuous there. It's the same "settling down" as on the convergence page.</p><p>A function that is continuous everywhere is called <b>C⁰</b> ("C zero"): its <b>position</b> never jumps. The next page asks for more: that its <b>direction</b> never jumps either.</p></div>
+  <div class="pager"><a href="#exactly-one">Back</a><a class="next" href="#tangent">Next: tangents</a></div>
+</section>
+
+<!-- 6 -->
+<section data-page="tangent" hidden>
+  <h2>6. Smooth curves and tangent lines</h2>
+  <p>A curve is <b>smooth</b> at a point if, when you zoom in far enough, it looks like a straight line. That straight line is the <b>tangent</b>: the line that just touches the curve there. How steep it is, its <b>slope</b>, is called the <b>derivative</b>, written f′(x).</p>
+  <div class="chips" id="r6"></div>
+  <div class="ctl" style="max-width:520px"><div class="lab"><label for="x6">The point P is at x =</label><span id="x6v"></span></div><input type="range" id="x6" min="-2" max="2" step="0.01"></div>
+  <h3>Zoom in</h3>
+  <div class="two">
+    <div class="fig" style="height:clamp(280px,34vw,380px)"><canvas id="c6z" aria-label="Zoomed view around the point P"></canvas></div>
+    <div>
+      <div class="ctl"><div class="lab"><label for="z6">Zoom</label><span id="z6v"></span></div><input type="range" id="z6" min="0" max="3" step="0.01" value="0"></div>
+      <p><label style="font-weight:400"><input type="checkbox" id="tan6"> show the tangent line</label></p>
+      <p id="v6z"></p>
+    </div>
+  </div>
+  <h3>Smooth means the tangent never jumps</h3>
+  <p>This is the next level after continuity. C⁰ (page 5): the position never jumps. <b>C¹</b> ("C one", smooth): the direction of the tangent never jumps either. Page 10 goes one more step, to C².</p>
+  <p>Slide P along the curve and watch the tangent turn. Underneath, the angle of the tangent is drawn for every x (0° is flat, +45° climbs, −45° falls). On a smooth curve the angle changes gradually. At the corner of |x| it flips from −45° to +45° all at once: the tangent jumps, so the curve is not smooth there.</p>
+  <div class="two">
+    <div class="stack">
+      <div class="fig" style="height:240px"><canvas id="c6t" aria-label="The curve with its tangent at P"></canvas></div>
+      <p class="small" style="margin:0">angle of the tangent, in degrees</p>
+      <div class="fig" style="height:170px"><canvas id="c6a" aria-label="The tangent angle at every x"></canvas></div>
+    </div>
+    <div>
+      <div class="ctl"><div class="lab"><label for="x6b">P at x =</label><span id="x6bv"></span></div><input type="range" id="x6b" min="-2" max="2" step="0.01"></div>
+      <div class="btns"><button class="go" id="play6">Slide P across</button></div>
+      <p id="v6a"></p>
+    </div>
+  </div>
+  <div class="pager"><a href="#continuity">Back</a><a class="next" href="#idea">Next: finding zero</a></div>
+</section>
+
+<!-- 7 -->
+<section data-page="idea" hidden>
+  <h2>7. A puzzle: which number squared gives 2?</h2>
+  <p>1 × 1 = 1 is too small, 2 × 2 = 4 is too big. The answer is somewhere in between: it's where the graph of f(x) = x² − 2 crosses zero. Guessing digit by digit is slow. Isaac Newton had a better idea, using the tangents from the last page.</p>
+  <div class="two">
+    <div class="fig" style="height:clamp(320px,42vw,460px)"><canvas id="c5" aria-label="Graph of x squared minus 2 with a touching line at the guess"></canvas></div>
+    <div>
+      <div class="box">
+        <div class="ctl"><div class="lab"><label for="g5">Your guess</label><span id="g5v"></span></div><input type="range" id="g5" min="-3" max="3.5" step="0.01"></div>
+        <p class="small" style="margin:0">Or drag the red triangle. The red line is the tangent at your guess.</p>
+      </div>
+      <div class="box"><p id="v5"></p></div>
+    </div>
+  </div>
+  <div class="note">
+    <p><b>Newton's idea.</b> Zoom in close to your guess and the curve looks almost straight: it looks like its tangent (page 6). For a straight line it's easy to see where it hits zero. So: draw the tangent at your guess, slide down it to zero, and use that spot as your next guess.</p>
+    <p>This only works if the curve is smooth near the zero, so that there is a tangent to follow. On the next page we repeat the trick again and again.</p>
+  </div>
+  <div class="pager"><a href="#tangent">Back</a><a class="next" href="#newton">Next: Newton's method</a></div>
+</section>
+
+<!-- 7 -->
+<section data-page="newton" hidden>
+  <h2>8. Newton's method in action</h2>
+  <p>Start with a guess. At the guess, draw the tangent and follow it down to zero: that's the next guess. In numbers: <b>new guess = old guess − f(old guess) ÷ f′(old guess)</b>, the height divided by the slope. Repeat.</p>
+  <div class="chips" id="r7"></div>
+  <div class="two">
+    <div class="fig" style="height:clamp(320px,42vw,470px)"><canvas id="c7" aria-label="Newton's method: tangent lines leading to the next guesses"></canvas></div>
+    <div>
+      <div class="ctl"><div class="lab"><label for="s7">Starting guess</label><span id="s7v"></span></div><input type="range" id="s7" min="-5" max="5" step="0.01"></div>
+      <div class="btns"><button class="go" id="next7">Next step</button><button id="five7">5 steps</button><button id="re7">Start over</button></div>
+      <div class="box">
+        <div class="scroll"><table><thead><tr><th>step</th><th>guess</th><th>f(guess)</th><th>correct decimals</th></tr></thead><tbody id="t7"></tbody></table></div>
+      </div>
+      <p id="v7"></p>
+    </div>
+  </div>
+  <div class="note" id="n7"></div>
+  <div class="pager"><a href="#idea">Back</a><a class="next" href="#second">Next: the second derivative</a></div>
+</section>
+
+<!-- 8 -->
+<section data-page="second" hidden>
+  <h2>9. The second derivative: how the slope changes</h2>
+  <p>The derivative f′ is itself a function: at each x it gives the slope. So it has its own slope too. That's the <b>second derivative</b>, f″. It tells how fast the slope is changing, which you can see as how the curve <b>bends</b>.</p>
+  <div class="chips" id="r8"></div>
+  <div class="two">
+    <div class="stack">
+      <p class="small" style="margin:0" id="l8a"></p>
+      <div class="fig" style="height:190px"><canvas id="c8f" aria-label="The function, coloured by how it bends"></canvas></div>
+      <p class="small" style="margin:0" id="l8b"></p>
+      <div class="fig" style="height:150px"><canvas id="c8d" aria-label="The derivative"></canvas></div>
+      <p class="small" style="margin:0" id="l8c"></p>
+      <div class="fig" style="height:150px"><canvas id="c8dd" aria-label="The second derivative"></canvas></div>
+      <div class="fig" id="road8w" style="height:96px;margin-top:8px"><canvas id="c8r" aria-label="A car on a road"></canvas></div>
+    </div>
+    <div>
+      <div class="ctl"><div class="lab"><label for="x8" id="x8l">x</label><span id="x8v"></span></div><input type="range" id="x8" min="0" max="1" step="0.001"></div>
+      <div class="btns"><button class="go" id="play8">Play</button></div>
+      <div class="box"><p id="v8"></p></div>
+      <div class="box">
+        <p><b style="color:var(--ink)">Blue</b>: f″ &gt; 0. The slope is growing, the tangent turns left as you move right, and the curve bends up like a smile ∪.</p>
+        <p><b style="color:var(--red)">Red</b>: f″ &lt; 0. The slope is shrinking, and the curve bends down like a frown ∩.</p>
+        <p>Where it switches, f″ = 0: an <b>inflection point</b> (the circles).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pager"><a href="#newton">Back</a><a class="next" href="#smooth">Next: how smooth?</a></div>
+</section>
+<!-- 9 -->
+<section data-page="smooth" hidden>
+  <h2>10. How smooth is smooth?</h2>
+  <p>Drive along the graph from left to right. Three things could change suddenly: <b>where you are</b> (the position, f), <b>which way you point</b> (the tangent's angle, from f′) and <b>how far the steering wheel is turned</b> (the bending, f″). The fewer things jump, the smoother the ride.</p>
+  <div class="chips" id="r9"></div>
+  <div class="two">
+    <div class="stack">
+      <p class="small" style="margin:0">the road: position f(x), with the direction you point</p>
+      <div class="fig" style="height:230px"><canvas id="c9f" aria-label="The road and the car"></canvas></div>
+      <p class="small" style="margin:0">which way you point: the tangent's angle, in degrees</p>
+      <div class="fig" style="height:150px"><canvas id="c9a" aria-label="Tangent angle"></canvas></div>
+      <p class="small" style="margin:0">how much you steer: the bending f″</p>
+      <div class="fig" style="height:150px"><canvas id="c9b" aria-label="Bending"></canvas></div>
+    </div>
+    <div>
+      <div class="ctl"><div class="lab"><label for="x9">Position on the road, x</label><span id="x9v"></span></div><input type="range" id="x9" min="-2" max="2" step="0.005"></div>
+      <div class="btns"><button class="go" id="play9">Drive</button></div>
+      <div class="fig" style="height:160px;max-width:240px"><canvas id="c9w" aria-label="Steering wheel"></canvas></div>
+      <div class="box" id="v9"></div>
+    </div>
+  </div>
+  <div class="note"><p>Mathematicians name these levels. <b>C⁰</b>: the position never jumps (continuous, page 5). <b>C¹</b>: the direction never jumps either (smooth, page 6). <b>C²</b>: the bending never jumps either. Road and railway engineers put <b>transition curves</b> between straight parts and turns, so the bending grows gradually and passengers don't feel a sudden sideways jolt. Roller coasters use the same idea.</p></div>
+  <div class="pager"><a href="#second">Back</a><a class="next" href="#motion">Next: motion</a></div>
+</section>
+<!-- 11 -->
+<section data-page="motion" hidden>
+  <h2>11. Motion: why Newton needed calculus</h2>
+  <p>Calculus was invented to understand motion. In the 1660s Isaac Newton, in England, worked it out to explain how things move, from a falling apple to the Moon and the planets. Gottfried Leibniz, in Germany, found it on his own a few years later and gave it the symbols mathematicians still use.</p>
+  <h3>Position, velocity, acceleration</h3>
+  <div class="box">
+    <p><b>Position</b> x(t): where the car is, in metres, at time t, in seconds.</p>
+    <p><b>Velocity</b> v(t) = x′(t): how fast the position changes, in metres per second (m/s). It is the <b>slope of the position graph</b>.</p>
+    <p><b>Acceleration</b> a(t) = v′(t) = x″(t): how fast the velocity changes, in metres per second, every second (m/s²). It is the <b>slope of the velocity graph</b>, so it is the <b>second derivative of the position</b>.</p>
+  </div>
+  <div class="chips" id="r11"></div>
+  <div class="two">
+    <div class="stack">
+      <div class="fig" style="height:96px"><canvas id="c11r" aria-label="The car on the road"></canvas></div>
+      <p class="small" style="margin:0">position x(t), in metres; the orange line is the tangent, its slope is the velocity</p>
+      <div class="fig" style="height:170px"><canvas id="c11x" aria-label="Position over time"></canvas></div>
+      <p class="small" style="margin:0">velocity v(t) = x′(t), in m/s; the orange tangent's slope is the acceleration</p>
+      <div class="fig" style="height:150px"><canvas id="c11v" aria-label="Velocity over time"></canvas></div>
+      <p class="small" style="margin:0">acceleration a(t) = v′(t) = x″(t), in m/s²</p>
+      <div class="fig" style="height:130px"><canvas id="c11a" aria-label="Acceleration over time"></canvas></div>
+    </div>
+    <div>
+      <div class="ctl"><div class="lab"><label for="t11">Time t (seconds)</label><span id="t11v"></span></div><input type="range" id="t11" min="0" max="1" step="0.001"></div>
+      <div class="btns"><button class="go" id="play11">Drive</button></div>
+      <div class="box" id="v11"></div>
+    </div>
+  </div>
+  <h3>Newton's view: forces decide the acceleration</h3>
+  <div class="note">
+    <p>Newton's big discovery: a force doesn't decide where something is, or how fast it goes. It decides its <b>acceleration</b>: <b>force = mass × acceleration</b> (F = m·a). Push a cart twice as hard and its velocity grows twice as fast. Near the ground, gravity gives everything the same acceleration, 9.8 m/s² downward (if you ignore the air).</p>
+    <p>So the laws of nature talk about the <b>second derivative</b> of the position. To predict where a ball, a car or a planet will be, you have to go backwards: from the acceleration to the velocity, and from the velocity to the position. Nobody knew how to do that exactly, so Newton invented the mathematics for it. That's calculus.</p>
+  </div>
+  <h3>A very simple differential equation</h3>
+  <p>A <b>differential equation</b> is a rule about how something <b>changes</b>, instead of what it is. Here is the simplest one from Newton: a ball thrown straight up. The only force is gravity, so its acceleration is always 9.8 m/s² downward:</p>
+  <p class="hand" style="font-size:26px" id="eq12"></p>
+  <p>That's the whole rule. Which height x(t) obeys it? Do what a computer does: take small time steps Δt, and at each step use the rule:</p>
+  <div class="box num" style="font-size:16px;max-width:560px"><p style="margin:0">new velocity = velocity + acceleration × Δt<br>new height &nbsp;&nbsp;= height + new velocity × Δt</p></div>
+  <div class="chips" id="r12"></div>
+  <div class="two">
+    <div class="fig" style="height:clamp(300px,38vw,420px)"><canvas id="c12" aria-label="Step-by-step solution compared with the exact answer"></canvas></div>
+    <div>
+      <div class="ctl"><div class="lab"><label for="p12" id="p12l"></label><span id="p12v"></span></div><input type="range" id="p12" min="0" max="1" step="0.01"></div>
+      <label>Time step Δt</label>
+      <div class="chips" id="dt12"></div>
+      <p><label style="font-weight:400"><input type="checkbox" id="ex12" checked> show the exact answer (dashed)</label></p>
+      <div class="box" id="v12"></div>
+      <div class="scroll"><table><thead><tr><th>step</th><th>time t</th><th>velocity</th><th id="h12">height</th></tr></thead><tbody id="t12"></tbody></table></div>
+    </div>
+  </div>
+  <div class="note">
+    <p><b>The core of calculus.</b> The rule only says how things <b>change</b>. We built the whole motion by adding up many small changes. The smaller the steps, the closer the dots get to the exact curve; with infinitely many, infinitely small steps you get it exactly. Going from the rule about change back to the motion itself is the second half of calculus, called <b>integration</b>.</p>
+    <p id="chk12"></p>
+    <p>Newton's laws, the weather, rockets, electric circuits, the spread of a flu: all of them are written as differential equations.</p>
+  </div>
+  <div class="note">
+    <p><b>Where we are.</b> A function turns inputs into outputs (pages 1 to 3), and each input gets exactly one output (page 4). Continuous means no jumps: as the input slides, the output slides too (page 5). Smooth means there is a tangent whose direction never jumps; its slope is the derivative (page 6). Newton used tangents to find zeros, doubling the correct digits at each step (pages 7 and 8). The second derivative is the slope of the slope: how a curve bends, or for a car, gas or brake (page 9). Smoothness comes in levels: no jump in position, in direction, in bending (page 10). And for motion, velocity is the derivative of position, acceleration is the derivative of velocity, and Newton's laws are differential equations that we solve by adding up small changes (page 11).</p>
+    <p>Next idea, when you're ready: integrals. The area under the velocity graph is exactly the distance travelled.</p>
+  </div>
+  <div class="pager"><a href="#smooth">Back</a><a href="#function">Back to page 1</a></div>
+</section>
+<p class="small" style="margin-top:28px">Part of a series with the pages on the digits of π and on converging sequences.</p>
+</div>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const D = Math.PI / 180;
+const nf = (v, d = 2) => { if (!isFinite(v)) return '—'; if (Math.abs(v) < 0.5 * Math.pow(10, -d)) v = 0; const s = Math.abs(v).toFixed(d); return (v < 0 ? '−' : '') + s; };
+const cssColor = (v) => { const el = document.createElement('span'); el.style.color = `var(${v})`; document.body.appendChild(el); const c = getComputedStyle(el).color; el.remove(); return c; };
+let COL = {};
+function colors(){ COL = { ink: cssColor('--ink'), red: cssColor('--red'), pencil: cssColor('--pencil'), hi: cssColor('--hi'), fill: cssColor('--fill'), strong: cssColor('--strong'), paper: cssColor('--paper'), amber: cssColor('--amber'), text: cssColor('--text') }; }
+
+/* ---------- drawing helpers ---------- */
+function setup(id){
+  const c = $('#' + id); if (!c) return null; const W = c.clientWidth, H = c.clientHeight; if (!W || !H) return null;
+  const r = devicePixelRatio || 1;
+  if (c.width !== Math.round(W * r) || c.height !== Math.round(H * r)){ c.width = Math.round(W * r); c.height = Math.round(H * r); }
+  const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H);
+  g.font = '13px "Atkinson Hyperlegible", sans-serif'; g.lineCap = 'round'; g.lineJoin = 'round';
+  return { c, g, W, H };
+}
+function ticks(a, b, n){
+  const span = b - a; if (!(span > 0)) return [];
+  const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p, step = (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
+  const out = []; for (let t = Math.ceil(a / step) * step; t <= b + step * 1e-9; t += step) out.push(Math.abs(t) < step * 1e-9 ? 0 : t);
+  out.step = step; return out;
+}
+const tf = (t, step) => { const d = Math.max(0, -Math.floor(Math.log10(step) + 1e-9)); return nf(t, Math.min(d, 6)); };
+function plot(id, o){
+  const s = setup(id); if (!s) return null;
+  const { g, W, H } = s, pad = o.pad || [12, 14, 26, 42];
+  let { x0, x1, y0, y1 } = o; const pw = W - pad[1] - pad[3], ph = H - pad[0] - pad[2];
+  if (o.equal){ const sx = pw / (x1 - x0), sy = ph / (y1 - y0); if (sx < sy){ const c = (y0 + y1) / 2, h = ph / sx / 2; y0 = c - h; y1 = c + h; } else { const c = (x0 + x1) / 2, h = pw / sy / 2; x0 = c - h; x1 = c + h; } }
+  const X = (x) => pad[3] + (x - x0) / (x1 - x0) * pw, Y = (y) => pad[0] + (y1 - y) / (y1 - y0) * ph;
+  const P = { ...s, X, Y, ix: (px) => x0 + (px - pad[3]) / pw * (x1 - x0), iy: (py) => y1 - (py - pad[0]) / ph * (y1 - y0), x0, x1, y0, y1, pad, pw, ph };
+  if (o.axes !== false) axes(P, o);
+  return P;
+}
+function axes(P, o){
+  const { g, X, Y, x0, x1, y0, y1, pad, W, H } = P;
+  const tx = ticks(x0, x1, Math.max(3, Math.floor(P.pw / 80))), ty = ticks(y0, y1, Math.max(3, Math.floor(P.ph / 46)));
+  g.lineWidth = 1; g.strokeStyle = COL.strong;
+  for (const t of tx){ g.beginPath(); g.moveTo(X(t), pad[0]); g.lineTo(X(t), H - pad[2]); g.stroke(); }
+  for (const t of ty){ g.beginPath(); g.moveTo(pad[3], Y(t)); g.lineTo(W - pad[1], Y(t)); g.stroke(); }
+  const ax = y0 <= 0 && y1 >= 0 ? Y(0) : Y(y0), ay = x0 <= 0 && x1 >= 0 ? X(0) : X(x0);
+  g.strokeStyle = COL.ink; g.lineWidth = 1.6;
+  g.beginPath(); g.moveTo(pad[3], ax); g.lineTo(W - pad[1], ax); g.moveTo(ay, pad[0]); g.lineTo(ay, H - pad[2]); g.stroke();
+  g.fillStyle = COL.pencil; g.font = '12px "Atkinson Hyperlegible", sans-serif';
+  g.textAlign = 'center'; const ly = Math.min(ax + 15, H - 8);
+  for (const t of tx){ if (t === 0 && ay > pad[3] + 2) continue; g.fillText(tf(t, tx.step), X(t), ly); }
+  g.textAlign = 'right'; const lx = Math.max(ay - 5, 30);
+  for (const t of ty){ if (t === 0) continue; const y = Y(t); if (y < pad[0] + 6 || y > H - pad[2] - 4) continue; g.fillText(tf(t, ty.step), lx, y + 4); }
+  if (o.xl){ g.textAlign = 'right'; g.fillText(o.xl, W - pad[1], ax - 6); }
+  if (o.yl){ g.textAlign = 'left'; g.fillText(o.yl, ay + 6, pad[0] + 10); }
+}
+function clip(P, fn){ const { g, pad, W, H } = P; g.save(); g.beginPath(); g.rect(pad[3], pad[0], W - pad[3] - pad[1], H - pad[0] - pad[2]); g.clip(); fn(); g.restore(); }
+function curve(P, f, col, w, breaks = [], colorAt){
+  const { g, X, Y, x0, x1, y0, y1 } = P, span = y1 - y0;
+  const bs = breaks.filter((b) => b > x0 && b < x1).sort((a, b) => a - b), edges = [x0, ...bs, x1], N = Math.max(300, Math.round(P.pw * 2));
+  clip(P, () => {
+    g.lineWidth = w;
+    for (let i = 0; i < edges.length - 1; i++){
+      const a = edges[i], b = edges[i + 1], n = Math.max(30, Math.round(N * (b - a) / (x1 - x0))), eps = (x1 - x0) * 1e-9;
+      let prev = null;
+      for (let k = 0; k <= n; k++){
+        let x = a + (b - a) * k / n; if (k === 0 && i > 0) x = a + eps; if (k === n && i < edges.length - 2) x = b - eps;
+        const y = f(x);
+        if (!isFinite(y) || Math.abs(y - (y0 + y1) / 2) > span * 30){ prev = null; continue; }
+        const pt = [X(x), Y(y), x];
+        if (prev){ g.strokeStyle = colorAt ? colorAt((prev[2] + x) / 2) : col; g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(pt[0], pt[1]); g.stroke(); }
+        prev = pt;
+      }
+    }
+  });
+}
+function line(P, xa, ya, xb, yb, col, w = 2, dash){ const { g, X, Y } = P; clip(P, () => { g.strokeStyle = col; g.lineWidth = w; if (dash) g.setLineDash(dash); g.beginPath(); g.moveTo(X(xa), Y(ya)); g.lineTo(X(xb), Y(yb)); g.stroke(); g.setLineDash([]); }); }
+function dot(P, x, y, r, col, hollow){ const { g, X, Y } = P; g.beginPath(); g.arc(X(x), Y(y), r, 0, 7); if (hollow){ g.fillStyle = COL.paper; g.fill(); g.strokeStyle = col; g.lineWidth = 2.2; g.stroke(); } else { g.fillStyle = col; g.fill(); } }
+function tri(P, x, col){ const { g, X, Y, y0, y1 } = P; const px = X(x), py = y0 <= 0 && y1 >= 0 ? Y(0) : Y(y0); g.fillStyle = col; g.beginPath(); g.moveTo(px, py + 2); g.lineTo(px - 9, py + 17); g.lineTo(px + 9, py + 17); g.closePath(); g.fill(); }
+function label(P, x, y, s, col, align = 'left', dx = 6, dy = -8, font = 'bold 17px Kalam, cursive'){ const { g, X, Y } = P; g.font = font; g.fillStyle = col; g.textAlign = align; g.fillText(s, X(x) + dx, Y(y) + dy); }
+function onDrag(id, fn){
+  const c = $('#' + id); let on = false;
+  const pos = (e) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', (e) => { on = true; try { c.setPointerCapture(e.pointerId); } catch (_){ } fn(...pos(e), 'down', e); });
+  c.addEventListener('pointermove', (e) => { if (on) fn(...pos(e), 'move', e); });
+  const end = (e) => { if (!on) return; on = false; fn(...pos(e), 'up', e); };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+}
+const chips = (id, items, cur, onPick) => { const el = $('#' + id); el.innerHTML = Object.entries(items).map(([k, v]) => `<button data-k="${k}" aria-pressed="${k === cur}">${v.label}</button>`).join(''); el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { el.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); onPick(b.dataset.k); })); };
+const slider = (id, v, fmt) => { const el = $('#' + id); el.value = v; if (fmt) $('#' + id + 'v').textContent = fmt(+el.value); return el; };
+const DRAW = {};
+
+/* ---------- 1. function machine ---------- */
+const R1 = {
+  line: { label: 'a·x + b', f: (x, a, b) => a * x + b, words: (a, b) => `× ${nf(a, 1)}, then + ${nf(b, 1)}`, a: 2, b: 1, ab: true },
+  sq: { label: 'a·x² + b', f: (x, a, b) => a * x * x + b, words: (a, b) => `square, × ${nf(a, 1)}, + ${nf(b, 1)}`, a: 1, b: -2, ab: true },
+  inv: { label: 'a ÷ x', f: (x, a) => (x === 0 ? NaN : a / x), words: (a) => `${nf(a, 1)} ÷ x`, a: 2, b: 0, aOnly: true, breaks: () => [0] },
+  floor: { label: 'round down', f: (x) => Math.floor(x), words: () => 'round down', a: 1, b: 0, breaks: () => [-4, -3, -2, -1, 0, 1, 2, 3, 4, 5] },
+};
+const p1 = { rule: 'line', a: 2, b: 1, x: 1.5, tried: [], all: false, P: null };
+const F1 = (x) => R1[p1.rule].f(x, p1.a, p1.b);
+function try1(x){ const r = Math.round(x * 10) / 10; if (!p1.tried.includes(r)) p1.tried.push(r); if (p1.tried.length > 300) p1.tried.shift(); }
+DRAW.function = () => {
+  const r = R1[p1.rule];
+  $('#a1w').style.display = r.ab || r.aOnly ? '' : 'none'; $('#b1w').style.display = r.ab ? '' : 'none';
+  $('#a1v').textContent = nf(p1.a, 1); $('#b1v').textContent = nf(p1.b, 1); $('#x1v').textContent = nf(p1.x, 1);
+  const y = F1(p1.x);
+  $('#m1in').textContent = 'x = ' + nf(p1.x, 1); $('#m1rule').textContent = r.words(p1.a, p1.b);
+  $('#m1out').textContent = isFinite(y) ? 'f(x) = ' + nf(y, 2) : 'no output';
+  $('#m1out').title = isFinite(y) ? '' : 'You cannot divide by zero';
+  const P = plot('c1', { x0: -5, x1: 5, y0: -8, y1: 8, xl: 'x (input)', yl: 'f(x) (output)' }); if (!P) return; p1.P = P;
+  if (p1.all) curve(P, F1, COL.ink, 2.6, r.breaks ? r.breaks() : []);
+  P.g.globalAlpha = 0.55; for (const t of p1.tried){ const v = F1(t); if (isFinite(v) && v > P.y0 && v < P.y1) dot(P, t, v, 4, COL.ink); } P.g.globalAlpha = 1;
+  if (isFinite(y)){
+    line(P, p1.x, 0, p1.x, y, COL.red, 1.6, [5, 5]); line(P, p1.x, y, 0, y, COL.red, 1.6, [5, 5]);
+    if (y > P.y0 && y < P.y1){ dot(P, p1.x, y, 7, COL.red); dot(P, 0, y, 5, COL.red, true); label(P, 0, y, nf(y, 2), COL.red, p1.x >= 0 ? 'right' : 'left', p1.x >= 0 ? -10 : 10, 5, '14px "Atkinson Hyperlegible", sans-serif'); }
+    else label(P, p1.x, y > 0 ? P.y1 : P.y0, y > 0 ? '↑ off the top' : '↓ off the bottom', COL.red, 'center', 0, y > 0 ? 18 : -8, '14px "Atkinson Hyperlegible", sans-serif');
+  } else label(P, p1.x, 1.2, 'no output here', COL.red, 'center', 0, 0, '15px "Atkinson Hyperlegible", sans-serif');
+  tri(P, p1.x, COL.red); label(P, p1.x, 0, 'x', COL.red, 'center', 0, 34);
+};
+chips('r1', R1, p1.rule, (k) => { p1.rule = k; p1.a = R1[k].a; p1.b = R1[k].b; slider('a1', p1.a); slider('b1', p1.b); DRAW.function(); });
+slider('a1', p1.a).addEventListener('input', (e) => { p1.a = +e.target.value; DRAW.function(); });
+slider('b1', p1.b).addEventListener('input', (e) => { p1.b = +e.target.value; DRAW.function(); });
+slider('x1', p1.x).addEventListener('input', (e) => { p1.x = +e.target.value; try1(p1.x); DRAW.function(); });
+$('#all1').addEventListener('click', () => { p1.all = !p1.all; $('#all1').textContent = p1.all ? 'Hide the full graph' : 'Draw all the points'; DRAW.function(); });
+$('#clr1').addEventListener('click', () => { p1.tried = []; DRAW.function(); });
+onDrag('c1', (px) => { if (!p1.P) return; p1.x = Math.max(-5, Math.min(5, Math.round(p1.P.ix(px) * 10) / 10)); $('#x1').value = p1.x; try1(p1.x); DRAW.function(); });
+try1(p1.x);
+
+/* ---------- 2. one in, two out ---------- */
+const TAU = 2 * Math.PI;
+const R2 = {
+  circle: { label: 'Circle', x: (t) => Math.cos(t), y: (t) => Math.sin(t), T: TAU, rule: 'x = cos t, y = sin t' },
+  eight: { label: 'Figure eight', x: (t) => Math.sin(t), y: (t) => Math.sin(t) * Math.cos(t), T: TAU, rule: 'x = sin t, y = sin t · cos t' },
+  flower: { label: 'Flower', x: (t) => Math.cos(3 * t) * Math.cos(t), y: (t) => Math.cos(3 * t) * Math.sin(t), T: Math.PI, rule: 'a three-petal flower' },
+  heart: { label: 'Heart', x: (t) => 16 * Math.sin(t) ** 3 / 17, y: (t) => (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17 + 0.1, T: TAU, rule: 'a heart' },
+  spiral: { label: 'Spiral', x: (t) => t / (4 * Math.PI) * Math.cos(t), y: (t) => t / (4 * Math.PI) * Math.sin(t), T: 4 * Math.PI, rule: 'go around, moving outward' },
+};
+const p2 = { path: 'circle', s: 0.15, playing: false, raf: 0 };
+DRAW.path = () => {
+  const r = R2[p2.path], t = p2.s * r.T, x = r.x(t), y = r.y(t);
+  $('#t2v').textContent = nf(t, 2); $('#m2in').textContent = 't = ' + nf(t, 2); $('#m2rule').textContent = r.rule; $('#m2out').textContent = `(${nf(x, 2)}, ${nf(y, 2)})`;
+  const P = plot('c2', { x0: -1.25, x1: 1.25, y0: -1.25, y1: 1.25, equal: true, xl: 'x', yl: 'y' }); if (!P) return;
+  const { g, X, Y } = P, N = 600;
+  if ($('#whole2').checked){ g.strokeStyle = COL.pencil; g.globalAlpha = 0.35; g.lineWidth = 1.5; g.setLineDash([4, 5]); g.beginPath(); for (let i = 0; i <= N; i++){ const tt = r.T * i / N; i ? g.lineTo(X(r.x(tt)), Y(r.y(tt))) : g.moveTo(X(r.x(tt)), Y(r.y(tt))); } g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
+  g.strokeStyle = COL.ink; g.lineWidth = 3; g.beginPath(); const n = Math.max(1, Math.round(N * p2.s)); for (let i = 0; i <= n; i++){ const tt = t * i / n; i ? g.lineTo(X(r.x(tt)), Y(r.y(tt))) : g.moveTo(X(r.x(tt)), Y(r.y(tt))); } g.stroke();
+  line(P, x, y, x, 0, COL.red, 1.3, [4, 4]); line(P, x, y, 0, y, COL.red, 1.3, [4, 4]);
+  dot(P, x, y, 8, COL.red); label(P, x, y, `t = ${nf(t, 2)}`, COL.red, 'left', 12, -10);
+  for (const [id, fn, nm] of [['c2x', r.x, 'x'], ['c2y', r.y, 'y']]){
+    const Q = plot(id, { x0: 0, x1: r.T, y0: -1.2, y1: 1.2, pad: [10, 10, 22, 36], xl: 't', yl: nm }); if (!Q) continue;
+    curve(Q, fn, COL.ink, 2.2); line(Q, t, Q.y0, t, Q.y1, COL.red, 1.2, [4, 4]); dot(Q, t, fn(t), 5.5, COL.red);
+  }
+};
+const stop2 = () => { p2.playing = false; cancelAnimationFrame(p2.raf); $('#play2').textContent = 'Play'; };
+chips('r2', R2, p2.path, (k) => { p2.path = k; DRAW.path(); });
+slider('t2', p2.s).addEventListener('input', (e) => { stop2(); p2.s = +e.target.value; DRAW.path(); });
+$('#whole2').addEventListener('change', () => DRAW.path());
+$('#play2').addEventListener('click', () => {
+  if (p2.playing){ stop2(); return; }
+  p2.playing = true; $('#play2').textContent = 'Pause'; let last = performance.now();
+  const tick = (now) => { if (!p2.playing) return; p2.s += (now - last) / 7000; last = now; if (p2.s > 1) p2.s = 0; $('#t2').value = p2.s; DRAW.path(); p2.raf = requestAnimationFrame(tick); };
+  p2.raf = requestAnimationFrame(tick);
+});
+
+/* ---------- 3. two in, three out ---------- */
+const R3 = {
+  hills: { label: 'Two hills', u: [-1, 1], v: [-1, 1], un: 'u (east–west)', vn: 'v (north–south)', u0: 0.3, v0: -0.25, rule: 'height of the land', P: (u, v) => [u, v, 0.75 * Math.exp(-3 * ((u - 0.3) ** 2 + (v + 0.25) ** 2)) + 0.45 * Math.exp(-7 * ((u + 0.45) ** 2 + (v - 0.4) ** 2)) - 0.3], fmtIn: (u, v) => `(${nf(u)}, ${nf(v)})`,
+    note: 'A height map: the two inputs say where you stand, and the third output says how high the ground is there. The first two outputs just copy the inputs.' },
+  globe: { label: 'Globe', u: [-180, 180], v: [-90, 90], un: 'longitude', vn: 'latitude', u0: -73.6, v0: 45.5, rule: 'longitude, latitude → point on Earth', P: (u, v) => [Math.cos(v * D) * Math.cos(u * D), Math.cos(v * D) * Math.sin(u * D), Math.sin(v * D)], fmtIn: (u, v) => `(${nf(u, 1)}°, ${nf(v, 1)}°)`,
+    note: 'Longitude and latitude are the two inputs of a map of the Earth. At the North Pole (latitude 90°) every longitude lands on the same point: different inputs, same output. That is allowed for a function.' },
+  donut: { label: 'Donut', u: [0, 360], v: [0, 360], un: 'u (around the ring)', vn: 'v (around the tube)', u0: 60, v0: 70, rule: 'around the ring, around the tube', P: (u, v) => { const R = 0.72, r = 0.32; return [(R + r * Math.cos(v * D)) * Math.cos(u * D), (R + r * Math.cos(v * D)) * Math.sin(u * D), r * Math.sin(v * D)]; }, fmtIn: (u, v) => `(${nf(u, 0)}°, ${nf(v, 0)}°)`,
+    note: 'The square of inputs gets rolled into a tube, and the tube gets bent into a ring. The left and right edges of the square meet, and so do the top and bottom.' },
+  wave: { label: 'Wave', u: [-1, 1], v: [-1, 1], un: 'u', vn: 'v', u0: 0.2, v0: 0.1, rule: 'height = a wave', P: (u, v) => [u, v, 0.22 * Math.sin(4 * u) * Math.cos(3 * v)], fmtIn: (u, v) => `(${nf(u)}, ${nf(v)})`,
+    note: 'Another height map: the outputs are u, v and the height of a wavy sheet.' },
+};
+const p3 = { s: 'hills', u: 0.3, v: -0.25, yaw: -0.65, pitch: 0.55, sq: null };
+const rgb = (c) => (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+function proj(p, k, cx, cy){
+  const cyw = Math.cos(p3.yaw), syw = Math.sin(p3.yaw), cp = Math.cos(p3.pitch), sp = Math.sin(p3.pitch);
+  const x1 = p[0] * cyw - p[1] * syw, y1 = p[0] * syw + p[1] * cyw, z = p[2];
+  return [cx + x1 * k, cy - (z * cp + y1 * sp) * k, y1 * cp - z * sp];
+}
+DRAW.surface = () => {
+  const S = R3[p3.s], pt = S.P(p3.u, p3.v);
+  $('#m3in').textContent = S.fmtIn(p3.u, p3.v); $('#m3rule').textContent = S.rule; $('#m3out').textContent = `(${nf(pt[0])}, ${nf(pt[1])}, ${nf(pt[2])})`;
+  $('#n3').textContent = S.note;
+  $('#mtl3').innerHTML = p3.s === 'globe' ? '<button id="mtl">Go to Montreal</button><button id="pole">Go to the North Pole</button>' : '';
+  if (p3.s === 'globe'){ $('#mtl').onclick = () => { p3.u = -73.6; p3.v = 45.5; DRAW.surface(); }; $('#pole').onclick = () => { p3.v = 90; DRAW.surface(); }; }
+  // input square
+  const s = setup('c3in');
+  if (s){
+    const { g, W, H } = s, pad = 34, L = Math.min(W, H) - pad - 10, ox = pad, oy = 8;
+    const mx = (u) => ox + (u - S.u[0]) / (S.u[1] - S.u[0]) * L, my = (v) => oy + L - (v - S.v[0]) / (S.v[1] - S.v[0]) * L;
+    p3.sq = { ox, oy, L };
+    g.fillStyle = COL.paper; g.fillRect(ox, oy, L, L); g.strokeStyle = COL.strong; g.lineWidth = 1;
+    for (let i = 0; i <= 8; i++){ const a = ox + L * i / 8, b = oy + L * i / 8; g.beginPath(); g.moveTo(a, oy); g.lineTo(a, oy + L); g.moveTo(ox, b); g.lineTo(ox + L, b); g.stroke(); }
+    g.strokeStyle = COL.ink; g.lineWidth = 2; g.strokeRect(ox, oy, L, L);
+    g.strokeStyle = COL.red; g.lineWidth = 3; g.beginPath(); g.moveTo(mx(p3.u), oy); g.lineTo(mx(p3.u), oy + L); g.stroke();
+    g.strokeStyle = COL.amber; g.beginPath(); g.moveTo(ox, my(p3.v)); g.lineTo(ox + L, my(p3.v)); g.stroke();
+    g.fillStyle = COL.red; g.beginPath(); g.arc(mx(p3.u), my(p3.v), 8, 0, 7); g.fill(); g.strokeStyle = COL.paper; g.lineWidth = 2; g.stroke();
+    g.fillStyle = COL.pencil; g.font = '13px "Atkinson Hyperlegible", sans-serif'; g.textAlign = 'center'; g.fillText(S.un + ' →', ox + L / 2, oy + L + 20);
+    g.save(); g.translate(ox - 12, oy + L / 2); g.rotate(-Math.PI / 2); g.fillText(S.vn + ' →', 0, 0); g.restore();
+  }
+  // surface
+  const t = setup('c3'); if (!t) return;
+  const { g, W, H } = t, k = Math.min(W, H) * 0.4, cx = W / 2, cy = H / 2 + 10, N = 30;
+  const deep = rgb(cssColor('--ink')).every((c) => c > 150) ? [70, 92, 170] : [29, 53, 148], light = [190, 205, 245];
+  const grid = []; for (let i = 0; i <= N; i++){ grid.push([]); for (let j = 0; j <= N; j++){ const u = S.u[0] + (S.u[1] - S.u[0]) * i / N, v = S.v[0] + (S.v[1] - S.v[0]) * j / N, p = S.P(u, v); grid[i].push({ p, q: proj(p, k, cx, cy) }); } }
+  const prims = [], Lt = [-0.35, 0.75, -0.55], ln = Math.hypot(...Lt); const Lv = Lt.map((c) => c / ln);
+  const rotv = (v) => { const cyw = Math.cos(p3.yaw), syw = Math.sin(p3.yaw), cp = Math.cos(p3.pitch), sp = Math.sin(p3.pitch); const x1 = v[0] * cyw - v[1] * syw, y1 = v[0] * syw + v[1] * cyw; return [x1, v[2] * cp + y1 * sp, y1 * cp - v[2] * sp]; };
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++){
+    const a = grid[i][j], b = grid[i + 1][j], c = grid[i + 1][j + 1], d = grid[i][j + 1];
+    const e1 = [c.p[0] - a.p[0], c.p[1] - a.p[1], c.p[2] - a.p[2]], e2 = [d.p[0] - b.p[0], d.p[1] - b.p[1], d.p[2] - b.p[2]];
+    let n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; const nl = Math.hypot(...n) || 1; n = rotv(n.map((x) => x / nl));
+    const br = Math.abs(n[0] * Lv[0] + n[1] * Lv[1] + n[2] * Lv[2]), s2 = 0.25 + 0.75 * br;
+    const col = deep.map((dc, ix) => Math.round(dc + (light[ix] - dc) * s2));
+    prims.push({ d: (a.q[2] + b.q[2] + c.q[2] + d.q[2]) / 4, f: () => { g.beginPath(); g.moveTo(a.q[0], a.q[1]); g.lineTo(b.q[0], b.q[1]); g.lineTo(c.q[0], c.q[1]); g.lineTo(d.q[0], d.q[1]); g.closePath(); g.fillStyle = `rgb(${col})`; g.fill(); g.strokeStyle = 'rgba(15,25,70,.28)'; g.lineWidth = 0.7; g.stroke(); } });
+  }
+  const M = 90, addCurve = (fn, color) => { let prev = null; for (let m = 0; m <= M; m++){ const q = proj(fn(m / M), k, cx, cy); if (prev){ const p0 = prev; prims.push({ d: (p0[2] + q[2]) / 2 - 0.02, f: () => { g.strokeStyle = color; g.lineWidth = 3.2; g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(q[0], q[1]); g.stroke(); } }); } prev = q; } };
+  addCurve((s) => S.P(p3.u, S.v[0] + (S.v[1] - S.v[0]) * s), COL.red);
+  addCurve((s) => S.P(S.u[0] + (S.u[1] - S.u[0]) * s, p3.v), COL.amber);
+  const qp = proj(pt, k, cx, cy);
+  prims.push({ d: qp[2] - 0.05, f: () => { g.fillStyle = COL.red; g.beginPath(); g.arc(qp[0], qp[1], 8, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.stroke(); } });
+  prims.sort((a, b) => b.d - a.d).forEach((p) => p.f());
+  g.fillStyle = COL.pencil; g.font = '13px "Atkinson Hyperlegible", sans-serif'; g.textAlign = 'right'; g.fillText('drag to turn', W - 8, H - 8);
+};
+chips('r3', R3, p3.s, (k) => { p3.s = k; p3.u = R3[k].u0; p3.v = R3[k].v0; DRAW.surface(); });
+onDrag('c3in', (px, py) => { const q = p3.sq, S = R3[p3.s]; if (!q) return; const fu = Math.max(0, Math.min(1, (px - q.ox) / q.L)), fv = Math.max(0, Math.min(1, 1 - (py - q.oy) / q.L)); p3.u = S.u[0] + fu * (S.u[1] - S.u[0]); p3.v = S.v[0] + fv * (S.v[1] - S.v[0]); DRAW.surface(); });
+{ let lx = 0, ly = 0; onDrag('c3', (px, py, ph) => { if (ph === 'down'){ lx = px; ly = py; return; } p3.yaw += (px - lx) * 0.01; p3.pitch = Math.max(-1.4, Math.min(1.4, p3.pitch + (py - ly) * 0.01)); lx = px; ly = py; DRAW.surface(); }); }
+
+/* ---------- 4. exactly one output ---------- */
+const cubicRoots = (x) => { const g = (y) => y ** 3 - 2 * y - x, out = []; let a = -3, ga = g(a); for (let i = 1; i <= 600; i++){ const b = -3 + 6 * i / 600, gb = g(b); if (ga === 0) out.push(a); else if (ga * gb < 0){ let lo = a, hi = b; for (let k = 0; k < 50; k++){ const m = (lo + hi) / 2; if (g(lo) * g(m) <= 0) hi = m; else lo = m; } out.push((lo + hi) / 2); } a = b; ga = gb; } return out; };
+const RE = {
+  parab: { label: 'A parabola', ys: (x) => [x * x / 2 - 1], pieces: [[(t) => [t, t * t / 2 - 1], -3, 3]], v: 'Every vertical line crosses it exactly once: this <b>is</b> a function, y = x²/2 − 1. Notice x = 1 and x = −1 share the output −0.5. That\'s allowed.' },
+  wave: { label: 'A wave', ys: (x) => [1.4 * Math.sin(1.6 * x)], pieces: [[(t) => [t, 1.4 * Math.sin(1.6 * t)], -3, 3]], v: 'Exactly one crossing everywhere: a function. Many inputs share the same output, which is fine.' },
+  circle: { label: 'A circle', ys: (x) => { const r = 1.6; if (Math.abs(x) < r) { const s = Math.sqrt(r * r - x * x); return [s, -s]; } return Math.abs(x) === r ? [0] : []; }, pieces: [[(t) => [1.6 * Math.cos(t), 1.6 * Math.sin(t)], 0, TAU]], v: '<b>Not</b> a function: most vertical lines cross it twice (top and bottom), and lines outside it don\'t cross it at all.' },
+  side: { label: 'A sideways parabola', ys: (x) => (x > -1 ? [Math.sqrt(x + 1), -Math.sqrt(x + 1)] : x === -1 ? [0] : []), pieces: [[(t) => [t * t - 1, t], -2.2, 2.2]], v: '<b>Not</b> a function: to the right of −1 every input has two outputs, and to the left of −1 none.' },
+  scurve: { label: 'An S-curve', ys: cubicRoots, pieces: [[(t) => [t ** 3 - 2 * t, t], -2.1, 2.1]], v: '<b>Not</b> a function: in the middle a vertical line crosses it three times.' },
+  inv: { label: 'y = 1/x', ys: (x) => (x === 0 ? [] : [1 / x]), pieces: [[(t) => [t, 1 / t], -3, -0.33], [(t) => [t, 1 / t], 0.33, 3]], v: 'Exactly one output everywhere except at x = 0, where there is none (you can\'t divide by 0). So y = 1/x is a function only if we agree that 0 is not allowed as an input.' },
+};
+const p4e = { k: 'circle', x: 0.8, P: null };
+DRAW['exactly-one'] = () => {
+  const R = RE[p4e.k], x = p4e.x, ys = R.ys(x).filter((y) => isFinite(y));
+  $('#x4ev').textContent = nf(x, 2);
+  const P = plot('c4e', { x0: -3, x1: 3, y0: -2.6, y1: 2.6, equal: true, xl: 'x', yl: 'y' }); if (!P) return; p4e.P = P;
+  const { g, X, Y } = P;
+  clip(P, () => { g.strokeStyle = COL.ink; g.lineWidth = 3; for (const [fn, a, b] of R.pieces){ g.beginPath(); for (let i = 0; i <= 400; i++){ const [px, py] = fn(a + (b - a) * i / 400); i ? g.lineTo(X(px), Y(py)) : g.moveTo(X(px), Y(py)); } g.stroke(); } });
+  const n = ys.length, ok = n === 1;
+  line(P, x, P.y0, x, P.y1, ok ? COL.ink : COL.red, 2.5, [8, 6]);
+  for (const y of ys) dot(P, x, y, 7.5, COL.red);
+  tri(P, x, COL.red);
+  $('#n4e').innerHTML = n === 0 ? '<span style="color:var(--red)">No output</span>' : n === 1 ? 'Exactly one output' : `<span style="color:var(--red)">${n === 2 ? 'Two' : n === 3 ? 'Three' : n} outputs</span>`;
+  $('#o4e').textContent = `x = ${nf(x, 2)} → ` + (n ? ys.map((y) => nf(y, 2)).join(' and ') : 'nothing');
+  $('#v4e').innerHTML = R.v;
+};
+chips('r4e', RE, p4e.k, (k) => { p4e.k = k; DRAW['exactly-one'](); });
+slider('x4e', p4e.x).addEventListener('input', (e) => { p4e.x = +e.target.value; DRAW['exactly-one'](); });
+onDrag('c4e', (px) => { if (!p4e.P) return; p4e.x = Math.max(-2.9, Math.min(2.9, Math.round(p4e.P.ix(px) * 100) / 100)); $('#x4e').value = p4e.x; DRAW['exactly-one'](); });
+
+const PEOPLE = ['Léa', 'Sam', 'Noah', 'Maya'], DATES = ['Jan 5', 'Mar 14', 'Jul 9', 'Nov 30'];
+const RA = {
+  good: { label: 'Everyone, one birthday', arrows: [[0, 1], [1, 0], [2, 3], [3, 2]] },
+  share: { label: 'Two share a birthday', arrows: [[0, 1], [1, 1], [2, 2], [3, 3]] },
+  two: { label: 'Someone with two', arrows: [[0, 1], [1, 0], [1, 2], [2, 3], [3, 3]] },
+  none: { label: 'Someone with none', arrows: [[0, 0], [1, 1], [2, 2]] },
+};
+const p4a = { arrows: RA.good.arrows.map((a) => a.slice()), sel: null, pos: null };
+function drawArrows(){
+  const s = setup('c4a'); if (!s) return;
+  const { g, W, H } = s, lx = Math.max(70, W * 0.22), rx = Math.min(W - 70, W * 0.78), top = 40, step = (H - 70) / 3;
+  const L = PEOPLE.map((_, i) => [lx, top + i * step]), Rr = DATES.map((_, i) => [rx, top + i * step]);
+  p4a.pos = { L, R: Rr };
+  g.fillStyle = COL.fill; g.strokeStyle = COL.strong; g.lineWidth = 2;
+  for (const cx of [lx, rx]){ g.beginPath(); g.ellipse(cx, top + 1.5 * step, 62, 1.5 * step + 34, 0, 0, 7); g.fill(); g.stroke(); }
+  g.fillStyle = COL.pencil; g.font = '13px "Atkinson Hyperlegible", sans-serif'; g.textAlign = 'center'; g.fillText('people (inputs)', lx, 14); g.fillText('birthdays (outputs)', rx, 14);
+  const cnt = PEOPLE.map((_, i) => p4a.arrows.filter((a) => a[0] === i).length);
+  for (const [i, j] of p4a.arrows){
+    const [x1, y1] = L[i], [x2, y2] = Rr[j], bad = cnt[i] > 1, ang = Math.atan2(y2 - y1, x2 - x1), ex = x2 - 30 * Math.cos(ang), ey = y2 - 30 * Math.sin(ang);
+    g.strokeStyle = bad ? COL.red : COL.ink; g.fillStyle = g.strokeStyle; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(x1 + 30 * Math.cos(ang), y1 + 30 * Math.sin(ang)); g.lineTo(ex, ey); g.stroke();
+    g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex - 12 * Math.cos(ang - 0.4), ey - 12 * Math.sin(ang - 0.4)); g.lineTo(ex - 12 * Math.cos(ang + 0.4), ey - 12 * Math.sin(ang + 0.4)); g.closePath(); g.fill();
+  }
+  g.font = 'bold 17px Kalam, cursive';
+  PEOPLE.forEach((n, i) => { const [x, y] = L[i], bad = cnt[i] !== 1; g.fillStyle = p4a.sel === i ? COL.hi : COL.paper; g.strokeStyle = bad ? COL.red : COL.ink; g.lineWidth = 2.5; g.beginPath(); g.roundRect ? g.roundRect(x - 34, y - 15, 68, 30, 8) : g.rect(x - 34, y - 15, 68, 30); g.fill(); g.stroke(); g.fillStyle = bad ? COL.red : COL.ink; g.fillText(n, x, y + 6); });
+  DATES.forEach((n, j) => { const [x, y] = Rr[j]; g.fillStyle = COL.paper; g.strokeStyle = COL.ink; g.lineWidth = 2; g.beginPath(); g.roundRect ? g.roundRect(x - 34, y - 15, 68, 30, 8) : g.rect(x - 34, y - 15, 68, 30); g.fill(); g.stroke(); g.fillStyle = COL.ink; g.fillText(n, x, y + 6); });
+  const problems = PEOPLE.map((n, i) => cnt[i] === 0 ? `<b>${n}</b> has no birthday: an input with no output.` : cnt[i] > 1 ? `<b>${n}</b> has ${cnt[i]} birthdays: an input with ${cnt[i]} outputs.` : '').filter(Boolean);
+  const shared = DATES.map((d, j) => p4a.arrows.filter((a) => a[1] === j).length > 1 ? d : '').filter(Boolean);
+  $('#v4a').innerHTML = problems.length ? `<p class="big" style="color:var(--red)">Not a function</p><p>${problems.join('<br>')}</p>` : `<p class="big">A function</p><p>Every person has exactly one arrow leaving them.${shared.length ? ` ${shared.join(' and ')} ${shared.length > 1 ? 'are' : 'is'} shared by two people: allowed.` : ''}</p>`;
+}
+DRAW['exactly-one'] = ((f) => () => { f(); drawArrows(); })(DRAW['exactly-one']);
+chips('r4a', RA, 'good', (k) => { p4a.arrows = RA[k].arrows.map((a) => a.slice()); p4a.sel = null; drawArrows(); });
+onDrag('c4a', (px, py, ph) => {
+  if (ph !== 'down' || !p4a.pos) return;
+  const hit = (arr) => arr.findIndex(([x, y]) => Math.abs(px - x) < 40 && Math.abs(py - y) < 20);
+  const i = hit(p4a.pos.L), j = hit(p4a.pos.R);
+  if (i >= 0) p4a.sel = p4a.sel === i ? null : i;
+  else if (j >= 0 && p4a.sel !== null){ const k = p4a.arrows.findIndex((a) => a[0] === p4a.sel && a[1] === j); if (k >= 0) p4a.arrows.splice(k, 1); else p4a.arrows.push([p4a.sel, j]); }
+  else p4a.sel = null;
+  document.querySelectorAll('#r4a button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  drawArrows();
+});
+
+/* ---------- 4. continuity ---------- */
+const R4 = {
+  smooth: { label: 'Smooth', f: (x) => 0.6 * (x - 1) ** 2 + 1, breaks: [], marks: [], v: 'Slide across 1: the output glides smoothly through f(1) = 1. Just left, exactly at 1 and just right all agree. Continuous at 1.' },
+  jump: { label: 'A jump', f: (x) => (x < 1 ? 0.5 * x + 0.5 : 0.5 * x + 1.5), breaks: [1], marks: [[1, 1, true], [1, 2, false]], v: 'As x crosses 1, the output suddenly jumps from about 1 up to 2. Left and right don\'t agree. Not continuous at 1.' },
+  hole: { label: 'A moved point', f: (x) => (x === 1 ? 2.5 : 0.5 * x + 0.5), breaks: [1], marks: [[1, 1, true], [1, 2.5, false]], v: 'On both sides the output is close to 1, but exactly at x = 1 it blinks up to 2.5. Not continuous at 1.' },
+  wild: { label: 'A wild wiggle', f: (x) => (x === 1 ? 0 : Math.sin(1 / (x - 1))), breaks: [1], marks: [[1, 0, false]], v: 'Near 1 the output swings between −1 and 1 faster and faster, and never settles. Not continuous at 1.' },
+};
+const p4 = { k: 'jump', x: 0.6, flash: null, P: null };
+function setX4(nx){
+  nx = Math.max(-0.5, Math.min(2.5, Math.round(nx * 1000) / 1000));
+  const R = R4[p4.k], ox = p4.x, y0 = R.f(ox), y1 = R.f(nx);
+  if (nx !== ox && (ox - 1) * (nx - 1) <= 0 && Math.abs(y1 - y0) > 0.3) p4.flash = [y0, y1];
+  else if (Math.abs(nx - 1) > 0.12) p4.flash = null;
+  p4.x = nx; $('#x4').value = nx; DRAW.continuity();
+}
+DRAW.continuity = () => {
+  const R = R4[p4.k], x = p4.x, y = R.f(x);
+  $('#x4v').textContent = x.toFixed(3);
+  const P = plot('c4', { x0: -0.5, x1: 2.6, y0: -1.3, y1: 3.2, xl: 'x', yl: 'f(x)' }); if (!P) return; p4.P = P;
+  P.g.fillStyle = COL.hi; P.g.globalAlpha = 0.5; P.g.fillRect(P.X(0.97), P.pad[0], P.X(1.03) - P.X(0.97), P.ph); P.g.globalAlpha = 1;
+  curve(P, R.f, COL.ink, 2.6, R.breaks);
+  for (const [mx, my, hol] of R.marks) dot(P, mx, my, 6, COL.ink, hol);
+  if (p4.flash){
+    const [a, b] = p4.flash; line(P, 0, a, 0, b, COL.red, 6);
+    label(P, 0, (a + b) / 2, 'jump!', COL.red, 'left', 12, 5);
+  }
+  line(P, x, 0, x, y, COL.red, 1.5, [5, 5]); line(P, x, y, 0, y, COL.red, 1.5, [5, 5]);
+  dot(P, x, y, 7, COL.red); dot(P, 0, y, 7, COL.red); tri(P, x, COL.red);
+  $('#o4').innerHTML = `x = ${x.toFixed(3)} → f(x) = <b style="color:var(--red)">${nf(y, 3)}</b>`;
+  $('#t4').innerHTML = [['just left of 1 (x = 0.999)', 0.999], ['exactly at 1', 1], ['just right of 1 (x = 1.001)', 1.001]].map(([t, v]) => `<tr><td style="font-family:inherit">${t}</td><td>${nf(R.f(v), 3)}</td></tr>`).join('');
+  $('#v4').textContent = R.v;
+};
+chips('r4', R4, p4.k, (k) => { p4.k = k; p4.flash = null; DRAW.continuity(); });
+slider('x4', p4.x).addEventListener('input', (e) => setX4(+e.target.value));
+$('#dn4').addEventListener('click', () => setX4(p4.x - 0.01));
+$('#up4').addEventListener('click', () => setX4(p4.x + 0.01));
+$('#one4').addEventListener('click', () => setX4(1));
+onDrag('c4', (px) => { if (p4.P) setX4(p4.P.ix(px)); });
+
+/* ---------- 5. Newton's idea ---------- */
+const p5 = { x: 2, P: null };
+DRAW.idea = () => {
+  const f = (x) => x * x - 2, d = (x) => 2 * x, x0 = p5.x, y0 = f(x0), m = d(x0);
+  $('#g5v').textContent = nf(x0, 2);
+  const P = plot('c5', { x0: -3.2, x1: 3.7, y0: -3, y1: 9, xl: 'x', yl: 'x² − 2' }); if (!P) return; p5.P = P;
+  curve(P, f, COL.ink, 2.6);
+  dot(P, Math.SQRT2, 0, 5, COL.ink, true);
+  let msg;
+  if (Math.abs(m) < 1e-9){ line(P, P.x0, y0, P.x1, y0, COL.red, 2.2); msg = `At ${nf(x0)} the touching line is flat, so it never reaches zero. Pick another guess.`; }
+  else {
+    const x1 = x0 - y0 / m;
+    line(P, P.x0, y0 + m * (P.x0 - x0), P.x1, y0 + m * (P.x1 - x0), COL.red, 2.2);
+    line(P, x0, 0, x0, y0, COL.pencil, 1.3, [4, 4]);
+    dot(P, x1, 0, 7, COL.red); label(P, x1, 0, 'new guess', COL.red, x1 < x0 ? 'right' : 'left', x1 < x0 ? -10 : 10, -10, 'bold 15px "Atkinson Hyperlegible", sans-serif');
+    msg = `Guess ${nf(x0, 2)}: its square is ${nf(x0 * x0, 4)}. The touching line hits zero at <b>${nf(x1, 4)}</b>, and ${nf(x1, 4)}² = ${nf(x1 * x1, 4)}. ${Math.abs(x1 * x1 - 2) < Math.abs(x0 * x0 - 2) ? 'Much closer to 2!' : ''}`;
+  }
+  dot(P, x0, y0, 7, COL.red); tri(P, x0, COL.red);
+  $('#v5').innerHTML = msg + ' <span class="small">(The hollow circle is the answer we are hunting: about 1.41421.)</span>';
+};
+slider('g5', p5.x).addEventListener('input', (e) => { p5.x = +e.target.value; DRAW.idea(); });
+onDrag('c5', (px) => { if (!p5.P) return; p5.x = Math.max(-3, Math.min(3.5, Math.round(p5.P.ix(px) * 100) / 100)); $('#g5').value = p5.x; DRAW.idea(); });
+
+/* ---------- 6. tangents ---------- */
+const R6 = {
+  sq: { label: 'x²', f: (x) => x * x, d: (x) => 2 * x, dTxt: 'For x², the slope at x is 2x.' },
+  cub: { label: 'x³ − x', f: (x) => x ** 3 - x, d: (x) => 3 * x * x - 1, dTxt: 'For x³ − x, the slope at x is 3x² − 1.' },
+  wave: { label: 'sin x', f: Math.sin, d: Math.cos, dTxt: 'For sin x, the slope at x is cos x.' },
+  abs: { label: '|x| (a corner)', f: Math.abs, d: (x) => (x > 0 ? 1 : x < 0 ? -1 : NaN), dTxt: 'For |x|, the slope is −1 on the left and +1 on the right; at the corner x = 0 there is none.' },
+};
+const p6 = { k: 'sq', x: 1, z: 0, h: 0, left: false };
+DRAW.tangent = () => {
+  const R = R6[p6.k], x0 = p6.x, y0 = R.f(x0), m = R.d(x0), zoom = Math.pow(10, p6.z), hw = 2.2 / zoom;
+  $('#x6v').textContent = nf(x0, 2); $('#z6v').textContent = '×' + (zoom < 10 ? nf(zoom, 1) : Math.round(zoom).toLocaleString('en-US'));
+  const Z = plot('c6z', { x0: x0 - hw, x1: x0 + hw, y0: y0 - hw, y1: y0 + hw, equal: true });
+  if (Z){
+    curve(Z, R.f, COL.ink, 3);
+    if ($('#tan6').checked && isFinite(m)) line(Z, Z.x0, y0 + m * (Z.x0 - x0), Z.x1, y0 + m * (Z.x1 - x0), COL.red, 1.8, [7, 5]);
+    dot(Z, x0, y0, 6, COL.red); label(Z, x0, y0, 'P', COL.red, 'left', 9, -9);
+  }
+  $('#v6z').innerHTML = isFinite(m) ? (zoom > 50 ? 'Zoomed in this far, the curve is practically a straight line: the tangent.' : 'Zoom in and watch the curve straighten out.') + ` Its slope here is <b>${nf(m, 3)}</b>: for each 1 step right, the line goes ${m >= 0 ? 'up' : 'down'} ${nf(Math.abs(m), 3)}. So f′(${nf(x0, 2)}) = ${nf(m, 3)}. ${R.dTxt}` : 'This is a corner: no matter how far you zoom in, it stays a sharp V. There is no single touching line, so no slope here. The curve is <b>not smooth</b> at this point.';
+  drawAngle6();
+};
+const ang = (m) => Math.atan(m) / D;
+function drawAngle6(){
+  const R = R6[p6.k], x0 = p6.x, y0 = R.f(x0), m = R.d(x0);
+  $('#x6bv').textContent = nf(x0, 2); $('#x6b').value = x0;
+  let lo = Infinity, hi = -Infinity; for (let i = 0; i <= 200; i++){ const v = R.f(-2.2 + 4.4 * i / 200); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  const T = plot('c6t', { x0: -2.3, x1: 2.3, y0: lo - 0.4, y1: hi + 0.4, equal: true, pad: [12, 14, 26, 42] });
+  if (T){
+    curve(T, R.f, COL.ink, 2.8);
+    if (isFinite(m)){ const c = Math.cos(Math.atan(m)), s = Math.sin(Math.atan(m)), L = 1.3; line(T, x0 - L * c, y0 - L * s, x0 + L * c, y0 + L * s, COL.red, 2.6); }
+    else { for (const mm of [-1, 1]){ const c = Math.cos(Math.atan(mm)), s = Math.sin(Math.atan(mm)); T.g.globalAlpha = 0.5; line(T, x0 - c, y0 - s, x0 + c, y0 + s, COL.red, 2, [6, 5]); T.g.globalAlpha = 1; } }
+    dot(T, x0, y0, 6.5, COL.red); label(T, x0, y0, 'P', COL.red, 'left', 9, -10);
+  }
+  const A = plot('c6a', { x0: T ? T.x0 : -2.3, x1: T ? T.x1 : 2.3, y0: -90, y1: 90, pad: [8, 14, 22, 42] });
+  if (A){
+    curve(A, (x) => ang(R.d(x)), COL.ink, 2.6, p6.k === 'abs' ? [0] : []);
+    if (p6.k === 'abs'){ dot(A, 0, -45, 5.5, COL.ink, true); dot(A, 0, 45, 5.5, COL.ink, true); A.g.globalAlpha = 0.6; line(A, 0, -45, 0, 45, COL.red, 2, [4, 4]); A.g.globalAlpha = 1; }
+    line(A, x0, A.y0, x0, A.y1, COL.pencil, 1, [3, 4]);
+    if (isFinite(m)) dot(A, x0, ang(m), 6, COL.red);
+  }
+  $('#v6a').innerHTML = isFinite(m) ? `At x = ${nf(x0, 2)} the tangent points at <b>${nf(ang(m), 1)}°</b>.${p6.k === 'abs' ? ' Slide P across 0 and watch the angle flip.' : ' Slide P: the angle changes gradually, with no jumps. Smooth everywhere.'}` : 'At the corner there is no tangent: just left of it the angle is −45°, just right it is +45°. The angle jumps, so |x| is <b>not smooth</b> at 0.';
+}
+const p6p = { playing: false, raf: 0 };
+const stop6 = () => { p6p.playing = false; cancelAnimationFrame(p6p.raf); $('#play6').textContent = 'Slide P across'; };
+$('#play6').addEventListener('click', () => {
+  if (p6p.playing){ stop6(); return; }
+  p6p.playing = true; $('#play6').textContent = 'Pause'; if (p6.x >= 1.99) p6.x = -2; let last = performance.now();
+  const tick = (now) => { if (!p6p.playing) return; p6.x = Math.min(2, p6.x + (now - last) / 1500); last = now; $('#x6').value = p6.x; DRAW.tangent(); if (p6.x >= 2){ stop6(); return; } p6p.raf = requestAnimationFrame(tick); };
+  p6p.raf = requestAnimationFrame(tick);
+});
+$('#x6b').addEventListener('input', (e) => { stop6(); p6.x = +e.target.value; $('#x6').value = p6.x; DRAW.tangent(); });
+chips('r6', R6, p6.k, (k) => { p6.k = k; if (k === 'abs'){ p6.x = 0; $('#x6').value = 0; } DRAW.tangent(); });
+slider('x6', p6.x).addEventListener('input', (e) => { stop6(); p6.x = +e.target.value; DRAW.tangent(); });
+$('#z6').addEventListener('input', (e) => { p6.z = +e.target.value; DRAW.tangent(); });
+$('#tan6').addEventListener('change', () => DRAW.tangent());
+
+/* ---------- 7. Newton in action ---------- */
+const R7 = {
+  sqrt2: { label: 'x² − 2 (find √2)', f: (x) => x * x - 2, d: (x) => 2 * x, root: Math.SQRT2, x0: 3, view: [-1, 3.6, -3, 11],
+    note: 'For x² − 2 the rule becomes: new guess = (guess + 2 ÷ guess) ÷ 2, the average of the guess and 2 divided by it. Heron of Alexandria described this way of finding square roots almost 2,000 years ago. Watch the correct decimals: they about double at every step.' },
+  cos: { label: 'cos x − x', f: (x) => Math.cos(x) - x, d: (x) => -Math.sin(x) - 1, root: 0.7390851332151607, x0: 2, view: [-1.5, 3, -3.5, 2],
+    note: 'Where does cos x equal x? There is no formula for the answer, 0.739085…, but Newton finds it in a few steps. (Angles in radians.)' },
+  stuck: { label: 'x³ − 2x + 2 (gets stuck)', f: (x) => x ** 3 - 2 * x + 2, d: (x) => 3 * x * x - 2, root: -1.7692923542386314, x0: 0, view: [-2.5, 2, -3, 6],
+    note: 'Starting at 0, the tangent sends you to 1, and the tangent at 1 sends you straight back to 0, forever. Newton never reaches the real zero near −1.77. Drag the start to −1 and it works fine. Newton needs a good starting guess.' },
+  cbrt: { label: '∛x (runs away)', f: Math.cbrt, d: (x) => 1 / (3 * Math.cbrt(x) ** 2), root: 0, x0: 0.5, view: [-9, 9, -2.4, 2.4],
+    note: 'The zero is at 0, but there the curve stands straight up: its tangent is vertical, so it is not smooth there. Each step lands twice as far away on the other side. Newton needs a smooth curve near the zero.' },
+};
+const p7 = { k: 'sqrt2', xs: [3], P: null };
+const dec = (x, r) => { const a = x.toFixed(14), b = r.toFixed(14); if (a[0] !== b[0] && (a[0] === '-' || b[0] === '-')) return 0; let i = 0; while (i < a.length && a[i] === b[i]) i++; const dot = b.indexOf('.'); return Math.max(0, i - dot - 1); };
+function step7(){ const R = R7[p7.k], x = p7.xs[p7.xs.length - 1], m = R.d(x); if (!isFinite(m) || Math.abs(m) < 1e-12 || !isFinite(x) || Math.abs(x) > 1e6) return false; p7.xs.push(x - R.f(x) / m); return true; }
+DRAW.newton = () => {
+  const R = R7[p7.k], v = R.view;
+  $('#s7v').textContent = nf(p7.xs[0], 2); $('#n7').innerHTML = `<p>${R.note}</p>`;
+  const P = plot('c7', { x0: v[0], x1: v[1], y0: v[2], y1: v[3], xl: 'x', yl: 'f(x)' }); if (!P) return; p7.P = P;
+  curve(P, R.f, COL.ink, 2.6);
+  const n = p7.xs.length;
+  for (let i = 0; i < n - 1; i++){
+    const a = p7.xs[i], b = p7.xs[i + 1], last = i === n - 2;
+    P.g.globalAlpha = last ? 1 : 0.4;
+    line(P, a, R.f(a), b, 0, COL.red, last ? 2.4 : 1.6); line(P, b, 0, b, R.f(b), COL.pencil, 1.2, [4, 4]);
+    dot(P, a, R.f(a), 4.5, COL.red);
+    P.g.globalAlpha = 1;
+  }
+  const xl = p7.xs[n - 1]; if (isFinite(xl) && Math.abs(xl) < 1e6){ dot(P, xl, R.f(xl), 6, COL.red); dot(P, xl, 0, 6, COL.red, true); }
+  tri(P, p7.xs[0], COL.red);
+  $('#t7').innerHTML = p7.xs.map((x, i) => `<tr><td>${i}</td><td>${isFinite(x) ? x.toFixed(12).replace('-', '−') : '—'}</td><td>${nf(R.f(x), 12)}</td><td>${Math.abs(x) < 1e6 ? dec(x, R.root) : 0}</td></tr>`).slice(-9).join('');
+  const m = R.d(xl);
+  $('#v7').innerHTML = !isFinite(m) || Math.abs(m) < 1e-12 ? 'The tangent here is flat (or doesn\'t exist), so it never reaches zero: Newton\'s method is stuck. Pick another start.' : `Next: ${nf(xl, 6)} − (${nf(R.f(xl), 6)}) ÷ (${nf(m, 6)}) = <b>${nf(xl - R.f(xl) / m, 6)}</b>`;
+};
+chips('r7', R7, p7.k, (k) => { p7.k = k; p7.xs = [R7[k].x0]; $('#s7').value = R7[k].x0; DRAW.newton(); });
+slider('s7', p7.xs[0]).addEventListener('input', (e) => { p7.xs = [+e.target.value]; DRAW.newton(); });
+$('#next7').addEventListener('click', () => { step7(); DRAW.newton(); });
+$('#five7').addEventListener('click', () => { for (let i = 0; i < 5; i++) if (!step7()) break; DRAW.newton(); });
+$('#re7').addEventListener('click', () => { p7.xs = [p7.xs[0]]; DRAW.newton(); });
+onDrag('c7', (px) => { if (!p7.P) return; const x = Math.max(-5, Math.min(5, Math.round(p7.P.ix(px) * 100) / 100)); p7.xs = [x]; $('#s7').value = x; DRAW.newton(); });
+
+/* ---------- 8. second derivative ---------- */
+const sm = (u) => 6 * u ** 5 - 15 * u ** 4 + 10 * u ** 3, sm1 = (u) => 30 * u * u * (u - 1) ** 2, sm2 = (u) => 60 * u * (2 * u - 1) * (u - 1);
+const R8 = {
+  cubic: { label: 'x³ − 3x', f: (x) => x ** 3 - 3 * x, d: (x) => 3 * x * x - 3, dd: (x) => 6 * x, v: [-2.4, 2.4], names: ['f(x) = x³ − 3x', 'f′(x) = 3x² − 3 (the slope)', 'f″(x) = 6x (how the slope changes)'], xn: 'x' },
+  wave: { label: 'sin x', f: Math.sin, d: Math.cos, dd: (x) => -Math.sin(x), v: [-6.3, 6.3], names: ['f(x) = sin x', 'f′(x) = cos x', 'f″(x) = −sin x'], xn: 'x' },
+  car: { label: 'A car trip', f: (t) => 100 * sm(t / 10), d: (t) => 10 * sm1(t / 10), dd: (t) => sm2(t / 10), v: [0, 10], car: true, names: ['position (metres) over time t (seconds)', 'speed (metres per second) = slope of the position', 'acceleration = slope of the speed'], xn: 'time t (s)' },
+};
+const p8 = { k: 'cubic', s: 0.3, playing: false, raf: 0 };
+DRAW.second = () => {
+  const R = R8[p8.k], x = R.v[0] + (R.v[1] - R.v[0]) * p8.s;
+  $('#x8l').textContent = R.xn; $('#x8v').textContent = nf(x, 2);
+  [['l8a', 0], ['l8b', 1], ['l8c', 2]].forEach(([id, i]) => { $('#' + id).textContent = R.names[i]; });
+  const rng = (fn) => { let lo = Infinity, hi = -Infinity; for (let i = 0; i <= 200; i++){ const y = fn(R.v[0] + (R.v[1] - R.v[0]) * i / 200); lo = Math.min(lo, y); hi = Math.max(hi, y); } const p = (hi - lo) * 0.12 || 1; return [lo - p, hi + p]; };
+  const infl = []; for (let i = 0; i < 399; i++){ const a = R.v[0] + (R.v[1] - R.v[0]) * (i + 0.37) / 400, b = a + (R.v[1] - R.v[0]) / 400; if (R.dd(a) * R.dd(b) < 0){ let lo = a, hi = b; for (let k = 0; k < 40; k++){ const m = (lo + hi) / 2; if (R.dd(lo) * R.dd(m) <= 0) hi = m; else lo = m; } infl.push((lo + hi) / 2); } }
+  const pad = [8, 12, 22, 46];
+  const bend = (xx) => (R.dd(xx) >= 0 ? COL.ink : COL.red);
+  const [a0, a1] = rng(R.f), F = plot('c8f', { x0: R.v[0], x1: R.v[1], y0: a0, y1: a1, pad });
+  if (F){ curve(F, R.f, COL.ink, 3, [], bend); const m = R.d(x), y = R.f(x), w = (R.v[1] - R.v[0]) * 0.18; line(F, x - w, y - m * w, x + w, y + m * w, COL.amber, 2.6); for (const q of infl) dot(F, q, R.f(q), 6, COL.ink, true); dot(F, x, y, 6, COL.amber); line(F, x, F.y0, x, F.y1, COL.pencil, 1, [3, 4]); }
+  const [b0, b1] = rng(R.d), G = plot('c8d', { x0: R.v[0], x1: R.v[1], y0: b0, y1: b1, pad });
+  if (G){ curve(G, R.d, COL.ink, 2.4); const m = R.dd(x), y = R.d(x), w = (R.v[1] - R.v[0]) * 0.18; line(G, x - w, y - m * w, x + w, y + m * w, COL.amber, 2.2); dot(G, x, y, 5.5, COL.amber); line(G, x, G.y0, x, G.y1, COL.pencil, 1, [3, 4]); }
+  const [c0, c1] = rng(R.dd), Hh = plot('c8dd', { x0: R.v[0], x1: R.v[1], y0: Math.min(c0, -0.1), y1: Math.max(c1, 0.1), pad });
+  if (Hh){ curve(Hh, R.dd, COL.ink, 2.4, [], bend); for (const q of infl) dot(Hh, q, 0, 5, COL.ink, true); dot(Hh, x, R.dd(x), 5.5, COL.amber); line(Hh, x, Hh.y0, x, Hh.y1, COL.pencil, 1, [3, 4]); }
+  const dd = R.dd(x), state = Math.abs(dd) < 1e-3 * (Math.abs(c1) + Math.abs(c0)) ? 'switching: an inflection point' : dd > 0 ? 'bending up (∪)' : 'bending down (∩)';
+  if (R.car){
+    const v = R.d(x), pedal = Math.abs(dd) < 0.15 ? 'barely pressing anything' : dd > 0 ? 'pressing the gas: speeding up' : 'pressing the brake: slowing down';
+    $('#v8').innerHTML = `At t = ${nf(x, 1)} s the car is at ${nf(R.f(x), 1)} m, going ${nf(v, 1)} m/s (${nf(v * 3.6, 0)} km/h). Acceleration ${nf(dd, 2)} m/s²: the driver is <b>${pedal}</b>.`;
+  } else $('#v8').innerHTML = `At x = ${nf(x, 2)}: the slope is f′ = ${nf(R.d(x), 2)} and f″ = ${nf(dd, 2)}, so the curve is <b>${state}</b>. The orange tangent on the middle graph has slope f″.`;
+  $('#road8w').style.display = R.car ? '' : 'none';
+  if (R.car){
+    const s = setup('c8r'); if (s){
+      const { g, W, H } = s, l = 30, r = W - 30, gy = H - 24, X = (m) => l + m / 100 * (r - l), cx = X(R.f(x));
+      g.fillStyle = COL.strong; g.fillRect(l - 10, gy - 4, r - l + 20, 10); g.strokeStyle = COL.pencil; g.setLineDash([10, 10]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(l - 10, gy + 1); g.lineTo(r + 10, gy + 1); g.stroke(); g.setLineDash([]);
+      g.fillStyle = COL.pencil; g.textAlign = 'center'; g.font = '12px "Atkinson Hyperlegible", sans-serif'; for (let m = 0; m <= 100; m += 20) g.fillText(m + ' m', X(m), H - 4);
+      g.fillStyle = COL.red; g.beginPath(); g.roundRect ? g.roundRect(cx - 22, gy - 26, 44, 16, 5) : g.rect(cx - 22, gy - 26, 44, 16); g.fill(); g.beginPath(); g.roundRect ? g.roundRect(cx - 12, gy - 37, 24, 13, 5) : g.rect(cx - 12, gy - 37, 24, 13); g.fill();
+      g.fillStyle = COL.text; g.beginPath(); g.arc(cx - 12, gy - 9, 5.5, 0, 7); g.arc(cx + 12, gy - 9, 5.5, 0, 7); g.fill();
+      const v = R.d(x); if (v > 0.2){ g.strokeStyle = COL.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + 28, gy - 20); g.lineTo(cx + 28 + v * 3, gy - 20); g.stroke(); }
+      g.fillStyle = dd > 0.15 ? COL.ink : dd < -0.15 ? COL.red : COL.pencil; g.font = 'bold 15px Kalam, cursive'; g.textAlign = cx > W / 2 ? 'right' : 'left'; g.fillText(dd > 0.15 ? 'gas' : dd < -0.15 ? 'brake' : 'cruise', cx + (cx > W / 2 ? -30 : 30), gy - 34);
+    }
+  }
+};
+const stop8 = () => { p8.playing = false; cancelAnimationFrame(p8.raf); $('#play8').textContent = 'Play'; };
+chips('r8', R8, p8.k, (k) => { stop8(); p8.k = k; p8.s = k === 'car' ? 0 : 0.3; $('#x8').value = p8.s; DRAW.second(); });
+slider('x8', p8.s).addEventListener('input', (e) => { stop8(); p8.s = +e.target.value; DRAW.second(); });
+$('#play8').addEventListener('click', () => {
+  if (p8.playing){ stop8(); return; }
+  p8.playing = true; $('#play8').textContent = 'Pause'; if (p8.s >= 0.999) p8.s = 0; let last = performance.now();
+  const tick = (now) => { if (!p8.playing) return; p8.s += (now - last) / (R8[p8.k].car ? 10000 : 8000); last = now; if (p8.s >= 1){ p8.s = 1; $('#x8').value = 1; DRAW.second(); stop8(); return; } $('#x8').value = p8.s; DRAW.second(); p8.raf = requestAnimationFrame(tick); };
+  p8.raf = requestAnimationFrame(tick);
+});
+['c8f', 'c8d', 'c8dd'].forEach((id) => onDrag(id, (px) => { const c = $('#' + id), l = 46, r = c.clientWidth - 12; stop8(); p8.s = Math.max(0, Math.min(1, (px - l) / (r - l))); $('#x8').value = p8.s; DRAW.second(); }));
+
+/* ---------- 9. how smooth ---------- */
+const R9 = {
+  jump: { label: 'A jump', f: (x) => (x < 0 ? 0.3 * x : 0.3 * x + 0.8), d: () => 0.3, dd: () => 0, J: [true, true, true], level: 'not even C⁰',
+    txt: 'The road itself breaks at x = 0: the car would have to teleport. There is no tangent at the break, so it isn\'t smooth either.' },
+  corner: { label: 'A corner', f: (x) => 0.6 * Math.abs(x), d: (x) => (x < 0 ? -0.6 : 0.6), dd: () => 0, J: [false, true, true], level: 'C⁰ but not C¹',
+    txt: 'The road is connected, but at the corner the direction flips from −31° to +31° at once: the car would have to turn instantly.' },
+  c1: { label: 'Straight, then a curve', f: (x) => (x < 0 ? 0 : 0.4 * x * x), d: (x) => (x < 0 ? 0 : 0.8 * x), dd: (x) => (x < 0 ? 0 : 0.8), J: [false, false, true], level: 'C¹ but not C²',
+    txt: 'No corner: the direction changes gradually. But the bending jumps from 0 to 0.8, so the steering wheel has to jerk the moment you enter the curve. Passengers feel a sudden sideways jolt.' },
+  c2: { label: 'Straight, then an easing curve', f: (x) => (x < 0 ? 0 : 0.15 * x ** 3), d: (x) => (x < 0 ? 0 : 0.45 * x * x), dd: (x) => (x < 0 ? 0 : 0.9 * x), J: [false, false, false], level: 'C²',
+    txt: 'The bending starts at 0 and grows gradually, so you turn the steering wheel smoothly. That is what a transition curve does.' },
+};
+const p9 = { k: 'c1', x: -1.6, playing: false, raf: 0 };
+DRAW.smooth = () => {
+  const R = R9[p9.k], x = p9.x, y = R.f(x), m = R.d(x), b = R.dd(x), at0 = Math.abs(x) < 0.0025;
+  $('#x9v').textContent = nf(x, 2);
+  const F = plot('c9f', { x0: -2.2, x1: 2.2, y0: -0.8, y1: 1.8, equal: true, pad: [12, 14, 26, 42] });
+  if (F){
+    curve(F, R.f, COL.ink, 3.2, R.J[0] ? [0] : []);
+    if (R.J[0]){ dot(F, 0, 0, 5.5, COL.ink, true); dot(F, 0, 0.8, 5.5, COL.ink); }
+    const th = Math.atan(m), c = Math.cos(th), s = Math.sin(th), g = F.g, px = F.X(x), py = F.Y(y);
+    g.save(); g.translate(px, py); g.rotate(-th); g.fillStyle = COL.red; g.beginPath(); g.moveTo(16, 0); g.lineTo(-10, -9); g.lineTo(-5, 0); g.lineTo(-10, 9); g.closePath(); g.fill(); g.restore();
+    F.g.globalAlpha = 0.5; line(F, x - 0.8 * c, y - 0.8 * s, x + 0.8 * c, y + 0.8 * s, COL.red, 1.6, [6, 5]); F.g.globalAlpha = 1;
+  }
+  const A = plot('c9a', { x0: F ? F.x0 : -2.2, x1: F ? F.x1 : 2.2, y0: -60, y1: 70, pad: [8, 14, 22, 42] });
+  if (A){
+    curve(A, (t) => ang(R.d(t)), COL.ink, 2.6, R.J[1] ? [0] : []);
+    if (p9.k === 'corner'){ dot(A, 0, ang(-0.6), 5, COL.ink, true); dot(A, 0, ang(0.6), 5, COL.ink, true); A.g.globalAlpha = 0.6; line(A, 0, ang(-0.6), 0, ang(0.6), COL.red, 2, [4, 4]); A.g.globalAlpha = 1; }
+    line(A, x, A.y0, x, A.y1, COL.pencil, 1, [3, 4]); dot(A, x, ang(m), 5.5, COL.red);
+  }
+  const B = plot('c9b', { x0: F ? F.x0 : -2.2, x1: F ? F.x1 : 2.2, y0: -0.5, y1: 2.1, pad: [8, 14, 22, 42] });
+  if (B){
+    curve(B, R.dd, COL.ink, 2.6, R.J[2] ? [0] : []);
+    if (p9.k === 'c1'){ dot(B, 0, 0, 5, COL.ink, true); dot(B, 0, 0.8, 5, COL.ink); B.g.globalAlpha = 0.6; line(B, 0, 0, 0, 0.8, COL.red, 2, [4, 4]); B.g.globalAlpha = 1; }
+    line(B, x, B.y0, x, B.y1, COL.pencil, 1, [3, 4]); dot(B, x, b, 5.5, COL.red);
+  }
+  p9.plots = [F, A, B];
+  const s = setup('c9w');
+  if (s){
+    const { g, W, H } = s, cx = W / 2, cy = (H - 18) / 2 + 2, r = Math.min(W, H - 18) / 2 - 8, rot = -Math.max(-160, Math.min(160, b * 110)) * D;
+    g.save(); g.translate(cx, cy); g.rotate(rot);
+    g.strokeStyle = COL.ink; g.lineWidth = 10; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke();
+    g.lineWidth = 7; g.beginPath(); for (const a of [-90, 30, 150]){ g.moveTo(0, 0); g.lineTo(r * Math.cos(a * D), -r * Math.sin(a * D)); } g.stroke();
+    g.fillStyle = COL.red; g.beginPath(); g.arc(0, -r, 6, 0, 7); g.fill();
+    g.fillStyle = COL.ink; g.beginPath(); g.arc(0, 0, 12, 0, 7); g.fill(); g.restore();
+    g.fillStyle = COL.pencil; g.font = '13px "Atkinson Hyperlegible", sans-serif'; g.textAlign = 'center'; g.fillText('steering wheel', cx, H - 2);
+  }
+  const row = (name, j, ok) => `<p style="margin:0 0 6px"><b>${name}:</b> <span style="color:var(${j ? '--red' : '--ink'});font-weight:700">${j ? 'jumps at x = 0' : 'no jump'}</span>${ok || ''}</p>`;
+  $('#v9').innerHTML = row('Position', R.J[0]) + row('Direction', R.J[1], R.J[0] ? ' (no tangent at the break)' : '') + row('Bending', R.J[2], p9.k === 'corner' || p9.k === 'jump' ? ' (not even defined at x = 0)' : '') + `<p style="margin:10px 0 6px" class="verdict">This road is ${R.level}.</p><p style="margin:0">${R.txt}</p>`;
+};
+const stop9 = () => { p9.playing = false; cancelAnimationFrame(p9.raf); $('#play9').textContent = 'Drive'; };
+chips('r9', R9, p9.k, (k) => { stop9(); p9.k = k; DRAW.smooth(); });
+slider('x9', p9.x).addEventListener('input', (e) => { stop9(); p9.x = +e.target.value; DRAW.smooth(); });
+$('#play9').addEventListener('click', () => {
+  if (p9.playing){ stop9(); return; }
+  p9.playing = true; $('#play9').textContent = 'Pause'; if (p9.x >= 1.99) p9.x = -2; let last = performance.now();
+  const tick = (now) => { if (!p9.playing) return; p9.x = Math.min(2, p9.x + (now - last) / 1700); last = now; $('#x9').value = p9.x; DRAW.smooth(); if (p9.x >= 2){ stop9(); return; } p9.raf = requestAnimationFrame(tick); };
+  p9.raf = requestAnimationFrame(tick);
+});
+['c9f', 'c9a', 'c9b'].forEach((id, i) => onDrag(id, (px) => { const P = p9.plots && p9.plots[i]; if (!P) return; stop9(); p9.x = Math.max(-2, Math.min(2, P.ix(px))); $('#x9').value = p9.x; DRAW.smooth(); }));
+
+/* ---------- 11. motion ---------- */
+const TR = {
+  trip: { label: 'Speed up, cruise, brake', T: 20, x: (t) => (t < 5 ? 1.5 * t * t : t < 15 ? 37.5 + 15 * (t - 5) : 187.5 + 15 * (t - 15) - 1.5 * (t - 15) ** 2), v: (t) => (t < 5 ? 3 * t : t < 15 ? 15 : 15 - 3 * (t - 15)), a: (t) => (t < 5 ? 3 : t < 15 ? 0 : -3), bA: [5, 15] },
+  steady: { label: 'Steady speed', T: 20, x: (t) => 15 * t, v: () => 15, a: () => 0, bA: [] },
+  start: { label: 'From a stop, pedal down', T: 10, x: (t) => 1.5 * t * t, v: (t) => 3 * t, a: () => 3, bA: [] },
+};
+const p11 = { k: 'trip', s: 0.35, playing: false, raf: 0, plots: [] };
+DRAW.motion = () => {
+  const R = TR[p11.k], t = R.T * p11.s, x = R.x(t), v = R.v(t), a = R.a(t), xmax = R.x(R.T);
+  $('#t11v').textContent = nf(t, 1) + ' s';
+  const s = setup('c11r');
+  if (s){
+    const { g, W, H } = s, l = 30, r = W - 40, gy = H - 26, X = (m) => l + m / xmax * (r - l), cx = X(x);
+    g.fillStyle = COL.strong; g.fillRect(l - 14, gy - 4, r - l + 34, 10); g.strokeStyle = COL.pencil; g.setLineDash([10, 10]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(l - 14, gy + 1); g.lineTo(r + 20, gy + 1); g.stroke(); g.setLineDash([]);
+    const tk = ticks(0, xmax, 5); g.fillStyle = COL.pencil; g.textAlign = 'center'; g.font = '12px "Atkinson Hyperlegible", sans-serif'; for (const m of tk) g.fillText(tf(m, tk.step) + ' m', X(m), H - 5);
+    g.fillStyle = COL.red; g.beginPath(); g.roundRect ? g.roundRect(cx - 22, gy - 26, 44, 16, 5) : g.rect(cx - 22, gy - 26, 44, 16); g.fill(); g.beginPath(); g.roundRect ? g.roundRect(cx - 12, gy - 37, 24, 13, 5) : g.rect(cx - 12, gy - 37, 24, 13); g.fill();
+    g.fillStyle = COL.text; g.beginPath(); g.arc(cx - 12, gy - 9, 5.5, 0, 7); g.arc(cx + 12, gy - 9, 5.5, 0, 7); g.fill();
+    if (v > 0.2){ g.strokeStyle = COL.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + 28, gy - 20); g.lineTo(cx + 28 + v * 2.5, gy - 20); g.stroke(); g.beginPath(); g.moveTo(cx + 28 + v * 2.5 + 6, gy - 20); g.lineTo(cx + 28 + v * 2.5, gy - 25); g.lineTo(cx + 28 + v * 2.5, gy - 15); g.closePath(); g.fillStyle = COL.ink; g.fill(); }
+  }
+  const pad = [8, 12, 22, 46], cur = (P, y) => { line(P, t, P.y0, t, P.y1, COL.pencil, 1, [3, 4]); dot(P, t, y, 5.5, COL.amber); };
+  const tan = (P, y, m) => { const w = R.T * 0.12; line(P, t - w, y - m * w, t + w, y + m * w, COL.amber, 2.6); };
+  const X1 = plot('c11x', { x0: 0, x1: R.T, y0: -xmax * 0.06, y1: xmax * 1.1, pad });
+  if (X1){ curve(X1, R.x, COL.ink, 2.8); tan(X1, x, v); cur(X1, x); }
+  const vmax = Math.max(1, ...Array.from({ length: 101 }, (_, i) => R.v(R.T * i / 100)));
+  const V1 = plot('c11v', { x0: 0, x1: R.T, y0: -vmax * 0.1, y1: vmax * 1.2, pad });
+  if (V1){ curve(V1, R.v, COL.ink, 2.6); tan(V1, v, a); cur(V1, v); }
+  const A1 = plot('c11a', { x0: 0, x1: R.T, y0: -4, y1: 4, pad });
+  if (A1){ curve(A1, R.a, COL.ink, 2.6, R.bA); cur(A1, a); }
+  p11.plots = [X1, V1, A1];
+  const pedal = a > 0.1 ? 'pressing the gas: the velocity grows' : a < -0.1 ? 'braking: the velocity shrinks' : 'cruising: the velocity stays the same';
+  $('#v11').innerHTML = `<p>At t = ${nf(t, 1)} s:</p><p><b>Position</b> x = ${nf(x, 1)} m</p><p><b>Velocity</b> v = ${nf(v, 1)} m/s (${nf(v * 3.6, 0)} km/h): the slope of the position graph right now.</p><p><b>Acceleration</b> a = ${nf(a, 1)} m/s²: the slope of the velocity graph. The driver is ${pedal}.</p>` + (p11.k === 'trip' ? '<p class="small">At 5 s and 15 s the acceleration jumps: the driver stamps on and lifts off the pedals at once. Real drivers (and page 10) would ease in.</p>' : '');
+};
+const stop11 = () => { p11.playing = false; cancelAnimationFrame(p11.raf); $('#play11').textContent = 'Drive'; };
+chips('r11', TR, p11.k, (k) => { stop11(); p11.k = k; DRAW.motion(); });
+slider('t11', p11.s).addEventListener('input', (e) => { stop11(); p11.s = +e.target.value; DRAW.motion(); });
+$('#play11').addEventListener('click', () => {
+  if (p11.playing){ stop11(); return; }
+  p11.playing = true; $('#play11').textContent = 'Pause'; if (p11.s >= 0.999) p11.s = 0; let last = performance.now();
+  const tick = (now) => { if (!p11.playing) return; p11.s = Math.min(1, p11.s + (now - last) / 9000); last = now; $('#t11').value = p11.s; DRAW.motion(); if (p11.s >= 1){ stop11(); return; } p11.raf = requestAnimationFrame(tick); };
+  p11.raf = requestAnimationFrame(tick);
+});
+['c11x', 'c11v', 'c11a'].forEach((id, i) => onDrag(id, (px) => { const P = p11.plots[i]; if (!P) return; stop11(); p11.s = Math.max(0, Math.min(1, P.ix(px) / TR[p11.k].T)); $('#t11').value = p11.s; DRAW.motion(); }));
+
+const DE = {
+  ball: { label: 'A ball thrown up: x″ = −9.8', eq: 'x″(t) = −9.8', acc: () => -9.8, pl: 'Throw speed (m/s)', pmin: 5, pmax: 30, p: 20, yl: 'height (m)', x0: () => 0, v0: (p) => p, exact: (t, p) => p * t - 4.9 * t * t, T: (p) => 2 * p / 9.8 * 1.12, ground: true,
+    chk: 'Check the exact answer: x(t) = v₀·t − 4.9·t². Its derivative is v₀ − 9.8·t (the velocity), and the derivative of that is −9.8. That is exactly the rule.' },
+  spring: { label: 'A spring: x″ = −x', eq: 'x″(t) = −x(t)', acc: (x) => -x, pl: 'Pull it out to', pmin: 0.3, pmax: 2, p: 1, yl: 'stretch', x0: (p) => p, v0: () => 0, exact: (t, p) => p * Math.cos(t), T: () => 4 * Math.PI, ground: false,
+    chk: 'This rule says: the further the spring is stretched, the harder it pulls back. Out of that tiny rule comes a wave! The exact answer is x(t) = A·cos t: its derivative is −A·sin t, and the derivative of that is −A·cos t = −x. That is exactly the rule.' },
+};
+const DT = { 'd1': { label: '1 s', v: 1 }, 'd05': { label: '0.5 s', v: 0.5 }, 'd02': { label: '0.2 s', v: 0.2 }, 'd01': { label: '0.1 s', v: 0.1 }, 'd001': { label: '0.01 s', v: 0.01 } };
+const p12 = { k: 'ball', dt: 'd05', p: 20 };
+function simulate(){
+  const E = DE[p12.k], dt = DT[p12.dt].v, T = E.T(p12.p); let x = E.x0(p12.p), v = E.v0(p12.p), t = 0; const pts = [[0, v, x]];
+  const n = E.ground ? Math.ceil(T / dt) + 2 : Math.floor(T / dt + 1e-9);
+  for (let i = 1; i <= n; i++){ v = v + E.acc(x) * dt; x = x + v * dt; t = i * dt; pts.push([t, v, x]); if (E.ground && x < 0) break; }
+  return pts;
+}
+DRAW.motion = ((f) => () => { f(); drawDE(); })(DRAW.motion);
+function drawDE(){
+  const E = DE[p12.k], pts = simulate(), T = E.T(p12.p), dt = DT[p12.dt].v;
+  $('#eq12').textContent = E.eq; $('#p12l').textContent = E.pl; $('#p12v').textContent = nf(p12.p, 1); $('#h12').textContent = E.ground ? 'height' : 'stretch';
+  $('#chk12').textContent = E.chk;
+  let lo = 0, hi = 0; for (let i = 0; i <= 200; i++){ const y = E.exact(T * i / 200, p12.p); lo = Math.min(lo, y); hi = Math.max(hi, y); } for (const q of pts){ lo = Math.min(lo, q[2]); hi = Math.max(hi, q[2]); }
+  const span = hi - lo || 1, P = plot('c12', { x0: 0, x1: T, y0: E.ground ? -span * 0.08 : lo - span * 0.12, y1: hi + span * 0.12, xl: 'time t (s)', yl: E.yl });
+  if (P){
+    const { g, X, Y } = P;
+    if ($('#ex12').checked) clip(P, () => { g.strokeStyle = COL.red; g.lineWidth = 2.4; g.setLineDash([8, 6]); g.beginPath(); for (let i = 0; i <= 300; i++){ const t = T * i / 300, y = E.exact(t, p12.p); i ? g.lineTo(X(t), Y(y)) : g.moveTo(X(t), Y(y)); } g.stroke(); g.setLineDash([]); }); clip(P, () => { g.strokeStyle = COL.ink; g.lineWidth = 2; g.beginPath(); pts.forEach(([t, , x], i) => (i ? g.lineTo(X(t), Y(x)) : g.moveTo(X(t), Y(x)))); g.stroke(); });
+    if (pts.length < 400) for (const [t, , x] of pts) dot(P, t, x, pts.length > 60 ? 2.5 : 4.5, COL.ink);
+  }
+  const rows = pts.slice(0, 7).map(([t, v, x], i) => `<tr><td>${i}</td><td>${nf(t, 2)}</td><td>${nf(v, 2)}</td><td>${nf(x, 2)}</td></tr>`);
+  $('#t12').innerHTML = rows.join('') + (pts.length > 7 ? `<tr><td colspan="4" style="text-align:left;font-family:inherit">… ${fmtInt(pts.length - 7)} more steps</td></tr>` : '');
+  let msg;
+  if (E.ground){
+    const ex = 2 * p12.p / 9.8, exH = p12.p * p12.p / 19.6; let land = null, top = 0;
+    for (let i = 1; i < pts.length; i++){ top = Math.max(top, pts[i][2]); if (pts[i][2] < 0 && land === null){ const [t0, , x0] = pts[i - 1], [t1, , x1] = pts[i]; land = t0 + (t1 - t0) * x0 / (x0 - x1); } }
+    msg = `With steps of ${DT[p12.dt].label}, the ball goes up to <b>${nf(top, 2)} m</b> and lands after <b>${land === null ? '—' : nf(land, 2) + ' s'}</b>.<br>Exact answer: ${nf(exH, 2)} m and ${nf(ex, 2)} s.`;
+  } else {
+    const last = pts[pts.length - 1];
+    msg = `With steps of ${DT[p12.dt].label}, at t = ${nf(last[0], 2)} s (about two full swings) the step method says the stretch is <b>${nf(last[2], 3)}</b>.<br>Exact answer: ${nf(E.exact(last[0], p12.p), 3)}.`;
+  }
+  $('#v12').innerHTML = `<p style="margin:0">${msg}</p><p class="small" style="margin:8px 0 0">${dt >= 0.5 ? 'Big steps make big mistakes. Try smaller ones.' : dt <= 0.01 ? 'Tiny steps: the dots sit right on the exact curve.' : 'Closer. Try even smaller steps.'}</p>`;
+}
+const fmtInt = (n) => n.toLocaleString('en-US');
+chips('r12', DE, p12.k, (k) => { p12.k = k; const E = DE[k]; p12.p = E.p; const s = $('#p12'); s.min = E.pmin; s.max = E.pmax; s.step = (E.pmax - E.pmin) / 100; s.value = p12.p; drawDE(); });
+chips('dt12', DT, p12.dt, (k) => { p12.dt = k; drawDE(); });
+{ const s = $('#p12'); s.min = DE.ball.pmin; s.max = DE.ball.pmax; s.step = 0.25; s.value = p12.p; s.addEventListener('input', (e) => { p12.p = +e.target.value; drawDE(); }); }
+$('#ex12').addEventListener('change', drawDE);
+
+/* ---------- pages ---------- */
+const PAGES = ['function', 'path', 'surface', 'exactly-one', 'continuity', 'tangent', 'idea', 'newton', 'second', 'smooth', 'motion'];
+let cur = null;
+function show(id, scroll){
+  if (!PAGES.includes(id)) id = 'function';
+  if (cur === 'path' && id !== 'path') stop2(); if (cur === 'second' && id !== 'second') stop8(); if (cur === 'tangent' && id !== 'tangent') stop6(); if (cur === 'smooth' && id !== 'smooth') stop9(); if (cur === 'motion' && id !== 'motion') stop11();
+  cur = id;
+  document.querySelectorAll('section[data-page]').forEach((s) => { s.hidden = s.dataset.page !== id; });
+  document.querySelectorAll('nav.steps a').forEach((a) => { if (a.getAttribute('href') === '#' + id){ a.setAttribute('aria-current', 'page'); a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else a.removeAttribute('aria-current'); });
+  if (scroll) window.scrollTo({ top: Math.max(0, $('nav.steps').getBoundingClientRect().top + scrollY - 10) });
+  requestAnimationFrame(() => { colors(); DRAW[id](); });
+}
+window.addEventListener('hashchange', () => show(location.hash.slice(1), true));
+let rq = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(rq); rq = requestAnimationFrame(() => { if (cur){ colors(); DRAW[cur](); } }); });
+document.querySelectorAll('.fig').forEach((f) => ro.observe(f));
+new MutationObserver(() => { colors(); cur && DRAW[cur](); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { colors(); cur && DRAW[cur](); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { colors(); cur && DRAW[cur](); });
+colors();
+show(location.hash.slice(1) || 'function', false);
+}
+</script>
+</body>
+</html>

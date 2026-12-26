@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Residue classes — Remainders</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Remainders<small>AMC 8 · Chapter 20</small></span><span class="sp"></span>
+<a href="01_division_with_remainder.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_division_with_remainder.html">1. Division with remainder</option><option value="02_residue_classes.html" selected>2. Residue classes</option><option value="03_finding_the_divisor.html">3. Finding the divisor</option><option value="04_same_remainder.html">4. Same remainder, common divisor</option><option value="05_finding_the_number.html">5. Finding the number</option><option value="06_remainder_arithmetic.html">6. Remainders of sums and products</option><option value="07_calendar_problems.html">7. Calendar problems</option><option value="08_practice.html">8. Practice generator</option></select>
+<a href="03_finding_the_divisor.html" class="" title="Next (→)">Next →</a>
+<span class="pg">2 / 8</span></header><main><h1><span class="num">2.</span> Residue classes</h1>
+<p class="lead">Dividing by n can only leave the remainders 0, 1, 2, …, n − 1. So every whole number falls into exactly one of n groups, called <b>residue classes</b>.</p>
+<div class="card def"><b class="t">Dividing by 2:</b> every number is 2k (remainder 0, even) or 2k + 1 (remainder 1, odd).<br>
+<b class="t">Dividing by 4:</b> every number is 4k, 4k + 1, 4k + 2 or 4k + 3.<br>
+In general, dividing by n gives n classes: nk, nk + 1, …, nk + (n − 1). Together they are a <b>complete set of residue classes</b>.</div>
+<div class="card play"><h3>Wrap the numbers around a clock</h3>
+<p>Each number goes on the spoke of its remainder. Numbers on the same spoke differ by a multiple of n.</p>
+<div class="row">n = <input type="range" id="cn" min="2" max="12" value="7"><b id="cnv"></b> numbers up to <input type="range" id="cm" min="10" max="60" value="30"><b id="cmv"></b></div>
+<div class="row" style="align-items:flex-start;gap:20px"><div id="clock"></div><div id="o2" class="mono" style="font-size:17px;line-height:1.7"></div></div></div>
+<div class="card ex"><h3>Example 22</h3><div class="q">If p is an integer and 3 is the remainder when 2p + 5 is divided by 7, then p could be</div>
+<div class="opts" data-answer="E"><button data-k="A">(A) 2</button><button data-k="B">(B) 3</button><button data-k="C">(C) 4</button><button data-k="D">(D) 5</button><button data-k="E">(E) 6</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">2p + 5 must be in the class 7k + 3: 3, 10, 17, 24, 31, …</div><div class="step">2p + 5 is odd, so it can be 17, 31, 45, …, which gives p = 6, 13, 20, …</div><div class="step">Of the choices only <b>6</b> works. Check: 2 × 6 + 5 = 17 = 2 × 7 + 3.</div></div></div><div class="foot"><a href="01_division_with_remainder.html" class="">← Division with remainder</a><a href="03_finding_the_divisor.html" class="">Finding the divisor →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function fact(n){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r}
+function P(n,r){let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function C(n,r){if(r<0||r>n)return 0n;return P(n,r)/fact(r)}
+function fmt(x){return BigInt(x).toLocaleString('en-US')}
+function perms(arr){if(arr.length<=1)return [arr];const out=[];arr.forEach((x,i)=>perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
+function dsum(s){return [...String(s)].reduce((a,c)=>a+(+c||0),0)}
+function bigmod(s,m){let r=0;for(const c of String(s))r=(r*10+(+c))%m;return r}
+function clean(s){return String(s).replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'')}
+function lcm(a,b){return a/gcd(a,b)*b}
+function expMap(n){const m={};factorize(n).forEach(p=>m[p]=(m[p]||0)+1);return m}
+function Fr(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(Math.abs(n),Math.abs(d))||1;return {n:n/g,d:d/g}}
+function fH(f){if(f.d===1)return String(f.n).replace('-','−');return `${f.n<0?'−':''}<span class="frac"><span>${Math.abs(f.n)}</span><span>${f.d}</span></span>`}
+function sgn(v,first){if(first)return String(v).replace('-','−');return v<0?` − ${-v}`:` + ${v}`}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.numq').forEach(q=>{const inp=q.querySelector('input'),b=q.querySelector('button'),fb=q.nextElementSibling;
+    const go=()=>{if(inp.value.trim()==='')return;if(Number(inp.value.replace(/,/g,''))===Number(q.dataset.answer)){fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';inp.disabled=true;b.disabled=true}
+      else fb.innerHTML='<span class="bad">✘ Not quite. Try again.</span>'};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+function draw2(){const n=+$('#cn').value,M=+$('#cm').value;$('#cnv').textContent=n;$('#cmv').textContent=M;
+ const R=150,cx=180,cy=180;let s=`<svg width="360" height="360" style="max-width:100%"><circle cx="${cx}" cy="${cy}" r="${R+10}" fill="#fbfcff" stroke="#c9c3b3"/>`;
+ const cols=['#2f5bd3','#1f9d55','#c0392b','#d99a00','#8e44ad','#0b8fc7','#db2777','#4c35a8','#0d9488','#9a3412','#6b7080','#be185d'];
+ for(let r=0;r<n;r++){const ang=-Math.PI/2+2*Math.PI*r/n,ex=cx+Math.cos(ang)*(R+2),ey=cy+Math.sin(ang)*(R+2);s+=`<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="${cols[r]}" stroke-width="2" opacity=".35"/>`;
+  s+=`<text x="${cx+Math.cos(ang)*(R+22)}" y="${cy+Math.sin(ang)*(R+22)+5}" text-anchor="middle" font-weight="800" fill="${cols[r]}">r=${r}</text>`;
+  for(let k=0;r+k*n<=M;k++){const v=r+k*n,rad=30+k*(R-30)/Math.max(1,Math.floor(M/n));s+=`<circle cx="${cx+Math.cos(ang)*rad}" cy="${cy+Math.sin(ang)*rad}" r="11" fill="${cols[r]}"/><text x="${cx+Math.cos(ang)*rad}" y="${cy+Math.sin(ang)*rad+4}" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">${v}</text>`}}
+ $('#clock').innerHTML=s+'</svg>';
+ $('#o2').innerHTML=[...Array(n)].map((_,r)=>`<span style="color:${cols[r]};font-weight:800">${n}k + ${r}</span>: ${[...Array(Math.floor((M-r)/n)+1)].map((_,k)=>r+k*n).join(', ')}`).join('<br>')}
+['#cn','#cm'].forEach(s=>$(s).oninput=draw2);draw2();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"03_finding_the_divisor.html")location.href="03_finding_the_divisor.html";
+if(e.key==='ArrowLeft'&&"01_division_with_remainder.html")location.href="01_division_with_remainder.html";});
+</script></body></html>

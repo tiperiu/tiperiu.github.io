@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Square and cube divisors — Factors</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Factors<small>AMC 8 · Chapter 14</small></span><span class="sp"></span>
+<a href="04_divisors_multiple_of_m.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_factors_and_primes.html">1. Factors and prime factorization</option><option value="02_number_of_divisors.html">2. How many divisors?</option><option value="03_even_and_odd_divisors.html">3. Even and odd divisors</option><option value="04_divisors_multiple_of_m.html">4. Divisors that are multiples of m</option><option value="05_square_and_cube_divisors.html" selected>5. Square and cube divisors</option><option value="06_more_examples.html">6. More examples</option><option value="07_practice.html">7. Practice generator</option></select>
+<a href="06_more_examples.html" class="" title="Next (→)">Next →</a>
+<span class="pg">5 / 7</span></header><main><h1><span class="num">5.</span> Square and cube divisors</h1>
+<p class="lead">A number is a perfect square when every exponent in its prime factorization is even, and a perfect cube when every exponent is a multiple of 3.</p>
+<div class="card thm"><b class="t">Counting square divisors.</b> For each prime with exponent e, a square divisor can use it 0, 2, 4, … times (up to e). That is ⌊e ÷ 2⌋ + 1 choices; multiply the choices.<br>
+For <b>cube</b> divisors use 0, 3, 6, … times: ⌊e ÷ 3⌋ + 1 choices.<br>
+The book's way: group the even powers into N², set the leftover primes aside, and count the divisors of N.</div>
+<div class="card thm"><b class="t">Odd number of divisors.</b> Divisors come in pairs d and n ÷ d. The only way to get an odd count is when a pair is d × d, so
+<b>a number has an odd number of divisors exactly when it is a perfect square.</b></div>
+<div class="card play"><h3>Find the square and cube divisors</h3>
+<div class="row">n = <input type="number" id="qn" value="432" min="1" max="1000000"> <button data-n="432">432</button><button data-n="180">180</button><button data-n="3600">3600</button><button data-n="5184">5184</button></div>
+<div id="o5" style="margin-top:10px"></div>
+<h3 style="margin-top:16px">Which numbers have an odd number of divisors?</h3><div id="g5" style="display:flex;flex-wrap:wrap;gap:3px"></div>
+<div class="small">Gold = odd number of divisors. They are exactly the perfect squares.</div></div>
+<div class="card ex"><h3>Example 8</h3><div class="q">How many of the positive integers from 1 to 10000 do <b>not</b> have an odd number of factors?</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 100</button><button data-k="B">(B) 300</button><button data-k="C">(C) 1000</button><button data-k="D">(D) 9900</button><button data-k="E">(E) 5000</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Only perfect squares have an odd number of factors.</div><div class="step">There are √10000 = 100 perfect squares from 1 to 10000 (1², 2², …, 100²).</div><div class="step">10000 − 100 = <b>9900</b>.</div></div></div><div class="card ex"><h3>Example 11</h3><div class="q">The prime factorization of a certain number is 2² · 3² · 5. How many of its positive integral factors are perfect squares?</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 1</button><button data-k="B">(B) 2</button><button data-k="C">(C) 3</button><button data-k="D">(D) 4</button><button data-k="E">(E) 5</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">2² · 3² · 5 = (2 · 3)² · 5. Set the 5 aside.</div><div class="step">Every square factor is the square of a factor of 2 · 3 = 6.</div><div class="step">6 has (1 + 1)(1 + 1) = <b>4</b> factors, giving the square factors 1, 4, 9, 36.</div></div></div><div class="card ex"><h3>Example 12</h3><div class="q">How many of the positive integer factors of 432 are perfect squares?</div>
+<div class="opts" data-answer="B"><button data-k="A">(A) 3</button><button data-k="B">(B) 6</button><button data-k="C">(C) 12</button><button data-k="D">(D) 20</button><button data-k="E">(E) 2</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">432 = 2⁴ · 3³ = (2² · 3)² · 3.</div><div class="step">The square factors are the squares of the factors of 2² · 3 = 12.</div><div class="step">12 has (2 + 1)(1 + 1) = <b>6</b> factors: the square factors are 1, 4, 9, 16, 36, 144.</div></div></div><div class="card ex"><h3>Example 16</h3><div class="q">What is the smallest positive integer n for which 180 × n is a perfect cube?</div>
+<div class="numq row" data-answer="150">Your answer: <input type="number"> <button class="pri">Check</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">180 = 2² · 3² · 5.</div><div class="step">For a cube every exponent must be a multiple of 3. The 2 needs one more, the 3 needs one more, and the 5 needs two more.</div><div class="step">n = 2 · 3 · 5² = <b>150</b>. Check: 180 × 150 = 27000 = 30³.</div></div><div class="small">The scan is missing the page with this question; it was rebuilt from the book's solution (answer C, 150).</div></div><div class="card ex"><h3>Example 23</h3><div class="q">How many perfect cube factors does 2⁴ × 3⁶ × 5¹⁰ have?</div>
+<div class="opts" data-answer="A"><button data-k="A">(A) 24</button><button data-k="B">(B) 20</button><button data-k="C">(C) 16</button><button data-k="D">(D) 14</button><button data-k="E">(E) 12</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">A cube factor can use 2 zero or 3 times (2 choices), 3 zero, 3 or 6 times (3 choices), and 5 zero, 3, 6 or 9 times (4 choices).</div><div class="step">2 × 3 × 4 = <b>24</b>.</div><div class="step">The book's way: 2⁴ × 3⁶ × 5¹⁰ = (2 × 3² × 5³)³ × 2 × 5, and 2¹ × 3² × 5³ has (1 + 1)(2 + 1)(3 + 1) = 24 factors.</div></div></div><div class="foot"><a href="04_divisors_multiple_of_m.html" class="">← Divisors that are multiples of m</a><a href="06_more_examples.html" class="">More examples →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function fact(n){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r}
+function P(n,r){let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function C(n,r){if(r<0||r>n)return 0n;return P(n,r)/fact(r)}
+function fmt(x){return BigInt(x).toLocaleString('en-US')}
+function perms(arr){if(arr.length<=1)return [arr];const out=[];arr.forEach((x,i)=>perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
+function dsum(s){return [...String(s)].reduce((a,c)=>a+(+c||0),0)}
+function bigmod(s,m){let r=0;for(const c of String(s))r=(r*10+(+c))%m;return r}
+function clean(s){return String(s).replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'')}
+function lcm(a,b){return a/gcd(a,b)*b}
+function expMap(n){const m={};factorize(n).forEach(p=>m[p]=(m[p]||0)+1);return m}
+function Fr(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(Math.abs(n),Math.abs(d))||1;return {n:n/g,d:d/g}}
+function fH(f){if(f.d===1)return String(f.n).replace('-','−');return `${f.n<0?'−':''}<span class="frac"><span>${Math.abs(f.n)}</span><span>${f.d}</span></span>`}
+function sgn(v,first){if(first)return String(v).replace('-','−');return v<0?` − ${-v}`:` + ${v}`}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.numq').forEach(q=>{const inp=q.querySelector('input'),b=q.querySelector('button'),fb=q.nextElementSibling;
+    const go=()=>{if(inp.value.trim()==='')return;if(Number(inp.value.replace(/,/g,''))===Number(q.dataset.answer)){fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';inp.disabled=true;b.disabled=true}
+      else fb.innerHTML='<span class="bad">✘ Not quite. Try again.</span>'};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+function emap(n){return expMap(n)}
+function dcount(n){return Object.values(expMap(n)).reduce((p,e)=>p*(e+1),1)}
+function expStr(m){const ks=Object.keys(m).map(Number).sort((a,b)=>a-b);return ks.length?ks.map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:`${p}`).join(' · '):'1'}
+function formula(m){const ks=Object.keys(m).map(Number).sort((a,b)=>a-b);return ks.length?ks.map(p=>`(${m[p]} + 1)`).join(''):'1'}
+function isSq(n){const r=Math.round(Math.sqrt(n));return r*r===n}
+function isCube(n){const r=Math.round(Math.cbrt(n));return r*r*r===n}
+function getN(sel,max=100000){let n=Math.floor(+$(sel).value);if(!(n>=1))n=1;if(n>max)n=max;return n}
+
+function draw5(){const n=getN('#qn',1000000);const m=emap(n),ps=Object.keys(m).map(Number).sort((a,b)=>a-b),ds=divisors(n);
+ const sq=ds.filter(isSq),cu=ds.filter(isCube);
+ $('#o5').innerHTML=`<div class="mono">${ds.map(x=>chip(x,isSq(x)&&isCube(x)?'p':isSq(x)?'g':isCube(x)?'c':'')).join('')}</div>
+ <div class="small"><span class="chip g">square</span><span class="chip c">cube</span><span class="chip p">both</span></div>
+ <div class="mono" style="font-size:19px;line-height:1.7;margin-top:6px">${n} = ${expStr(m)}<br>
+ square divisors: ${ps.map(p=>`(⌊${m[p]}/2⌋+1)`).join('')||'1'} = <b>${sq.length}</b><br>cube divisors: ${ps.map(p=>`(⌊${m[p]}/3⌋+1)`).join('')||'1'} = <b>${cu.length}</b></div>`}
+let g='';for(let i=1;i<=100;i++){const odd=dcount(i)%2;g+=`<span class="chip mono" title="${dcount(i)} divisors" style="margin:0;min-width:40px;text-align:center;background:${odd?'#f6c96b':'#eef0f5'}">${i}</span>`}$('#g5').innerHTML=g;
+$('#qn').oninput=draw5;$$('button[data-n]').forEach(b=>b.onclick=()=>{$('#qn').value=b.dataset.n;draw5()});draw5();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"06_more_examples.html")location.href="06_more_examples.html";
+if(e.key==='ArrowLeft'&&"04_divisors_multiple_of_m.html")location.href="04_divisors_multiple_of_m.html";});
+</script></body></html>

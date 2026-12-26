@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Division with remainder — Remainders</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Remainders<small>AMC 8 · Chapter 20</small></span><span class="sp"></span>
+<a href="index.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_division_with_remainder.html" selected>1. Division with remainder</option><option value="02_residue_classes.html">2. Residue classes</option><option value="03_finding_the_divisor.html">3. Finding the divisor</option><option value="04_same_remainder.html">4. Same remainder, common divisor</option><option value="05_finding_the_number.html">5. Finding the number</option><option value="06_remainder_arithmetic.html">6. Remainders of sums and products</option><option value="07_calendar_problems.html">7. Calendar problems</option><option value="08_practice.html">8. Practice generator</option></select>
+<a href="02_residue_classes.html" class="" title="Next (→)">Next →</a>
+<span class="pg">1 / 8</span></header><main><h1><span class="num">1.</span> Division with remainder</h1>
+<p class="lead">Dividing a by b means making as many full groups of b as you can. The groups are the quotient q; what's left over is the remainder r.</p>
+<div class="card thm"><b class="t">Theorem 1.</b> For whole numbers a and b > 0 there is exactly one pair (q, r) with
+<div style="font-size:24px;text-align:center;margin:8px 0" class="mono">a = q·b + r, &nbsp; 0 ≤ r &lt; b</div>
+These all say the same thing: b divides a − r; a − r = q·b; a = r + q·b.<br>
+<b class="t">Theorem 2.</b> When r = 0, a = q·b: b divides a, written b | a.</div>
+<div class="card play"><h3>Make the groups</h3>
+<div class="row">a = <input type="range" id="da" min="0" max="80" value="47"><b id="dav"></b> b = <input type="range" id="db" min="1" max="12" value="5"><b id="dbv"></b></div>
+<div id="dots" style="margin:10px 0"></div><div id="o1" class="verdict p mono"></div></div>
+<div class="card ex"><h3>Example 1</h3><div class="q">When x (x > 5) is divided by 5, the remainder is 3. What is the sum of the first three smallest possible values of x?</div>
+<div class="opts" data-answer="B"><button data-k="A">(A) 29</button><button data-k="B">(B) 39</button><button data-k="C">(C) 41</button><button data-k="D">(D) 52</button><button data-k="E">(E) 38</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">x = 5q + 3. Since x > 5, the smallest is 5 + 3 = 8.</div><div class="step">Each next value is 5 more: 13, then 18.</div><div class="step">8 + 13 + 18 = <b>39</b>.</div></div></div><div class="card ex"><h3>Example 2</h3><div class="q">When 20 + x is divided by 11, the remainder is 7. What is the smallest possible positive value of x?</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 2</button><button data-k="B">(B) 4</button><button data-k="C">(C) 6</button><button data-k="D">(D) 9</button><button data-k="E">(E) 10</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">20 + x must be 7 more than a multiple of 11: 7, 18, 29, 40, …</div><div class="step">x is positive, so 20 + x > 20. The first one above 20 is 29.</div><div class="step">x = 29 − 20 = <b>9</b>.</div></div></div><div class="card ex"><h3>Example 3</h3><div class="q">When 534 + x is divided by 32, the quotient is 16 and the remainder is 30. Find x.</div>
+<div class="opts" data-answer="A"><button data-k="A">(A) 8</button><button data-k="B">(B) 13</button><button data-k="C">(C) 24</button><button data-k="D">(D) 25</button><button data-k="E">(E) 16</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">a = q·b + r: 534 + x = 16 × 32 + 30 = 512 + 30 = 542.</div><div class="step">x = 542 − 534 = <b>8</b>.</div></div></div><div class="card ex"><h3>Example 7</h3><div class="q">If 161 is divided by a whole number, the quotient is 14 with a remainder of 7. What is the divisor?</div>
+<div class="opts" data-answer="E"><button data-k="A">(A) 12</button><button data-k="B">(B) 13</button><button data-k="C">(C) 14</button><button data-k="D">(D) 15</button><button data-k="E">(E) 11</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">161 = 14x + 7.</div><div class="step">14x = 154, so x = <b>11</b>. Check: 14 × 11 = 154, and 154 + 7 = 161.</div></div></div><div class="card ex"><h3>Example 23</h3><div class="q">When 1270 is divided by an integer n, the quotient is 74 with a remainder of 12. Find the divisor.</div>
+<div class="opts" data-answer="A"><button data-k="A">(A) 17</button><button data-k="B">(B) 18</button><button data-k="C">(C) 16</button><button data-k="D">(D) 14</button><button data-k="E">(E) 12</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">1270 = 74n + 12.</div><div class="step">74n = 1258, so n = <b>17</b>.</div></div><div class="small">The book's solution writes 1279 by mistake; the question says 1270.</div></div><div class="foot"><a href="index.html" class="">← Contents</a><a href="02_residue_classes.html" class="">Residue classes →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function fact(n){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r}
+function P(n,r){let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function C(n,r){if(r<0||r>n)return 0n;return P(n,r)/fact(r)}
+function fmt(x){return BigInt(x).toLocaleString('en-US')}
+function perms(arr){if(arr.length<=1)return [arr];const out=[];arr.forEach((x,i)=>perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
+function dsum(s){return [...String(s)].reduce((a,c)=>a+(+c||0),0)}
+function bigmod(s,m){let r=0;for(const c of String(s))r=(r*10+(+c))%m;return r}
+function clean(s){return String(s).replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'')}
+function lcm(a,b){return a/gcd(a,b)*b}
+function expMap(n){const m={};factorize(n).forEach(p=>m[p]=(m[p]||0)+1);return m}
+function Fr(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(Math.abs(n),Math.abs(d))||1;return {n:n/g,d:d/g}}
+function fH(f){if(f.d===1)return String(f.n).replace('-','−');return `${f.n<0?'−':''}<span class="frac"><span>${Math.abs(f.n)}</span><span>${f.d}</span></span>`}
+function sgn(v,first){if(first)return String(v).replace('-','−');return v<0?` − ${-v}`:` + ${v}`}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.numq').forEach(q=>{const inp=q.querySelector('input'),b=q.querySelector('button'),fb=q.nextElementSibling;
+    const go=()=>{if(inp.value.trim()==='')return;if(Number(inp.value.replace(/,/g,''))===Number(q.dataset.answer)){fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';inp.disabled=true;b.disabled=true}
+      else fb.innerHTML='<span class="bad">✘ Not quite. Try again.</span>'};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+function draw1(){const a=+$('#da').value,b=+$('#db').value,q=Math.floor(a/b),r=a%b;$('#dav').textContent=a;$('#dbv').textContent=b;
+ const c=14,gap=10;let s='',x=4,y=4;const perRow=Math.max(1,Math.floor(620/((b*c)+gap)));
+ for(let g=0;g<q;g++){const gx=4+(g%perRow)*(b*c+gap),gy=4+Math.floor(g/perRow)*(c+12);s+=`<rect x="${gx-2}" y="${gy-2}" width="${b*c+2}" height="${c+2}" rx="5" fill="#e8eefc" stroke="#2f5bd3"/>`;for(let k=0;k<b;k++)s+=`<circle cx="${gx+k*c+c/2-1}" cy="${gy+c/2-1}" r="5" fill="#2f5bd3"/>`}
+ const rows=Math.ceil(q/perRow)||0,ry=4+rows*(c+12);for(let k=0;k<r;k++)s+=`<circle cx="${4+k*c+c/2-1}" cy="${ry+c/2-1}" r="5" fill="#c0392b"/>`;
+ $('#dots').innerHTML=`<svg width="640" height="${ry+c+8}" style="max-width:100%">${s}</svg><div class="small">${q} full group${q===1?'':'s'} of ${b} (blue) and ${r} left over (red)</div>`;
+ $('#o1').innerHTML=`${a} = ${q} × ${b} + ${r} &nbsp; → quotient ${q}, remainder ${r}${r===0?` &nbsp; (${b} | ${a})`:''}`}
+['#da','#db'].forEach(s=>$(s).oninput=draw1);draw1();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"02_residue_classes.html")location.href="02_residue_classes.html";
+if(e.key==='ArrowLeft'&&"index.html")location.href="index.html";});
+</script></body></html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Permutations & factorial — Counting Techniques</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Counting Techniques<small>AMC 8 · Chapter 11</small></span><span class="sp"></span>
+<a href="index.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_permutations_factorial.html" selected>1. Permutations & factorial</option><option value="02_combinations.html">2. Combinations: order doesn't matter</option><option value="03_sum_and_product_rule.html">3. Sum rule & product rule</option><option value="04_charts.html">4. Counting with charts</option><option value="05_tree_diagrams.html">5. Tree diagrams</option><option value="06_water_pipes.html">6. Water pipes (grid paths)</option><option value="07_restrictions.html">7. Restrictions & the complement</option><option value="08_grouping.html">8. Grouping & repeated letters</option><option value="09_circular.html">9. Circular permutations</option><option value="10_practice.html">10. Practice generator</option></select>
+<a href="02_combinations.html" class="" title="Next (→)">Next →</a>
+<span class="pg">1 / 10</span></header><main><h1><span class="num">1.</span> Permutations and factorial</h1>
+<p class="lead">How many ways can you put things <b>in order</b>?</p>
+<div class="card def"><b class="t">Permutation.</b> An arrangement or listing of things in which <b>order is important</b>. MATH and HTAM are different permutations.</div>
+<div class="card def"><b class="t">Factorial.</b> 0! = 1, and for n ≥ 1, &nbsp; n! = n × (n − 1) × … × 2 × 1.
+<div class="mono" style="margin-top:6px">1! = 1 &nbsp; 2! = 2 &nbsp; 3! = 6 &nbsp; 4! = 24 &nbsp; 5! = 120 &nbsp; 6! = 720</div></div>
+<div class="card play"><h3>Factorial staircase</h3>
+<div class="row">n = <input type="range" id="fn" min="0" max="15" value="5"><b id="fnv"></b></div><div id="fout" class="mono" style="margin-top:8px;font-size:19px"></div>
+<p class="small">Notice how fast it grows: 10! is already more than 3 million.</p></div>
+<div class="card play"><h3>Arrange the letters, one slot at a time</h3>
+<p>Fill the slots from left to right. Count how many letters you can choose from at each step.</p>
+<div class="row">Letters (all different, up to 6): <input type="text" id="word" value="MATH" maxlength="6" style="width:140px;text-transform:uppercase"> <button id="wreset">Restart</button> <button id="wall">List every arrangement</button></div>
+<div id="slots" class="row" style="margin:12px 0;gap:10px"></div><div id="choices" class="row"></div><div id="wmsg" class="note" style="margin-top:10px"></div>
+<div id="wlist" style="margin-top:8px"></div></div>
+<div class="card thm"><b class="t">Permutations of r things chosen from n.</b> Take r of n different objects and put them in order, with no repeats. The number of ways is
+<div style="font-size:21px;margin:8px 0" class="mono">P(n, r) = n × (n − 1) × … (r numbers) = <span class="frac"><span>n!</span><span>(n − r)!</span></span></div>
+If you use all of them (r = n), you get P(n, n) = n!.</div>
+<div class="card play"><h3>Slot explorer: P(n, r)</h3>
+<p>For example: 8 runners in a race. How many ways can the gold, silver and bronze medals go?</p>
+<div class="row">n = <input type="number" id="pn" value="8" min="1" max="20"> objects, r = <input type="number" id="pr" value="3" min="1" max="20"> slots</div>
+<div id="pout" style="margin-top:10px"></div></div>
+<div class="card ex"><h3>Example 1</h3><div class="q">In how many ways can the letters of the word MATH be arranged?</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 4</button><button data-k="B">(B) 8</button><button data-k="C">(C) 12</button><button data-k="D">(D) 24</button><button data-k="E">(E) 1</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">The four letters are all different, and order matters.</div><div class="step">First slot: 4 choices. Second: 3 left. Third: 2 left. Fourth: 1 left.</div><div class="step">4 × 3 × 2 × 1 = 4! = <b>24</b>.</div></div><p class="small">Check it with the letter arranger above: press "List every arrangement" for MATH.</p></div><div class="foot"><a href="index.html" class="">← Contents</a><a href="02_combinations.html" class="">Combinations: order doesn't matter →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function fact(n){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r}
+function P(n,r){let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function C(n,r){if(r<0||r>n)return 0n;return P(n,r)/fact(r)}
+function fmt(x){return BigInt(x).toLocaleString('en-US')}
+function perms(arr){if(arr.length<=1)return [arr];const out=[];arr.forEach((x,i)=>perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.numq').forEach(q=>{const inp=q.querySelector('input'),b=q.querySelector('button'),fb=q.nextElementSibling;
+    const go=()=>{if(inp.value.trim()==='')return;if(Number(inp.value.replace(/,/g,''))===Number(q.dataset.answer)){fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';inp.disabled=true;b.disabled=true}
+      else fb.innerHTML='<span class="bad">✘ Not quite. Try again.</span>'};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+function fshow(){const n=+$('#fn').value;$('#fnv').textContent=n;
+ $('#fout').innerHTML=n===0?'0! = 1 <span class="small">(by definition)</span>':`${n}! = ${[...Array(n)].map((_,i)=>n-i).join(' × ')} = <b>${fmt(fact(n))}</b>`}
+$('#fn').oninput=fshow;fshow();
+let letters=[],picked=[];
+const slotHTML=(t,on)=>`<div style="width:54px;height:60px;border:2px ${on?'solid #2f5bd3':'dashed #bbb'};border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;background:${on?'#e8eefc':'#fff'}">${t}</div>`;
+function wdraw(){const left=letters.filter(l=>!picked.includes(l));
+ $('#slots').innerHTML=letters.map((_,i)=>slotHTML(picked[i]||'',!!picked[i])).join('');
+ $('#choices').innerHTML='';left.forEach(l=>{const b=document.createElement('button');b.textContent=l;b.style.fontSize='22px';b.onclick=()=>{picked.push(l);wdraw()};$('#choices').append(b)});
+ const counts=letters.map((_,i)=>letters.length-i);
+ const done=picked.length;let msg='';
+ if(done<letters.length)msg=`Slot ${done+1}: you can choose from <b>${left.length}</b> letter${left.length>1?'s':''}.`;else msg=`Done: <b>${picked.join('')}</b>.`;
+ msg+=`<br>Choices per slot: ${counts.map((c,i)=>i<done?`<span class="chip g">${c}</span>`:`<span class="chip">${c}</span>`).join(' × ')} = <b>${fmt(fact(letters.length))}</b> arrangements in total.`;
+ $('#wmsg').innerHTML=msg}
+function wreset(){const w=[...new Set($('#word').value.toUpperCase().replace(/[^A-Z]/g,'').split(''))].slice(0,6);letters=w;picked=[];$('#wlist').innerHTML='';wdraw()}
+$('#word').oninput=wreset;$('#wreset').onclick=wreset;
+$('#wall').onclick=()=>{const all=perms(letters);$('#wlist').innerHTML=`<b>${all.length}</b> arrangements:<div>`+all.map(p=>chip(p.join(''))).join('')+'</div>'};wreset();
+function pshow(){const n=+$('#pn').value|0,r=+$('#pr').value|0;if(n<1||r<1){return}
+ if(r>n){$('#pout').innerHTML='<span class="bad">r can\'t be bigger than n: you can\'t fill more slots than you have objects.</span>';return}
+ const nums=[...Array(r)].map((_,i)=>n-i);
+ $('#pout').innerHTML=`<div class="row" style="gap:8px">${nums.map((v,i)=>`<div style="text-align:center"><div style="width:58px;height:50px;border:2px solid #2f5bd3;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;background:#e8eefc">${v}</div><div class="small">slot ${i+1}</div></div>${i<r-1?'<span style="font-size:24px">×</span>':''}`).join('')}
+ <span style="font-size:24px">= <b>${fmt(P(n,r))}</b></span></div><div class="mono small" style="margin-top:6px">Same as ${n}! / ${n-r}! = ${fmt(fact(n))} / ${fmt(fact(n-r))}</div>`}
+$('#pn').oninput=pshow;$('#pr').oninput=pshow;pshow();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"02_combinations.html")location.href="02_combinations.html";
+if(e.key==='ArrowLeft'&&"index.html")location.href="index.html";});
+</script></body></html>

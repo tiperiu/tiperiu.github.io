@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding the digits of π</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a curious kid's math notebook; short sentences, try-it-yourself, honest about what's slow.
+IDEA: a French Seyès school notebook (cahier) by day, a blackboard by night; years written in the red margin.
+PICTURE: working drawings in fountain-pen ink: a rolling wheel, squeezing polygons, stacked angles, darts.
+COLOUR and TYPE: white paper, lilac ruling, pen blue ink, margin red, highlighter yellow. Kalam for handwriting, Atkinson Hyperlegible for reading.
+LAYOUT: red margin column holds the year of each idea; content to the right, stacking to one column on phones.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1c2331);
+--fine:light-dark(#f0eef9,rgba(255,255,255,.028));
+--strong:light-dark(#dedaf2,rgba(255,255,255,.065));
+--margin:light-dark(#e03a3a,#ff7b7b);
+--ink:light-dark(#1d3594,#f4f2e6);
+--text:light-dark(#1b1d29,#e4e6ee);
+--pencil:light-dark(#5b6074,#a8aec2);
+--red:light-dark(#d23030,#ff8f86);
+--hi:light-dark(#ffe760,rgba(255,215,80,.32));
+--fill:light-dark(rgba(29,53,148,.09),rgba(244,242,230,.08));
+--fill2:light-dark(rgba(29,53,148,.2),rgba(244,242,230,.18));
+--fillr:light-dark(rgba(210,48,48,.13),rgba(255,143,134,.16));
+--paper:light-dark(#ffffff,#1c2331)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;color:var(--text);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;
+background-color:var(--bg);
+background-image:linear-gradient(var(--strong) 1px,transparent 1px),linear-gradient(90deg,var(--strong) 1px,transparent 1px),linear-gradient(var(--fine) 1px,transparent 1px);
+background-size:100% 32px,32px 100%,100% 8px}
+.page{position:relative;max-width:1180px;margin:0 auto;padding:0 max(3vw,16px) 40px}
+.page::before{content:"";position:absolute;top:0;bottom:0;left:calc(max(3vw,16px) + 133px);width:2px;background:var(--margin);opacity:.85}
+.row{display:grid;grid-template-columns:118px minmax(0,1fr);column-gap:34px;padding:clamp(28px,4vw,56px) 0}
+.yr{font:700 22px/1.2 Kalam,cursive;color:var(--margin);text-align:right;padding-top:10px}
+h1,h2{font-family:Kalam,cursive;color:var(--ink);font-weight:700;line-height:1.05;text-wrap:balance;margin:0 0 14px}
+h1{font-size:clamp(36px,5.4vw,54px)}
+h2{font-size:clamp(28px,3.6vw,38px)}
+p{margin:0 0 14px;max-width:66ch}
+.small{font-size:14px;color:var(--pencil)}
+.hand{font-family:Kalam,cursive;color:var(--ink)}
+a{color:var(--ink)}
+mark{background:var(--hi);color:inherit;padding:0 1px;border-radius:2px}
+.fig{position:relative;min-height:300px;margin:8px 0 14px}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#wheelFig{height:clamp(180px,30vw,330px)}
+svg text{font-family:"Atkinson Hyperlegible",sans-serif;fill:var(--pencil);font-size:14px}
+svg .hl{font-family:Kalam,cursive;font-size:22px;fill:var(--red);font-weight:700}
+svg .il{font-family:Kalam,cursive;font-size:17px;fill:var(--ink)}
+.axis{stroke:var(--ink);stroke-width:2}.tick{stroke:var(--ink);stroke-width:1.4}
+.paint{stroke:var(--red);stroke-width:6;stroke-linecap:round}
+.trace{fill:none;stroke:var(--red);stroke-width:1.6;stroke-dasharray:4 5}
+.wheelc{fill:var(--fill);stroke:var(--ink);stroke-width:3}
+.dia{stroke:var(--ink);stroke-width:1.6}
+.dot{fill:var(--red)}
+.circ{fill:none;stroke:var(--pencil);stroke-width:1.5}
+.inner{fill:light-dark(#e9ecf7,#2c3446);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.outer{fill:var(--fillr);stroke:var(--red);stroke-width:2.5;stroke-linejoin:round}
+.piline{stroke:var(--red);stroke-width:1.5;stroke-dasharray:6 5}
+.zz{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.zd{fill:var(--ink)}
+.sq{fill:none;stroke:var(--pencil);stroke-width:1.2;stroke-dasharray:3 4}
+.w1{fill:var(--fill);stroke:var(--ink);stroke-width:1.5}.w2{fill:var(--fill2);stroke:var(--ink);stroke-width:1.5}
+.sl{fill:var(--red);stroke:var(--red);stroke-width:1}
+.ray{stroke:var(--red);stroke-width:3}
+.tri{fill:none;stroke:var(--ink);stroke-width:2}
+.lead{stroke:var(--red);stroke-width:1.2}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:700;cursor:pointer}
+button:hover{background:var(--fill)}
+button.go{background:var(--ink);color:var(--paper)}
+button.go:hover{opacity:.9}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--margin);outline-offset:2px}
+select,input[type=text]{min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--pencil);background:var(--paper);color:var(--text)}
+label{font-weight:700}
+.big{font:700 clamp(26px,3.4vw,34px)/1.2 Kalam,cursive;color:var(--ink);margin:0 0 4px}
+.num{font-family:"Atkinson Hyperlegible Mono",monospace;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:700;color:var(--pencil);font-size:14px;padding:6px 10px 6px 0;border-bottom:2px solid var(--ink)}
+td{padding:5px 10px 5px 0;border-bottom:1px solid var(--strong);background:var(--paper)}
+td.r,th.r{text-align:right}
+.scroll{overflow-x:auto}
+.tbox{max-height:330px;overflow:auto}
+.note{border-left:4px solid var(--margin);padding:4px 0 4px 16px;margin:12px 0 16px;background:var(--paper)}
+.note p:last-child{margin:0}
+.facts{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:12px}
+.facts li{padding:2px 0}
+.facts b{color:var(--ink)}
+nav.scroll{display:flex;gap:8px;padding:4px 0 2px;margin-top:6px}
+nav a{flex:none;font-weight:700;text-decoration:none;border:2px solid var(--strong);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{border-color:var(--ink)}
+.bars{display:grid;gap:8px;margin:10px 0}
+.bar{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px;align-items:center}
+.bar .lab{font-size:15px;line-height:1.3}
+.bar .lab small{display:block;color:var(--pencil);font-size:13px}
+.track{display:flex;align-items:center;gap:8px;min-height:26px}
+.fillb{flex:none;height:26px;display:flex;align-items:center;background:var(--ink);border-radius:0 6px 6px 0;min-width:4px}
+.fillb.red{background:var(--red)}
+.bar .val{font-size:14px;line-height:1.25;color:var(--text)}
+.bar .val.in{color:var(--paper);font-weight:700;padding-left:8px;white-space:nowrap}
+.recs{margin:10px 0}
+.rec{display:grid;grid-template-columns:minmax(0,190px) minmax(0,250px) minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--strong)}
+.rec .lab{font-size:15px;line-height:1.3}.rec .lab small,.meth small{display:block;color:var(--pencil);font-size:13px;line-height:1.3}
+.meth{font-size:14px;line-height:1.3}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.m-poly{background:light-dark(#6b7085,#b8bdd0)}.m-mad{background:light-dark(#b0700f,#f0b85a)}.m-mach{background:var(--red)}.m-agm{background:light-dark(#0b7480,#5fd0d8)}.m-chud{background:var(--ink)}
+#methList li{padding-left:22px;position:relative}#methList .sw{position:absolute;left:0;top:6px}
+@media(max-width:700px){.rec{grid-template-columns:minmax(0,1fr);gap:4px}}
+.out{padding:10px 0}
+.wall{font:15px/1.7 "Atkinson Hyperlegible Mono",monospace;white-space:normal;word-spacing:.35em;max-height:340px;overflow:auto;background:var(--paper);border:2px solid var(--strong);border-radius:10px;padding:12px 14px;margin:10px 0}
+.prog{height:10px;border-radius:6px;background:var(--fill);overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;width:0;background:var(--margin);transition:width .2s}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;margin:8px 0}
+.ctrl>div{display:grid;gap:4px}
+.freq .bar{grid-template-columns:28px minmax(0,1fr)}
+footer{padding:24px 0 0}
+footer li{margin-bottom:4px}
+.k-circ{fill:none;stroke:var(--ink);stroke-width:2.5}
+.k-line{fill:none;stroke:var(--ink);stroke-width:2}
+.k-arc{fill:none;stroke:var(--pencil);stroke-width:1.6}
+.k-tan{fill:none;stroke:var(--red);stroke-width:2}
+.k-in{fill:light-dark(#e9ecf7,#2c3446);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.k-out{fill:var(--fillr);stroke:var(--red);stroke-width:2.5;stroke-linejoin:round}
+.k-pt{fill:var(--ink)}.k-new{fill:var(--red)}
+svg .k-lab{font-family:Kalam,cursive;font-weight:700;font-size:18px;fill:var(--ink)}
+svg .k-r{font-family:Kalam,cursive;font-size:17px;fill:var(--red)}
+.comp path{fill:none;stroke:var(--pencil);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.comp circle{fill:var(--pencil)}.comp .tip{fill:var(--red)}
+.dim{opacity:.32}
+.pc0{stroke:var(--ink)}.pc1{stroke:var(--red)}
+.bc0{fill:var(--ink);opacity:.78}.bc1{fill:var(--red);opacity:.78}
+.area{fill:var(--fill2);stroke:var(--ink);stroke-width:2}
+.band-add{fill:var(--ink);opacity:.45}
+.band-sub{fill:var(--fillr);stroke:var(--red);stroke-width:1.5;stroke-dasharray:5 4}
+.curve{fill:none;stroke:var(--red);stroke-width:2.5;stroke-dasharray:7 5}
+@keyframes kdraw{to{stroke-dashoffset:0}}@keyframes kfade{from{opacity:0}}
+.anim{stroke-dasharray:1;stroke-dashoffset:1;animation:kdraw .9s ease forwards}
+.fade{animation:kfade .6s ease both}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}.anim{animation:none;stroke-dashoffset:0}.fade{animation:none}}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+.page::before{left:max(3vw,16px)}
+.row{grid-template-columns:minmax(0,1fr);padding-left:18px}
+.yr{text-align:left;padding:0 0 6px}
+.bar{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="row" id="top">
+  <div class="yr" aria-hidden="true" style="font-size:64px;line-height:.9">π</div>
+  <div>
+    <h1>How do people find the digits of π?</h1>
+    <p>π is how many times a circle's diameter fits around its edge. Roll a wheel with diameter 1 (so radius ½) exactly one turn, on a ruler marked in diameters, and look where it stops. Its edge is 2 × π × ½ = π long.</p>
+    <div class="fig" id="wheelFig"><svg id="wheel" role="img" aria-label="A wheel with diameter 1 rolls one full turn along a ruler and stops just past 3.14"></svg></div>
+    <div class="btns"><button class="go" id="rollBtn">Roll the wheel</button></div>
+    <p>One turn covers a bit more than 3 diameters: <b>3.14…</b> A ruler can't do much better than that — two, maybe three digits. Yet people now know <b>314 trillion</b> digits of π. Nobody measured those. They computed them, with better and better ideas. Here they are, in order.</p>
+    <nav class="scroll" aria-label="Sections">
+      <a href="#squeeze">Squeeze the circle</a><a href="#sum">A sum that never ends</a><a href="#machin">Machin's shortcut</a><a href="#darts">The dart game</a><a href="#today">Super-formulas</a><a href="#yourturn">Compute π yourself</a>
+    </nav>
+  </div>
+</header>
+
+<section class="row" id="squeeze">
+  <div class="yr">about<br>250 BC</div>
+  <div>
+    <h2>Squeeze the circle between two shapes</h2>
+    <p>Archimedes, in Greece, had no way to measure a curve, and he didn't measure anything else either. He had a compass, a straightedge (a ruler with no markings) and careful reasoning. He drew a hexagon inside the circle and another one outside it, then worked out their perimeters. The circle's edge is longer than the blue shape and shorter than the red one, so π is trapped between their perimeters (with a diameter of 1).</p>
+    <h2 style="font-size:28px;margin-top:20px">Draw it like Archimedes: compass and straightedge only</h2>
+    <div class="two">
+      <div class="fig" style="min-height:0;aspect-ratio:1/1;max-width:480px;width:100%"><svg id="cons" role="img" aria-label="Step-by-step compass and straightedge construction of the two hexagons and the doubling"></svg></div>
+      <div class="out">
+        <p class="big" id="cStep">Step 1 of 10</p>
+        <p id="cCap" aria-live="polite"></p>
+        <div class="btns"><button id="cBack">Back</button><button class="go" id="cNext">Next step</button><button id="cReset">Start over</button></div>
+        <p class="small">Grey lines are construction marks. The drawing tells you which triangles to think about; the numbers come from reasoning, never from a ruler.</p>
+      </div>
+    </div>
+    <h2 style="font-size:28px;margin-top:20px">Now squeeze: more sides, smaller trap</h2>
+    <p>Add sides one at a time and watch the shapes hug the circle tighter, so the trap gets smaller. Digits that both shapes agree on are certain. Archimedes went faster by doubling the sides: 12, 24, 48, 96.</p>
+    <div class="two">
+      <div>
+        <p class="big" id="polyBig">6 sides</p>
+        <p id="polySure" class="hand" style="font-size:20px;margin:0">π is somewhere between 3 and 3.46</p>
+        <div class="fig" style="min-height:0;aspect-ratio:1/1;max-width:440px;width:100%"><svg id="poly" role="img" aria-label="A circle with a blue polygon inside and a red polygon outside"></svg></div>
+        <div class="btns"><button class="go" id="addSide">Add a side</button><button id="dblBtn">Double the sides</button><button id="polyReset">Start over</button></div>
+        <p class="small" id="polyMax" hidden>Stop here: the computer's ordinary numbers run out of room. Ludolph van Ceulen kept going by hand, all the way to 2<sup>62</sup> sides.</p>
+      </div>
+      <div>
+        <div class="tbox scroll"><table><thead><tr><th class="r">Sides</th><th>Inside (blue)</th><th>Outside (red)</th></tr></thead><tbody id="polyRows"></tbody></table></div>
+        <p class="small">Highlighted: the digits both shapes agree on.</p>
+        <details class="note"><summary><b>How did he get the numbers without measuring?</b></summary>
+          <p>He used two facts that can be proved with only lines and circles: Pythagoras, and the halving rule (a line that cuts an angle of a triangle in half splits the opposite side in the same ratio as the two sides next to that angle). Together they turn the numbers for one slice into the numbers for a slice half as wide. As a recipe:</p>
+          <p class="num" style="font-size:15px">new outside = 2 × inside × outside ÷ (inside + outside)<br>new inside = √(inside × new outside)</p>
+          <p>Start with inside = 3 and outside = 2√3 and repeat: 12 sides, 24, 48, 96. Square roots can't be written exactly as fractions, so he trapped those too (for example 265/153 &lt; √3 &lt; 1351/780), always rounding the safe way. He finished with 3 10/71 &lt; π &lt; 3 1/7.</p>
+          <p>His rule only works for doubling. To let you add one side at a time, this page uses trigonometry (sine and tangent), a tool Archimedes didn't have.</p>
+        </details>
+      </div>
+    </div>
+    <ul class="facts">
+      <li><b>Archimedes</b> stopped at 96 sides and proved 3.1408 &lt; π &lt; 3.1429.</li>
+      <li><b>Zu Chongzhi</b>, in China around the year 480, showed 3.1415926 &lt; π &lt; 3.1415927. Nobody did better for over 900 years. Historians think he used shapes with more than 12,000 sides.</li>
+      <li><b>Ludolph van Ceulen</b>, in the Netherlands, spent years on it and reached 35 digits with 2<sup>62</sup> sides (that's 4,611,686,018,427,387,904). The digits were carved on his tombstone in Leiden.</li>
+    </ul>
+    <p style="margin-top:14px">It works, but it's slow: each doubling gains only about half a digit, and the square roots get harder and harder to do by hand.</p>
+  </div>
+</section>
+
+<section class="row" id="sum">
+  <div class="yr">around<br>1400</div>
+  <div>
+    <h2>A sum that never ends</h2>
+    <p>Madhava, a mathematician in Kerala, India, discovered that π can be written as a sum that goes on forever. Leibniz found it again in Germany in 1674. No shapes and no square roots, just fractions with odd numbers:</p>
+    <p class="hand" style="font-size:24px">π = 4 − 4/3 + 4/5 − 4/7 + 4/9 − 4/11 + …</p>
+    <p>Divide everything by 4 and it reads π/4 = 1 − 1/3 + 1/5 − 1/7 + … Here is where that comes from, in two pictures.</p>
+    <h2 style="font-size:28px;margin-top:20px">Picture 1: from a piece of circle to a curve</h2>
+    <p>Madhava's idea. Take a circle of radius 1 and the red line that touches it at A. Walk up that line from A in equal steps until you reach the 45° line. Lines from the centre O cut the circle's edge into pieces, and together the pieces make ⅛ of the edge: π/4.</p>
+    <p>Seen from O, a step looks smaller when it is tilted and far away. Each piece of circle is about step ÷ distance², and Pythagoras gives distance² = 1 + height². So each piece becomes a bar: as wide as its step, and 1 ÷ (1 + height²) tall.</p>
+    <div class="two">
+      <div class="fig" style="min-height:0;aspect-ratio:1/1;max-width:440px;width:100%"><svg id="mCirc" role="img" aria-label="Rays from the centre to equal steps on the touching line cut the 45 degree arc into pieces"></svg></div>
+      <div>
+        <div class="fig" style="min-height:0;aspect-ratio:4/3;width:100%"><svg id="mBars" role="img" aria-label="Each arc piece becomes a bar under the curve 1 divided by 1 plus x squared"></svg></div>
+        <p class="big" id="mSteps">4 steps</p>
+        <p id="mInfo"></p>
+        <div class="btns"><button id="mLess">Fewer steps</button><button class="go" id="mMore">More steps</button></div>
+      </div>
+    </div>
+    <p>Matching colours go together: each piece of circle becomes the bar of the same colour, in the same order from the bottom of the red line up. With many steps the bars fill the area under the curve exactly, so <b>π/4 is the area under the curve 1 ÷ (1 + x²)</b>, from 0 to 1.</p>
+    <h2 style="font-size:28px;margin-top:20px">Picture 2: the curve, one term at a time</h2>
+    <p>1 ÷ (1 + x²) can be written as 1 − x² + x⁴ − x⁶ + … (multiply the right side by 1 + x² and everything cancels except 1). The area under each power is simple: under x² it is exactly 1/3 of the square, under x⁴ it is 1/5, under x⁶ 1/7. That's where the odd numbers come from.</p>
+    <div class="two">
+      <div class="fig" style="min-height:0;aspect-ratio:4/3;width:100%"><svg id="tChart" role="img" aria-label="The area under 1 minus x squared plus x to the fourth and so on, compared with the curve 1 divided by 1 plus x squared"></svg></div>
+      <div class="out">
+        <p class="big" id="tCount">1 term</p>
+        <p class="num" id="tSum" style="font-size:19px;margin-bottom:6px"></p>
+        <p id="tInfo" aria-live="polite"></p>
+        <div class="btns"><button class="go" id="tAdd">Add the next term</button><button id="tReset">Start over</button></div>
+      </div>
+    </div>
+    <p>Watch the right edge. There x is close to 1, so the powers hardly shrink, and the shape keeps flapping between too much and too little. That's why this sum is so slow, and why Machin's shortcut (next) uses small numbers like 1/5, where the powers shrink fast.</p>
+    <h2 style="font-size:28px;margin-top:20px">How fast does it get there?</h2>
+    <div class="two">
+      <div>
+        <div class="fig" style="min-height:280px"><svg id="lchart" role="img" aria-label="The running total zigzags above and below π"></svg></div>
+      </div>
+      <div class="out">
+        <p class="big" id="lTerms">0 terms</p>
+        <p class="num" id="lVal" style="font-size:20px;margin-bottom:4px">—</p>
+        <p id="lInfo">Add terms and watch the total zigzag around π.</p>
+        <div class="btns"><button class="go" data-add="1">Add 1 term</button><button data-add="10">+10</button><button data-add="1000">+1,000</button><button data-add="1000000">+1 million</button><button data-add="10000000">+10 million</button><button id="lReset">Start over</button></div>
+      </div>
+    </div>
+    <p>See the problem? Each new fraction is only a tiny bit smaller than the one before, so the total creeps toward π very slowly. A million terms give you about 6 correct digits. Ten correct digits would take about 10 billion terms. Madhava found a clever fix for the end of the sum and still reached 10 correct decimals — by hand.</p>
+  </div>
+</section>
+
+<section class="row" id="machin">
+  <div class="yr">1706</div>
+  <div>
+    <h2>Machin's shortcut: build 45° from tiny angles</h2>
+    <p>That never-ending sum is secretly about an angle: 45°, the angle of a square's diagonal (a quarter of π, in the units mathematicians use for angles). The sum is slow because 45° is a big angle. Small angles have fast sums.</p>
+    <p>John Machin, an astronomy professor in London, noticed something lucky. Walk 5 steps right and 1 step up: that makes a small angle. Four of those angles overshoot 45° by just a hair, and that hair is exactly the angle you get from 239 steps right and 1 step up.</p>
+    <div class="two">
+      <div>
+        <div class="fig" style="min-height:360px"><svg id="angles" role="img" aria-label="Four small angles stacked together overshoot 45 degrees by a tiny angle"></svg></div>
+        <div class="btns"><button class="go" id="aAdd">Add a 5-and-1 angle</button><button id="aSub" disabled>Take away the 239-and-1 angle</button><button id="aReset">Start over</button></div>
+      </div>
+      <div class="out">
+        <p class="big" id="aTotal">0°</p>
+        <p id="aInfo">The dashed line is the diagonal of a square: 45°.</p>
+        <div class="note"><p>So π = 16 × (the sum for 1/5) − 4 × (the sum for 1/239). In the 1/5 sum each term is about 25 times smaller than the one before. In the 1/239 sum, 57,121 times smaller. That's why it's fast.</p></div>
+      </div>
+    </div>
+    <h2 style="font-size:28px;margin-top:18px">Race: the slow sum against Machin</h2>
+    <p>Each click adds one more term to both. Highlighted digits are correct.</p>
+    <div class="btns"><button class="go" id="raceBtn">Add a term to both</button><button id="raceReset">Start over</button></div>
+    <div class="scroll"><table><thead><tr><th class="r">Terms</th><th>Never-ending sum</th><th class="r">Correct</th><th>Machin</th><th class="r">Correct</th></tr></thead><tbody id="raceRows"></tbody></table></div>
+    <ul class="facts" style="margin-top:16px">
+      <li><b>John Machin</b> used his formula to compute 100 digits by hand in 1706.</li>
+      <li><b>William Shanks</b>, an English schoolteacher, spent more than 20 years on it and published 707 digits in 1873. He computed in the morning and checked his work in the afternoon. Still, a slip at the 528th decimal made every digit after it wrong. Nobody noticed until 1944, when D. F. Ferguson redid the calculation with a different formula on a desk calculator. That's the lesson every record-breaker follows today: check with a second, different method.</li>
+      <li><b>ENIAC</b>, one of the first electronic computers, computed 2,037 digits in 1949. It took 70 hours.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="row" id="darts">
+  <div class="yr">just<br>for fun</div>
+  <div>
+    <h2>The dart game (fun, but terrible)</h2>
+    <p>Throw darts at random into a square with a quarter circle drawn in it. The quarter circle covers π/4 of the square, so 4 × (darts inside ÷ all darts) is close to π. In 1777 the French scientist Buffon found a similar game with needles dropped on a wooden floor.</p>
+    <div class="two">
+      <div class="fig" style="min-height:0;aspect-ratio:1/1;max-width:420px;width:100%"><canvas id="dartC" role="img" aria-label="Random dots in a square; blue inside the quarter circle, red outside"></canvas></div>
+      <div class="out">
+        <p class="big" id="dCount">0 darts</p>
+        <p class="num" id="dVal" style="font-size:20px;margin-bottom:4px">—</p>
+        <p id="dInfo">Throw some darts.</p>
+        <div class="btns"><button class="go" data-darts="1">Throw 1</button><button data-darts="100">+100</button><button data-darts="10000">+10,000</button><button data-darts="1000000">+1 million</button><button id="dReset">Start over</button></div>
+        <p>Luck matters a lot here, and each extra correct digit needs about 100 times more darts. Ten digits would take around 10<sup>21</sup> darts. Randomness is great for many things, but not for this.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="row" id="today">
+  <div class="yr">1914<br>to today</div>
+  <div>
+    <h2>Super-formulas and giant computers</h2>
+    <p>In 1914 Srinivasa Ramanujan, a self-taught genius from India, wrote down sums for π where every term adds about 8 correct digits. In 1988 the brothers David and Gregory Chudnovsky built on his ideas: in their formula every term adds about 14 digits. Every recent world record uses the Chudnovsky formula, run by a program called y-cruncher, which Alexander Yee started as a high-school project.</p>
+    <p>Two more tricks make it possible. Computers multiply numbers with millions of digits using a method related to how sound is split into frequencies (the Fast Fourier Transform), so they never do it the slow school way. And to be sure the digits are right, they use a formula found in 1995 that can jump straight to far-away digits (in base 16) and check that they match.</p>
+    <h2 style="font-size:28px;margin-top:22px">How much work for 10 correct digits?</h2>
+    <p class="small">Longer bar = more work. Each step to the right is 10 times more.</p>
+    <div class="bars" id="speedBars"></div>
+    <p class="hand" style="font-size:22px">Better ideas beat harder work.</p>
+    <h2 style="font-size:28px;margin-top:22px">The record over time</h2>
+    <p class="small">Bar length shows the number of digits; each step to the right is 10 times more. Colour shows the method, which is named next to each record.</p>
+    <div class="recs" id="recBars"></div>
+    <h2 style="font-size:28px;margin-top:22px">The methods, so you can look them up</h2>
+    <p class="small">The bold names are the ones to search for. Each link opens the Wikipedia article.</p>
+    <ul class="facts" id="methList"></ul>
+    <div class="note">
+      <p><b>How big is 314 trillion?</b> Reading one digit per second, day and night, would take about 10 million years. Printed in one line, 2 mm per digit, the digits would stretch about 628 million km — around 4 times the distance from the Earth to the Sun.</p>
+      <p><b>How many do we actually need?</b> NASA uses 15 decimals to fly spacecraft across the solar system. About 40 would give the size of the whole visible universe to within the width of one atom. People compute trillions to test new computers, to invent faster ways to multiply huge numbers, and because it's a great challenge.</p>
+    </div>
+  </div>
+</section>
+
+<section class="row" id="yourturn">
+  <div class="yr">now</div>
+  <div>
+    <h2>Your turn: compute π on this computer</h2>
+    <p>This uses the real formulas, with whole numbers that are allowed to have as many digits as you like. Nothing is looked up: every digit is computed right here, right now.</p>
+    <div class="ctrl">
+      <div><label for="nDig">How many digits</label>
+        <select id="nDig"><option value="100">100</option><option value="1000">1,000</option><option value="10000" selected>10,000</option><option value="100000">100,000</option><option value="1000000">1,000,000</option></select></div>
+      <div><label for="meth">Formula</label>
+        <select id="meth"><option value="chudnovsky">Chudnovsky (1988)</option><option value="machin">Machin (1706)</option></select></div>
+      <button class="go" id="calcBtn">Compute π</button>
+    </div>
+    <p class="small" id="methNote"></p>
+    <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+    <p class="big" id="calcRes" aria-live="polite">Pick a size and press Compute.</p>
+    <p id="calcCmp"></p>
+    <div class="btns"><button id="checkBtn" disabled>Check with the other formula</button><button id="copyBtn" disabled>Copy the digits</button></div>
+    <p id="checkRes" aria-live="polite"></p>
+    <div class="wall" id="wall" tabindex="0" aria-label="Digits of pi">3.</div>
+    <p class="small" id="wallNote"></p>
+    <div class="two" style="margin-top:12px">
+      <div>
+        <h2 style="font-size:28px">Find a number in π</h2>
+        <p>Try your birthday as day and month, like 1402 for 14 February. A 4-digit number almost always shows up in the first 100,000 digits; a 6-digit date shows up in the first million about 2 times out of 3. Also try 999999: six nines in a row appear surprisingly early.</p>
+        <div class="ctrl"><div><label for="findIn">Digits to find</label><input type="text" id="findIn" inputmode="numeric" maxlength="12" placeholder="1402" autocomplete="off"></div><button id="findBtn" disabled>Find it</button></div>
+        <p id="findRes" aria-live="polite"></p>
+      </div>
+      <div>
+        <h2 style="font-size:28px">Is every digit equally common?</h2>
+        <p class="small" id="freqNote">Compute some digits to see how often each one appears.</p>
+        <div class="bars freq" id="freqBars"></div>
+        <p class="small">Each digit seems to show up 10% of the time, forever. Nobody has proved it yet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="row">
+  <div class="yr">sources</div>
+  <div class="small">
+    <ul>
+      <li><a href="https://numberworld.org/y-cruncher/">y-cruncher by Alexander Yee: the 314-trillion-digit record (November 2025)</a></li>
+      <li><a href="https://www.storagereview.com/review/storagereview-sets-new-pi-record-314-trillion-digits-on-a-dell-poweredge-r7725">StorageReview: 314 trillion digits on one server, Chudnovsky formula</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Chronology_of_computation_of_pi">Chronology of computation of π</a></li>
+      <li><a href="https://mathshistory.st-andrews.ac.uk/Biographies/Shanks/">MacTutor: William Shanks</a> and <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Van_Ceulen/">Ludolph van Ceulen</a></li>
+      <li><a href="https://www.jpl.nasa.gov/edu/news/how-many-decimals-of-pi-do-we-really-need/">NASA JPL: How many decimals of pi do we really need?</a></li>
+    </ul>
+  </div>
+</footer>
+</div>
+
+<script type="text/js-worker" id="workerSrc">
+function bitLen(n){ return n.toString(16).length * 4; }
+function isqrt(n){
+  if (n < 0x10000000000000n){ let x = BigInt(Math.floor(Math.sqrt(Number(n)))); while (x*x > n) x--; while ((x+1n)*(x+1n) <= n) x++; return x; }
+  const k = BigInt(Math.floor(bitLen(n) / 4));
+  let x = isqrt(n >> (2n*k)) << k;
+  x = (x + n / x) >> 1n;
+  while (x*x > n) x--;
+  while ((x+1n)*(x+1n) <= n) x++;
+  return x;
+}
+async function machin(D, report){
+  const G = 12, one = 10n ** BigInt(D + G);
+  const total = Math.ceil((D + G) / Math.log10(25)) + Math.ceil((D + G) / Math.log10(239*239)) + 2;
+  let done = 0;
+  async function arccot(x){
+    const x2 = BigInt(x*x);
+    let term = one / BigInt(x), sum = term, k = 1;
+    while (term !== 0n){
+      term /= x2;
+      const t = term / BigInt(2*k + 1);
+      sum = (k % 2) ? sum - t : sum + t;
+      k++; done++;
+      if (done % 400 === 0){ report(Math.min(0.99, done / total)); await 0; }
+    }
+    return sum;
+  }
+  const a = await arccot(5), b = await arccot(239);
+  return { str: (4n * (4n * a - b)).toString().slice(0, D + 1), terms: done };
+}
+function chudnovsky(D, report){
+  const G = 12, N = Math.floor((D + G) / 14.181647462725477) + 2;
+  const C3 = 10939058860032000n;
+  function bs(a, b){
+    if (b - a === 1){
+      let P, Q;
+      if (a === 0){ P = 1n; Q = 1n; }
+      else { const A = BigInt(a); P = (6n*A-5n)*(2n*A-1n)*(6n*A-1n); Q = A*A*A*C3; }
+      let T = P * (13591409n + 545140134n * BigInt(a));
+      if (a & 1) T = -T;
+      return [P, Q, T];
+    }
+    const m = (a + b) >> 1;
+    const [P1, Q1, T1] = bs(a, m), [P2, Q2, T2] = bs(m, b);
+    return [P1*P2, Q1*Q2, Q2*T1 + P1*T2];
+  }
+  report(0.1);
+  const [, Q, T] = bs(0, N);
+  report(0.6);
+  const one = 10n ** BigInt(D + G);
+  const s = isqrt(10005n * one * one);
+  report(0.85);
+  return { str: ((Q * 426880n * s) / T).toString().slice(0, D + 1), terms: N };
+}
+self.onmessage = async (e) => {
+  const { method, digits, id } = e.data;
+  const t0 = performance.now();
+  const report = (p) => self.postMessage({ id, type: 'progress', p });
+  const r = method === 'machin' ? await machin(digits, report) : chudnovsky(digits, report);
+  self.postMessage({ id, type: 'done', digits: r.str, terms: r.terms, ms: performance.now() - t0 });
+};
+</script>
+
+<script>
+{
+const PI_STR = '3.14159265358979323846264338327950288';
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString('en-US');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const goodDec = s => { if (!s.startsWith('3.')) return 0; let i = 2; while (i < s.length && i < PI_STR.length && s[i] === PI_STR[i]) i++; return i - 2; };
+const markGood = (s, n) => { const k = n > 0 ? n + 2 : (s[0] === '3' ? 1 : 0); return k ? `<mark>${s.slice(0, k)}</mark>${s.slice(k)}` : s; };
+const trunc = (x, d) => { const s = x.toFixed(d + 3); return s.slice(0, s.indexOf('.') + d + 1); };
+const sv = (svg) => [svg.clientWidth, svg.clientHeight];
+
+/* ---------- Rolling wheel ---------- */
+const wheel = $('#wheel');
+let theta = 0, rolling = false, rolledOnce = false;
+function drawWheel(){
+  const [W, H] = sv(wheel); if (!W) return;
+  const pad = 18;
+  const U = Math.max(40, Math.min((W - 2 * pad - 4) / 4.75, H - 98));
+  const x0 = pad + 4 + U / 2;
+  const r = U / 2, gy = pad + U + 4, cx = x0 + r * theta, cy = gy - r;
+  let s = `<line x1="${x0 - 10}" y1="${gy}" x2="${x0 + 4.2 * U}" y2="${gy}" class="axis"/>`;
+  for (let k = 0; k <= 42; k++){
+    const x = x0 + k * U / 10, big = k % 10 === 0;
+    if (U < 70 && !big && k % 5) continue;
+    s += `<line x1="${x}" y1="${gy}" x2="${x}" y2="${gy + (big ? 14 : k % 5 === 0 ? 9 : 5)}" class="tick"/>`;
+    if (big) s += `<text x="${x}" y="${gy + 32}" text-anchor="middle">${k / 10}</text>`;
+  }
+  if (W > 520) s += `<text x="${x0}" y="${gy + 56}">ruler marked in diameters</text>`;
+  if (theta > 0){
+    s += `<line x1="${x0}" y1="${gy}" x2="${x0 + r * theta}" y2="${gy}" class="paint"/>`;
+    let d = `M${x0} ${gy}`; const n = Math.ceil(theta * 30);
+    for (let i = 1; i <= n; i++){ const t = theta * i / n; d += ` L${(x0 + r * t - r * Math.sin(t)).toFixed(1)} ${(cy + r * Math.cos(t)).toFixed(1)}`; }
+    s += `<path d="${d}" class="trace"/>`;
+  }
+  const dx = r * Math.cos(theta), dy = r * Math.sin(theta);
+  s += `<circle cx="${cx}" cy="${cy}" r="${r}" class="wheelc"/><line x1="${cx - dx}" y1="${cy - dy}" x2="${cx + dx}" y2="${cy + dy}" class="dia"/>`;
+  s += `<circle cx="${cx - r * Math.sin(theta)}" cy="${cy + r * Math.cos(theta)}" r="6" class="dot"/>`;
+  if (theta === 0){ if (r >= 60) s += `<text x="${cx}" y="${cy - 8}" text-anchor="middle" class="il">diameter 1</text><text x="${cx}" y="${cy + 22}" text-anchor="middle" class="il">radius ½</text>`; else s += `<text x="${cx + r + 10}" y="${cy + 6}" class="il">diameter 1 (radius ½)</text>`; }
+  if (theta >= 2 * Math.PI - 1e-9){
+    const xe = x0 + Math.PI * U;
+    s += `<line x1="${xe}" y1="${gy + 4}" x2="${xe}" y2="${gy + 42}" class="lead"/><text x="${xe}" y="${gy + 64}" text-anchor="middle" class="hl">3.14…</text>`;
+  }
+  wheel.innerHTML = s;
+}
+function roll(){
+  if (rolling) return; rolledOnce = true;
+  if (reduceMotion){ theta = 2 * Math.PI; drawWheel(); return; }
+  rolling = true; const t0 = performance.now(), T = 3400;
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / T), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+    theta = k === 1 ? 2 * Math.PI : 2 * Math.PI * e; drawWheel();
+    if (k < 1) requestAnimationFrame(step); else { rolling = false; $('#rollBtn').textContent = 'Roll it again'; }
+  };
+  theta = 0; requestAnimationFrame(step);
+}
+$('#rollBtn').addEventListener('click', roll);
+const wheelRO = new ResizeObserver(drawWheel); wheelRO.observe(wheel);
+const wheelIO = new IntersectionObserver((es) => { if (es[0].isIntersecting){ wheelIO.disconnect(); if (!rolledOnce) setTimeout(roll, 500); } }, { threshold: .6 });
+wheelIO.observe(wheel);
+
+/* ---------- Compass-and-straightedge construction ---------- */
+const D2R = Math.PI / 180, pol = (deg, r = 1, c = [0, 0]) => [c[0] + r * Math.cos(deg * D2R), c[1] + r * Math.sin(deg * D2R)];
+const K = []; const kadd = (o) => K.push(Object.assign({ s1: 99, d: 0 }, o));
+const O = [0, 0], LET = 'ABCDEF', mk = (k) => pol(60 * k);
+const polyPts = (n, r, off) => Array.from({ length: n }, (_, i) => pol(off + 360 * i / n, r));
+// step 0: circle
+kadd({ k: 'circle', c: O, r: 1, cls: 'k-circ', s0: 0 });
+kadd({ k: 'pt', p: O, label: 'O', lo: [-0.1, -0.1], cls: 'k-pt', s0: 0 });
+kadd({ k: 'comp', c: O, p: mk(0), s0: 0, s1: 0 });
+// step 1: A and B
+kadd({ k: 'pt', p: mk(0), label: 'A', lo: [0.1, 0.09], cls: 'k-pt', s0: 1, s1: 7 });
+kadd({ k: 'arc', c: mk(0), r: 1, a0: 105, a1: 135, cls: 'k-arc', s0: 1, s1: 7, con: 1 });
+kadd({ k: 'pt', p: mk(1), label: 'B', cls: 'k-pt', s0: 1, s1: 7, d: 0.8 });
+kadd({ k: 'comp', c: mk(0), p: mk(1), s0: 1, s1: 1 });
+// step 2: C..F, back to A
+for (let k = 1; k <= 5; k++){
+  kadd({ k: 'arc', c: mk(k), r: 1, a0: 60 * k + 105, a1: 60 * k + 135, cls: 'k-arc', s0: 2, s1: 7, con: 1, d: (k - 1) * 0.45 });
+  if (k < 5) kadd({ k: 'pt', p: mk(k + 1), label: LET[k + 1], cls: 'k-pt', s0: 2, s1: 7, d: (k - 1) * 0.45 + 0.6 });
+}
+kadd({ k: 'comp', c: mk(1), p: mk(2), s0: 2, s1: 2 });
+// step 3: inside hexagon, why the side equals the radius
+kadd({ k: 'poly', pts: polyPts(6, 1, 0), cls: 'k-in', s0: 3, s1: 7 });
+kadd({ k: 'line', p: O, q: mk(0), cls: 'k-line', s0: 3, s1: 3 });
+kadd({ k: 'line', p: O, q: mk(1), cls: 'k-line', s0: 3, s1: 3 });
+kadd({ k: 'text', p: [0.5, -0.1], s: 'r', cls: 'k-r', s0: 3, s1: 3 });
+kadd({ k: 'text', p: [0.16, 0.5], s: 'r', cls: 'k-r', s0: 3, s1: 3 });
+kadd({ k: 'text', p: [0.65, 0.37], s: 'r', cls: 'k-r', s0: 3, s1: 3 });
+// step 4: line OA extended, P and Q
+kadd({ k: 'line', p: O, q: [1.5, 0], cls: 'k-arc', s0: 4, s1: 7, con: 1 });
+kadd({ k: 'arc', c: mk(0), r: 0.35, a0: 168, a1: 192, cls: 'k-arc', s0: 4, s1: 7, con: 1 });
+kadd({ k: 'arc', c: mk(0), r: 0.35, a0: -12, a1: 12, cls: 'k-arc', s0: 4, s1: 7, con: 1, d: 0.4 });
+kadd({ k: 'pt', p: [0.65, 0], label: 'P', lo: [-0.06, -0.12], cls: 'k-pt', s0: 4, s1: 5, d: 0.5 });
+kadd({ k: 'pt', p: [1.35, 0], label: 'Q', lo: [0.04, -0.12], cls: 'k-pt', s0: 4, s1: 5, d: 0.8 });
+kadd({ k: 'comp', c: mk(0), p: [1.35, 0], s0: 4, s1: 4 });
+// step 5: arcs from P and Q, touching line at A
+for (const [c, a] of [[[0.65, 0], 54.3], [[1.35, 0], 125.7]]){
+  kadd({ k: 'arc', c, r: 0.6, a0: a - 10, a1: a + 10, cls: 'k-arc', s0: 5, s1: 7, con: 1 });
+  kadd({ k: 'arc', c, r: 0.6, a0: -a - 10, a1: -a + 10, cls: 'k-arc', s0: 5, s1: 7, con: 1, d: 0.3 });
+}
+kadd({ k: 'line', p: [1, -0.75], q: [1, 0.75], cls: 'k-tan', s0: 5, s1: 7, d: 0.7 });
+kadd({ k: 'comp', c: [1.35, 0], p: [1, 0.487], s0: 5, s1: 5 });
+// step 6: touching lines everywhere, outside hexagon
+for (let k = 1; k < 6; k++){ const t = 60 * k, a = pol(t), u = [-Math.sin(t * D2R), Math.cos(t * D2R)]; kadd({ k: 'line', p: [a[0] - 0.75 * u[0], a[1] - 0.75 * u[1]], q: [a[0] + 0.75 * u[0], a[1] + 0.75 * u[1]], cls: 'k-tan', s0: 6, s1: 7, d: (k - 1) * 0.3 }); }
+kadd({ k: 'poly', pts: polyPts(6, 1 / Math.cos(30 * D2R), 30), cls: 'k-out', s0: 6, s1: 7, d: 1.6, under: 1 });
+// step 7: halve the slice OAB
+kadd({ k: 'arc', c: mk(0), r: 0.75, a0: 62, a1: 82, cls: 'k-arc', s0: 7, s1: 7 });
+kadd({ k: 'arc', c: mk(1), r: 0.75, a0: -22, a1: -2, cls: 'k-arc', s0: 7, s1: 7, d: 0.4 });
+kadd({ k: 'pt', p: pol(30, 1.425), label: 'X', lo: [0.09, 0.02], cls: 'k-pt', s0: 7, s1: 7, d: 0.9 });
+kadd({ k: 'line', p: O, q: pol(30, 1.425), cls: 'k-line', s0: 7, s1: 7, d: 1.1 });
+kadd({ k: 'pt', p: pol(30), label: 'M', lo: [-0.14, 0.0], cls: 'k-new', s0: 7, s1: 7, d: 1.8 });
+kadd({ k: 'comp', c: mk(1), p: pol(30, 1.425), s0: 7, s1: 7 });
+// steps 8 and 9: 12 and 24 sides
+for (const [n, s] of [[12, 8], [24, 9]]){
+  kadd({ k: 'poly', pts: polyPts(n, 1 / Math.cos(180 / n * D2R), 180 / n), cls: 'k-out', s0: s, s1: s, under: 1 });
+  kadd({ k: 'poly', pts: polyPts(n, 1, 0), cls: 'k-in', s0: s, s1: s, d: 0.2 });
+  for (let i = 0; i < n; i++) kadd({ k: 'pt', p: pol(360 * i / n), cls: i % (n / 6) ? 'k-new' : 'k-pt', s0: s, s1: s, r: n > 12 ? 3 : 4 });
+}
+const capsK = [
+  'Start with a circle. Put the compass point in the middle (O) and swing the pencil all the way around.',
+  'Keep the compass open exactly the same amount: one radius. Put the point anywhere on the circle (A) and mark where the pencil crosses the circle (B).',
+  'Move the point to B and mark C. Keep going: D, E, F. The radius fits exactly 6 times around: the last arc lands right back on A.',
+  'Join the marks with the straightedge: that\'s the inside hexagon. Why does the radius fit exactly 6 times? The slice O-A-B has three sides that are all one radius long. So each side of the hexagon is one radius, and the perimeter is 6 radii = 3 diameters. π is more than 3, and nobody measured anything.',
+  'Now the outside hexagon. It is made of lines that touch the circle at just one point, one at each mark. Start at A: draw the line from O through A and past it. With the compass point on A, mark two points at the same distance on each side: P and Q.',
+  'Open the compass wider. Draw an arc from P and one from Q, the same size. They cross above and below A. The red line through the two crossings touches the circle only at A. (It makes a right angle with the radius.)',
+  'Do the same at B, C, D, E and F. Neighbouring touching lines cross at the corners of the outside hexagon. Half a slice is a triangle with angles of 30°, 60° and 90°, and Pythagoras gives each outside side: 2 × radius ÷ √3. Perimeter: 2√3 ≈ 3.46 diameters. So π is between 3 and 3.47.',
+  'Now double the sides. Split the slice O-A-B in half: draw two equal arcs, one from A and one from B. They cross at X. The line from O through X cuts the angle exactly in half and meets the circle at a new mark, M, halfway between A and B.',
+  'Do that in all 6 slices to get 12 marks (the new ones in red). Join them for a 12-sided inside shape, and draw touching lines at all 12 marks for the outside one. Now 3.10 < π < 3.22.',
+  'Halve every slice again: 24 sides, and 3.13 < π < 3.16. Then 48, then 96, where Archimedes stopped. He didn\'t need to draw the 96-sided shapes: he worked on one thin slice, using Pythagoras and the halving rule to get the new side lengths from the old ones.',
+];
+let cs = 0;
+function drawCons(animate){
+  const svg = $('#cons'); const [W, H] = sv(svg); if (!W) return;
+  const sc = Math.min(W, H) / 2 / 1.5, cx = W / 2, cy = H / 2;
+  const X = (p) => +(cx + p[0] * sc).toFixed(1), Y = (p) => +(cy - p[1] * sc).toFixed(1);
+  const vis = K.filter((e) => cs >= e.s0 && cs <= e.s1);
+  const order = [...vis.filter((e) => e.under), ...vis.filter((e) => !e.under)];
+  let s = '';
+  for (const e of order){
+    const isNew = animate && e.s0 === cs, dim = e.con && cs > e.s0;
+    const st = isNew && e.d ? ` style="animation-delay:${e.d}s"` : '';
+    const dr = (isNew ? ' anim' : '') + (dim ? ' dim' : ''), fd = (isNew ? ' fade' : '') + (dim ? ' dim' : '');
+    if (e.k === 'circle') s += `<circle cx="${X(e.c)}" cy="${Y(e.c)}" r="${(e.r * sc).toFixed(1)}" pathLength="1" class="${e.cls}${dr}"${st}/>`;
+    else if (e.k === 'arc'){ const a = pol(e.a0, e.r, e.c), b = pol(e.a1, e.r, e.c); s += `<path d="M${X(a)} ${Y(a)} A${(e.r * sc).toFixed(1)} ${(e.r * sc).toFixed(1)} 0 ${e.a1 - e.a0 > 180 ? 1 : 0} 0 ${X(b)} ${Y(b)}" pathLength="1" class="${e.cls}${dr}"${st}/>`; }
+    else if (e.k === 'line') s += `<path d="M${X(e.p)} ${Y(e.p)} L${X(e.q)} ${Y(e.q)}" pathLength="1" class="${e.cls}${dr}"${st}/>`;
+    else if (e.k === 'poly') s += `<polygon points="${e.pts.map((p) => X(p) + ',' + Y(p)).join(' ')}" class="${e.cls}${fd}"${st}/>`;
+    else if (e.k === 'text') s += `<text x="${X(e.p)}" y="${Y(e.p) + 5}" text-anchor="middle" class="${e.cls}${fd}"${st}>${e.s}</text>`;
+    else if (e.k === 'pt'){
+      s += `<circle cx="${X(e.p)}" cy="${Y(e.p)}" r="${e.r || 4.5}" class="${e.cls}${fd}"${st}/>`;
+      if (e.label){ const lo = e.lo || [e.p[0] * 0.14, e.p[1] * 0.14]; s += `<text x="${X([e.p[0] + lo[0], 0])}" y="${Y([0, e.p[1] + lo[1]]) + 6}" text-anchor="middle" class="k-lab${fd}"${st}>${e.label}</text>`; }
+    }
+    else if (e.k === 'comp'){
+      const a = [X(e.c), Y(e.c)], b = [X(e.p), Y(e.p)], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      let nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L;
+      const out = nx * (mx - cx) + ny * (my - cy);
+      if (out < -1 || (Math.abs(out) <= 1 && ny > 0)){ nx = -nx; ny = -ny; }
+      const hx = mx + nx * L * 0.5, hy = my + ny * L * 0.5;
+      s += `<g class="comp${isNew ? ' fade' : ''}"><path d="M${a[0]} ${a[1]} L${hx.toFixed(1)} ${hy.toFixed(1)} L${b[0]} ${b[1]}"/><path d="M${hx.toFixed(1)} ${hy.toFixed(1)} l${(nx * 16).toFixed(1)} ${(ny * 16).toFixed(1)}"/><circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="5"/><circle cx="${b[0]}" cy="${b[1]}" r="4" class="tip"/></g>`;
+    }
+  }
+  svg.innerHTML = s;
+}
+function renderCons(animate){
+  $('#cStep').textContent = `Step ${cs + 1} of ${capsK.length}`;
+  $('#cCap').textContent = capsK[cs];
+  $('#cBack').disabled = cs === 0; $('#cNext').disabled = cs === capsK.length - 1;
+  drawCons(animate);
+}
+$('#cNext').addEventListener('click', () => { if (cs < capsK.length - 1){ cs++; renderCons(true); } });
+$('#cBack').addEventListener('click', () => { if (cs > 0){ cs--; renderCons(false); } });
+$('#cReset').addEventListener('click', () => { cs = 0; renderCons(true); });
+const consRO = new ResizeObserver(() => drawCons(false)); consRO.observe($('#cons'));
+renderCons(true);
+
+/* ---------- Archimedes' polygons ---------- */
+const POLY_MAX = 25165824;
+const perim = (n) => ({ n, p: n * Math.sin(Math.PI / n), P: n * Math.tan(Math.PI / n) });
+let pn = 6, polyHist = [6];
+const shared = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; };
+function drawPoly(){
+  const svg = $('#poly'); const [W, H] = sv(svg); if (!W) return;
+  const R = (Math.min(W, H) / 2 - 8) * Math.cos(Math.PI / 6), cx = W / 2, cy = H / 2, n = pn, m = Math.min(n, 768);
+  const pts = (rad, off = 0) => { const a = []; for (let i = 0; i < m; i++){ const t = -Math.PI / 2 + off + 2 * Math.PI * i / m; a.push((cx + rad * Math.cos(t)).toFixed(2) + ',' + (cy + rad * Math.sin(t)).toFixed(2)); } return a.join(' '); };
+  svg.innerHTML = `<polygon points="${pts(R / Math.cos(Math.PI / n), Math.PI / n)}" class="outer"/><polygon points="${pts(R)}" class="inner"/><circle cx="${cx}" cy="${cy}" r="${R}" class="circ"/>`;
+}
+function renderPoly(){
+  const st = perim(pn);
+  $('#polyBig').textContent = fmt(pn) + ' sides';
+  $('#polyRows').innerHTML = polyHist.slice().reverse().map((n) => { const s = perim(n), a = trunc(s.p, 12), b = trunc(s.P, 12), k = shared(a, b); const m = (x) => `<mark>${x.slice(0, k)}</mark>${x.slice(k)}`; return `<tr><td class="r num">${fmt(n)}</td><td class="num">${m(a)}</td><td class="num">${m(b)}</td></tr>`; }).join('');
+  const a = trunc(st.p, 12), b = trunc(st.P, 12), k = shared(a, b);
+  const sure = a.slice(0, k).replace(/\.$/, '');
+  $('#polySure').innerHTML = k > 2 ? `Certain so far: π = <b>${sure}</b>…` : `π is somewhere between ${trunc(st.p, 2)} and ${trunc(st.P, 2)}`;
+  $('#addSide').disabled = pn >= POLY_MAX;
+  $('#dblBtn').disabled = pn * 2 > POLY_MAX;
+  $('#polyMax').hidden = pn * 2 <= POLY_MAX;
+  drawPoly();
+}
+const polyStep = (n) => { if (n <= POLY_MAX){ pn = n; polyHist.push(n); renderPoly(); } };
+$('#addSide').addEventListener('click', () => polyStep(pn + 1));
+$('#dblBtn').addEventListener('click', () => polyStep(pn * 2));
+$('#polyReset').addEventListener('click', () => { pn = 6; polyHist = [6]; renderPoly(); });
+const polyRO = new ResizeObserver(drawPoly); polyRO.observe($('#poly'));
+renderPoly();
+
+/* ---------- Madhava's picture: arc pieces to bars ---------- */
+let mn = 4;
+const f = (x) => 1 / (1 + x * x);
+function drawMCirc(){
+  const svg = $('#mCirc'); const [W, H] = sv(svg); if (!W) return;
+  const pad = 26, sc = Math.min((W - 2 * pad) / 1.18, (H - 2 * pad) / 1.12), ox = pad + 4, oy = H - pad;
+  const X = (x) => (ox + x * sc).toFixed(1), Y = (y) => (oy - y * sc).toFixed(1);
+  let s = `<path d="M${X(1)} ${Y(0)} A${sc} ${sc} 0 0 0 ${X(0)} ${Y(1)}" class="circ"/>`;
+  s += `<path d="M${X(0)} ${Y(0)} L${X(1.12)} ${Y(0)}" class="axis"/>`;
+  s += `<path d="M${X(1)} ${Y(0)} L${X(1)} ${Y(1.08)}" style="stroke:var(--red);stroke-width:1.5"/>`;
+  for (let k = 1; k <= mn; k++) s += `<path d="M${X(0)} ${Y(0)} L${X(1)} ${Y(k / mn)}" style="stroke:var(--pencil);stroke-width:${mn > 16 ? 0.6 : 1}"/>`;
+  for (let k = 0; k < mn; k++){
+    const a0 = Math.atan(k / mn), a1 = Math.atan((k + 1) / mn), c = 'pc' + (k % 2);
+    s += `<path d="M${X(Math.cos(a0))} ${Y(Math.sin(a0))} A${sc} ${sc} 0 0 0 ${X(Math.cos(a1))} ${Y(Math.sin(a1))}" class="${c}" style="fill:none;stroke-width:${mn > 16 ? 4 : 6}"/>`;
+    s += `<path d="M${X(1)} ${Y(k / mn)} L${X(1)} ${Y((k + 1) / mn)}" class="${c}" style="stroke-width:${mn > 16 ? 4 : 6}"/>`;
+  }
+  s += `<circle cx="${X(0)}" cy="${Y(0)}" r="4.5" class="k-pt"/><text x="${X(0)}" y="${+Y(0) + 20}" text-anchor="middle" class="k-lab">O</text>`;
+  s += `<circle cx="${X(1)}" cy="${Y(0)}" r="4.5" class="k-pt"/><text x="${X(1)}" y="${+Y(0) + 20}" text-anchor="middle" class="k-lab">A</text>`;
+  s += `<text x="${X(0.5)}" y="${+Y(0) + 20}" text-anchor="middle">radius 1</text>`;
+  s += `<text x="${+X(1) + 10}" y="${+Y(1) + 5}">height 1</text><text x="${X(0.3)}" y="${+Y(0.3) - 8}" text-anchor="end">45°</text>`;
+  svg.innerHTML = s;
+}
+function drawMBars(){
+  const svg = $('#mBars'); const [W, H] = sv(svg); if (!W) return;
+  const L = 40, R = 14, T = 16, B = 34, pw = W - L - R, ph = H - T - B;
+  const X = (x) => (L + x * pw).toFixed(1), Y = (y) => (T + (1 - y) * ph).toFixed(1);
+  let s = '';
+  for (let k = 0; k < mn; k++){ const hgt = f((k + 0.5) / mn); s += `<rect x="${X(k / mn)}" y="${Y(hgt)}" width="${(pw / mn).toFixed(2)}" height="${(hgt * ph).toFixed(1)}" class="bc${k % 2}"/>`; }
+  let d = ''; for (let i = 0; i <= 100; i++){ const x = i / 100; d += (i ? ' L' : 'M') + X(x) + ' ' + Y(f(x)); }
+  s += `<path d="${d}" class="curve"/><path d="M${L} ${Y(0)} L${W - R} ${Y(0)} M${L} ${Y(0)} L${L} ${T}" class="axis"/>`;
+  s += `<text x="${L - 8}" y="${+Y(1) + 5}" text-anchor="end">1</text><text x="${L - 8}" y="${+Y(0.5) + 5}" text-anchor="end">½</text>`;
+  s += `<text x="${X(0)}" y="${H - 10}">0</text><text x="${X(1)}" y="${H - 10}" text-anchor="end">1</text><text x="${X(0.5)}" y="${H - 10}" text-anchor="middle">height on the red line</text>`;
+  s += `<text x="${X(0.5)}" y="${+Y(f(0.5)) - 16}" style="fill:var(--red)">1 ÷ (1 + x²)</text>`;
+  svg.innerHTML = s;
+}
+function renderM(){
+  let S = 0; for (let k = 0; k < mn; k++) S += f((k + 0.5) / mn) / mn;
+  $('#mSteps').textContent = mn + (mn === 1 ? ' step' : ' steps');
+  const Q = Math.PI / 4, sA = S.toFixed(6), sQ = Q.toFixed(6); let i = 0; while (i < sA.length && sA[i] === sQ[i]) i++;
+  $('#mInfo').innerHTML = `Bars add up to <span class="num"><mark>${sA.slice(0, i)}</mark>${sA.slice(i)}</span>. The piece of circle is π/4 = <span class="num">${sQ}…</span>`;
+  $('#mLess').disabled = mn <= 1; $('#mMore').disabled = mn >= 32;
+  drawMCirc(); drawMBars();
+}
+$('#mMore').addEventListener('click', () => { if (mn < 32){ mn *= 2; renderM(); } });
+$('#mLess').addEventListener('click', () => { if (mn > 1){ mn /= 2; renderM(); } });
+const mRO = new ResizeObserver(() => { drawMCirc(); drawMBars(); }); mRO.observe($('#mCirc')); mRO.observe($('#mBars'));
+renderM();
+
+/* ---------- The curve, one term at a time ---------- */
+let tk = 0;
+const Pk = (x, k) => { let s = 0, t = 1; for (let j = 0; j <= k; j++){ s += (j % 2 ? -t : t); t *= x * x; } return s; };
+const supN = (n) => String(n).split('').map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');
+function drawT(){
+  const svg = $('#tChart'); const [W, H] = sv(svg); if (!W) return;
+  const L = 40, R = 14, T = 16, B = 34, pw = W - L - R, ph = H - T - B, N = 160;
+  const X = (x) => (L + x * pw).toFixed(1), Y = (y) => (T + (1 - y) * ph).toFixed(1);
+  const pts = (k) => Array.from({ length: N + 1 }, (_, i) => [i / N, Pk(i / N, k)]);
+  const cur = pts(tk);
+  let s = `<path d="M${X(0)} ${Y(0)} ${cur.map(([x, y]) => 'L' + X(x) + ' ' + Y(y)).join(' ')} L${X(1)} ${Y(0)} Z" class="area"/>`;
+  if (tk > 0){
+    const prev = pts(tk - 1);
+    const band = `M${cur.map(([x, y]) => X(x) + ' ' + Y(y)).join(' L')} L${prev.slice().reverse().map(([x, y]) => X(x) + ' ' + Y(y)).join(' L')} Z`;
+    s += `<path d="${band}" class="${tk % 2 ? 'band-sub' : 'band-add'}"/>`;
+  }
+  let d = ''; for (let i = 0; i <= 100; i++){ const x = i / 100; d += (i ? ' L' : 'M') + X(x) + ' ' + Y(f(x)); }
+  s += `<path d="${d}" class="curve"/><path d="M${L} ${Y(0)} L${W - R} ${Y(0)} M${L} ${Y(0)} L${L} ${T}" class="axis"/>`;
+  s += `<text x="${L - 8}" y="${+Y(1) + 5}" text-anchor="end">1</text><text x="${L - 8}" y="${+Y(0.5) + 5}" text-anchor="end">½</text>`;
+  s += `<text x="${X(0)}" y="${H - 10}">0</text><text x="${X(1)}" y="${H - 10}" text-anchor="end">1</text>`;
+  s += `<text x="${X(0.5)}" y="${H - 10}" text-anchor="middle" style="fill:var(--red)">dashed: 1 ÷ (1 + x²), area π/4</text>`;
+  svg.innerHTML = s;
+}
+function renderT(){
+  let S = 0; const parts = [];
+  for (let j = 0; j <= tk; j++){ S += (j % 2 ? -1 : 1) / (2 * j + 1); const t = j === 0 ? '1' : `${j % 2 ? '−' : '+'} 1/${2 * j + 1}`; parts.push(j === tk ? `<b style="color:var(--red)">${t}</b>` : t); }
+  $('#tCount').textContent = (tk + 1) + (tk ? ' terms' : ' term');
+  $('#tSum').innerHTML = `${parts.length > 7 ? '… ' + parts.slice(-6).join(' ') : parts.join(' ')} = ${S.toFixed(6)}<br>× 4 = ${(4 * S).toFixed(6)} <span class="small">(π = 3.141593)</span>`;
+  $('#tInfo').innerHTML = tk === 0 ? 'Start with the whole square: area 1. Too much, compared with the dashed curve.' : `${tk % 2 ? 'Take away' : 'Add back'} the area under x${supN(2 * tk)}, which is exactly 1/${2 * tk + 1} of the square (the ${tk % 2 ? 'dashed red' : 'dark blue'} strip). The shape is now ${tk % 2 ? 'a little too small' : 'a little too big'}.`;
+  $('#tAdd').disabled = tk >= 30;
+  drawT();
+}
+$('#tAdd').addEventListener('click', () => { if (tk < 30){ tk++; renderT(); } });
+$('#tReset').addEventListener('click', () => { tk = 0; renderT(); });
+const tRO = new ResizeObserver(drawT); tRO.observe($('#tChart'));
+renderT();
+
+/* ---------- Never-ending sum ---------- */
+let LN = 0, Ls = 0, Lc = 0; let Lhist = [];
+function addTerms(c){
+  for (let i = 0; i < c; i++){
+    const t = (LN % 2 ? -4 : 4) / (2 * LN + 1), y = t - Lc, s = Ls + y; Lc = (s - Ls) - y; Ls = s; LN++;
+    if (LN <= 40) Lhist.push(Ls);
+  }
+  renderL();
+}
+function drawL(){
+  const svg = $('#lchart'); const [W, H] = sv(svg); if (!W) return;
+  const L = 44, Rr = 34, T = 14, B = 30, lo = 2.55, hi = 4.1;
+  const X = (i) => L + (W - L - Rr) * (i - 1) / 39, Y = (v) => T + (H - T - B) * (hi - Math.min(hi, Math.max(lo, v))) / (hi - lo);
+  let s = '';
+  for (const v of [3, 3.5, 4]) s += `<text x="${L - 8}" y="${Y(v) + 5}" text-anchor="end">${v}</text>`;
+  s += `<line x1="${L}" y1="${Y(Math.PI)}" x2="${W - Rr}" y2="${Y(Math.PI)}" class="piline"/><text x="${W - 4}" y="${Y(Math.PI) + 7}" text-anchor="end" class="hl">π</text>`;
+  s += `<text x="${L}" y="${H - 8}">term 1</text><text x="${W - Rr}" y="${H - 8}" text-anchor="end">term 40</text>`;
+  if (Lhist.length){
+    s += `<polyline points="${Lhist.map((v, i) => X(i + 1).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}" class="zz"/>`;
+    if (W > 420) s += Lhist.map((v, i) => `<circle cx="${X(i + 1)}" cy="${Y(v)}" r="3.5" class="zd"/>`).join('');
+  }
+  svg.innerHTML = s;
+}
+function renderL(){
+  $('#lTerms').textContent = fmt(LN) + (LN === 1 ? ' term' : ' terms');
+  if (!LN){ $('#lVal').textContent = '—'; $('#lInfo').textContent = 'Add terms and watch the total zigzag around π.'; drawL(); return; }
+  const s = Ls.toFixed(12), g = Math.min(goodDec(Ls.toFixed(15)), 12);
+  $('#lVal').innerHTML = markGood(s, g);
+  const last = (LN % 2 ? '+' : '−') + '4/' + fmt(2 * LN - 1);
+  $('#lInfo').innerHTML = `Correct decimals: <b>${g}</b>. Latest term: ${last}${LN > 40 ? '. The chart shows the first 40 terms.' : ''}`;
+  drawL();
+}
+document.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => addTerms(+b.dataset.add)));
+$('#lReset').addEventListener('click', () => { LN = 0; Ls = 0; Lc = 0; Lhist = []; renderL(); });
+const lRO = new ResizeObserver(drawL); lRO.observe($('#lchart'));
+renderL();
+
+/* ---------- Machin's angles ---------- */
+const A5 = Math.atan(1 / 5) * 180 / Math.PI, A239 = Math.atan(1 / 239) * 180 / Math.PI;
+let ast = 0;
+function drawA(){
+  const svg = $('#angles'); const [W, H] = sv(svg); if (!W) return;
+  const pad = 18, ox = pad, oy = H - pad - 4;
+  const Lr = Math.min(W - 2 * pad - 10, (H - 2 * pad - 10) / Math.sin(46.5 * Math.PI / 180));
+  const P = (deg, rho) => [ox + rho * Math.cos(deg * Math.PI / 180), oy - rho * Math.sin(deg * Math.PI / 180)];
+  const sec = (a, b, rho, cls) => { const p = P(a, rho), q = P(b, rho); return `<path d="M${ox} ${oy} L${p[0]} ${p[1]} A${rho} ${rho} 0 0 0 ${q[0]} ${q[1]} Z" class="${cls}"/>`; };
+  const S = Lr * Math.SQRT1_2;
+  let s = `<rect x="${ox}" y="${oy - S}" width="${S}" height="${S}" class="sq"/><line x1="${ox}" y1="${oy}" x2="${ox + Lr + 6}" y2="${oy}" class="axis"/>`;
+  const d = P(45, Lr);
+  s += `<line x1="${ox}" y1="${oy}" x2="${d[0]}" y2="${d[1]}" class="piline" style="stroke:var(--pencil)"/>`;
+  const k = Math.min(ast, 4);
+  for (let j = 0; j < k; j++) s += sec(j * A5, (j + 1) * A5, Lr * 0.97, j % 2 ? 'w2' : 'w1');
+  if (ast >= 1){
+    const u = Lr * 0.62 / Math.sqrt(26);
+    s += `<path d="M${ox} ${oy} L${ox + 5 * u} ${oy} L${ox + 5 * u} ${oy - u} Z" class="tri"/>`;
+    s += `<text x="${ox + 2.5 * u}" y="${oy + 18}" text-anchor="middle" class="il">5 steps</text><text x="${ox + 5 * u + 8}" y="${oy - u / 2 + 6}" class="il">1</text>`;
+  }
+  if (ast >= 4){
+    const e = P(4 * A5, Lr * 0.97), lab = P(47.5, Lr * 0.78);
+    if (ast === 5){
+      s += sec(45, 4 * A5, Lr * 0.97, 'sl') + `<line x1="${ox}" y1="${oy}" x2="${d[0]}" y2="${d[1]}" class="ray"/>`;
+    }
+    s += `<line x1="${e[0]}" y1="${e[1]}" x2="${lab[0]}" y2="${lab[1] + 4}" class="lead"/>`;
+    s += `<text x="${lab[0] - 4}" y="${lab[1]}" text-anchor="end" class="il" style="fill:var(--red)">${ast === 5 ? 'exactly 45°' : 'overshoots by a hair'}</text>`;
+  }
+  s += `<text x="${ox + S + 6}" y="${oy - S + 16}">45°</text>`;
+  svg.innerHTML = s;
+}
+function renderA(){
+  const k = Math.min(ast, 4);
+  $('#aTotal').textContent = ast === 5 ? '45.24° − 0.24° = 45°' : k ? `${k} × 11.31° = ${(k * A5).toFixed(2)}°` : '0°';
+  $('#aInfo').innerHTML = ['The dashed line is the diagonal of a square: 45°. Add a small 5-and-1 angle.', 'One small angle: 5 steps right, 1 step up. Add another.', 'Two small angles stacked. Keep going.', 'Three. One more.', `Four small angles make ${(4 * A5).toFixed(2)}°, just past 45°. The extra bit is exactly the 239-and-1 angle (${A239.toFixed(2)}°).`, 'Exactly 45°. So: 4 small 5-and-1 angles minus 1 tiny 239-and-1 angle = 45°.'][ast];
+  $('#aAdd').disabled = ast >= 4; $('#aSub').disabled = ast !== 4;
+  drawA();
+}
+$('#aAdd').addEventListener('click', () => { if (ast < 4){ ast++; renderA(); } });
+$('#aSub').addEventListener('click', () => { ast = 5; renderA(); });
+$('#aReset').addEventListener('click', () => { ast = 0; renderA(); });
+const aRO = new ResizeObserver(drawA); aRO.observe($('#angles'));
+renderA();
+
+/* ---------- Race ---------- */
+let rk = 0;
+function raceRow(k){
+  let s5 = 0, s239 = 0, L = 0;
+  for (let j = 0; j < k; j++){ const sg = j % 2 ? -1 : 1; s5 += sg / ((2 * j + 1) * 5 ** (2 * j + 1)); s239 += sg / ((2 * j + 1) * 239 ** (2 * j + 1)); L += sg * 4 / (2 * j + 1); }
+  const M = 16 * s5 - 4 * s239, gl = Math.min(goodDec(L.toFixed(15)), 14), gm = Math.min(goodDec(M.toFixed(15)), 14);
+  return `<tr><td class="r num">${k}</td><td class="num">${markGood(L.toFixed(14), gl)}</td><td class="r num">${gl}</td><td class="num">${markGood(M.toFixed(14), gm)}</td><td class="r num"><b>${gm}</b></td></tr>`;
+}
+function renderRace(){
+  const rows = []; for (let k = 1; k <= rk; k++) rows.push(raceRow(k));
+  $('#raceRows').innerHTML = rows.join('') || '<tr><td colspan="5" class="small">Press the button to start the race.</td></tr>';
+  $('#raceBtn').disabled = rk >= 10;
+  if (rk >= 10) $('#raceRows').innerHTML += `<tr><td colspan="5" class="small">After 10 terms Machin has 14 correct decimals and the slow sum has none. The computer's ordinary numbers stop here. For more digits you need bigger numbers, like Machin's pages of long division, or the calculator at the bottom of this page.</td></tr>`;
+}
+$('#raceBtn').addEventListener('click', () => { if (rk < 10){ rk++; renderRace(); } });
+$('#raceReset').addEventListener('click', () => { rk = 0; renderRace(); });
+renderRace();
+
+/* ---------- Darts ---------- */
+const dc = $('#dartC'); let dIn = 0, dAll = 0, dPts = [];
+const cssColor = (v) => { const el = document.createElement('span'); el.style.color = `var(${v})`; document.body.appendChild(el); const c = getComputedStyle(el).color; el.remove(); return c; };
+function drawDarts(){
+  const W = dc.clientWidth, H = dc.clientHeight; if (!W) return;
+  const r = devicePixelRatio || 1; dc.width = Math.round(W * r); dc.height = Math.round(H * r);
+  const g = dc.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0);
+  const blue = cssColor('--ink'), red = cssColor('--red'), paper = cssColor('--paper');
+  const S = Math.min(W, H) - 4, o = 2;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = paper; g.fillRect(o, o, S, S);
+  for (const [x, y, ins] of dPts){ g.fillStyle = ins ? blue : red; g.fillRect(o + x * S - 1.2, o + S - y * S - 1.2, 2.4, 2.4); }
+  g.lineWidth = 2.5; g.strokeStyle = blue; g.strokeRect(o, o, S, S);
+  g.beginPath(); g.moveTo(o, o); g.arc(o, o + S, S, -Math.PI / 2, 0); g.strokeStyle = red; g.stroke();
+}
+const themeMO = new MutationObserver(drawDarts); themeMO.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawDarts);
+function throwDarts(c){
+  for (let i = 0; i < c; i++){ const x = Math.random(), y = Math.random(), ins = x * x + y * y <= 1; if (ins) dIn++; dAll++; if (dPts.length < 25000) dPts.push([x, y, ins]); }
+  renderD();
+}
+function renderD(){
+  $('#dCount').textContent = fmt(dAll) + (dAll === 1 ? ' dart' : ' darts');
+  if (!dAll){ $('#dVal').textContent = '—'; $('#dInfo').textContent = 'Throw some darts.'; }
+  else {
+    const est = 4 * dIn / dAll, g = Math.min(goodDec(est.toFixed(15)), 10);
+    $('#dVal').innerHTML = markGood(est.toFixed(Math.min(6, Math.max(2, Math.ceil(Math.log10(dAll))))), g);
+    $('#dInfo').innerHTML = `${fmt(dIn)} landed inside. 4 × ${fmt(dIn)} ÷ ${fmt(dAll)}. Correct decimals: <b>${g}</b>${dAll > dPts.length ? '. (Only the first 25,000 are drawn.)' : ''}`;
+  }
+  drawDarts();
+}
+document.querySelectorAll('[data-darts]').forEach((b) => b.addEventListener('click', () => throwDarts(+b.dataset.darts)));
+$('#dReset').addEventListener('click', () => { dIn = 0; dAll = 0; dPts = []; renderD(); });
+const dRO = new ResizeObserver(drawDarts); dRO.observe(dc);
+
+/* ---------- Bars: speed and records ---------- */
+const speed = [
+  ['The dart game', 'random', 1e21, 'about 1,000,000,000,000,000,000,000 darts', true],
+  ['Never-ending sum', 'around 1400', 1e10, 'about 10,000,000,000 terms', true],
+  ['Squeezing shapes', 'about 250 BC', 18, '18 doublings (1,572,864 sides)'],
+  ["Machin's shortcut", '1706', 8, '8 terms'],
+  ['Chudnovsky formula', '1988', 1, '1 term (gives 13 decimals)'],
+];
+const barHTML = (lab, sub, w, cls, txt) => `<div class="bar"><div class="lab">${lab}<small>${sub}</small></div><div class="track">${w > 52 ? `<div class="fillb${cls}" style="width:${w.toFixed(1)}%"><span class="val in">${txt}</span></div>` : `<div class="fillb${cls}" style="width:${w.toFixed(1)}%"></div><span class="val">${txt}</span>`}</div></div>`;
+$('#speedBars').innerHTML = speed.map(([n, y, v, t, red]) => barHTML(n, y, (Math.log10(v) + 1) / 22 * 100, red ? ' red' : '', t)).join('');
+const METH = {
+  poly: { name: 'Polygon method', c: 'm-poly' }, mad: { name: 'Madhava series', c: 'm-mad' }, mach: { name: 'Machin-like formulas', c: 'm-mach' },
+  agm: { name: 'Gauss–Legendre algorithm', c: 'm-agm' }, chud: { name: 'Chudnovsky algorithm', c: 'm-chud' },
+};
+const recs = [
+  ['about 250 BC', 'Archimedes', 2, 'poly', '96 sides'],
+  ['about 480', 'Zu Chongzhi', 7, 'poly', "probably Liu Hui's π algorithm"],
+  ['about 1400', 'Madhava', 10, 'mad', 'with a correction for stopping early'],
+  ['1424', 'Jamshīd al-Kāshī', 16, 'poly', '3 × 2²⁸ sides'],
+  ['1610', 'Ludolph van Ceulen', 35, 'poly', '2⁶² sides'],
+  ['1706', 'John Machin', 100, 'mach', "Machin's formula"],
+  ['1873', 'William Shanks', 527, 'mach', "Machin's formula, by hand (707 published, 527 correct)"],
+  ['1949', 'George Reitwiesner and team, ENIAC computer', 2037, 'mach', "Machin's formula, 70 hours"],
+  ['1961', 'Daniel Shanks and John Wrench, IBM 7090', 100265, 'mach', "Størmer's formula, checked with Gauss's"],
+  ['1973', 'Jean Guilloud and Martine Bouyer, CDC 7600', 1001250, 'mach', "Gauss's formula"],
+  ['1989', 'David and Gregory Chudnovsky', 1011196691, 'chud', 'their own formula'],
+  ['1999', 'Yasumasa Kanada and Daisuke Takahashi', 206158430000, 'agm', "checked with Borwein's algorithm"],
+  ['2002', 'Yasumasa Kanada team, Tokyo', 1241100000000, 'mach', "two different arctan formulas, Takano's and Størmer's"],
+  ['2010', 'Shigeru Kondo and Alexander Yee', 5e12, 'chud', 'y-cruncher program'],
+  ['2019', 'Emma Haruka Iwao, Google Cloud', 31415926535897, 'chud', 'y-cruncher program'],
+  ['2022', 'Emma Haruka Iwao, Google Cloud', 1e14, 'chud', 'y-cruncher program'],
+  ['2024', 'StorageReview', 202112290000000, 'chud', 'y-cruncher program'],
+  ['2025', 'Linus Media Group and KIOXIA', 3e14, 'chud', 'y-cruncher program'],
+  ['2025', 'StorageReview, one server, 110 days', 314e12, 'chud', 'y-cruncher program, current record'],
+];
+const short = (v) => v >= 1e12 ? (v / 1e12).toFixed(v >= 1e14 ? 0 : 1).replace(/\.0$/, '') + ' trillion' : v >= 1e9 ? (v / 1e9).toFixed(2).replace(/0+$/, '').replace(/\.$/, '') + ' billion' : fmt(v);
+$('#recBars').innerHTML = recs.map(([y, who, v, m, det]) => {
+  const M = METH[m], w = Math.log10(v) / Math.log10(314e12) * 100, txt = short(v);
+  const bar = w > 52 ? `<div class="fillb ${M.c}" style="width:${w.toFixed(1)}%"><span class="val in">${txt}</span></div>` : `<div class="fillb ${M.c}" style="width:${w.toFixed(1)}%"></div><span class="val">${txt}</span>`;
+  return `<div class="rec bar"><div class="lab">${who}<small>${y}</small></div><div class="meth"><span class="sw ${M.c}"></span><b>${M.name}</b><small>${det}</small></div><div class="track">${bar}</div></div>`;
+}).join('');
+const W_ = (t, slug) => `<a href="https://en.wikipedia.org/wiki/${slug}">${t}</a>`;
+const methInfo = [
+  ['poly', `Trap the circle between a shape inside it and a shape outside it, then keep doubling the sides. Archimedes wrote it up in ${W_('Measurement of a Circle', 'Measurement_of_a_Circle')}; in China it is ${W_("Liu Hui's π algorithm", 'Liu_Hui%27s_%CF%80_algorithm')}. On this page: <a href="#squeeze">Squeeze the circle</a>.`],
+  ['mad', `π/4 = 1 − 1/3 + 1/5 − 1/7 + … Search ${W_('Madhava series', 'Madhava_series')} or ${W_('Leibniz formula for π', 'Leibniz_formula_for_%CF%80')}. On this page: <a href="#sum">A sum that never ends</a>.`],
+  ['mach', `π built from a few small arctangents (angles from slopes like 1/5 and 1/239), whose sums are fast. Machin's, Størmer's, Gauss's and Takano's formulas are all of this kind. Search ${W_('Machin-like formula', 'Machin-like_formula')}. On this page: <a href="#machin">Machin's shortcut</a>.`],
+  ['agm', `Repeat a simple averaging step (the arithmetic–geometric mean); each round about doubles the number of correct digits. Also called the Salamin–Brent algorithm. Search ${W_('Gauss–Legendre algorithm', 'Gauss%E2%80%93Legendre_algorithm')} and ${W_("Borwein's algorithm", 'Borwein%27s_algorithm')}.`],
+  ['chud', `A sum in the style of Ramanujan where each term adds about 14 digits; every record since 2009 uses it, through the program <a href="https://www.numberworld.org/y-cruncher/">y-cruncher</a>. Search ${W_('Chudnovsky algorithm', 'Chudnovsky_algorithm')}. On this page: <a href="#yourturn">Compute π yourself</a>.`],
+];
+$('#methList').innerHTML = methInfo.map(([m, t]) => `<li><span class="sw ${METH[m].c}"></span><b>${METH[m].name}</b>: ${t}</li>`).join('') + `<li><span class="sw" style="background:var(--strong)"></span><b>Checking far-away digits</b>: the ${W_('Bailey–Borwein–Plouffe formula', 'Bailey%E2%80%93Borwein%E2%80%93Plouffe_formula')} (BBP) jumps straight to a digit deep inside π, in base 16, so record-breakers can spot-check their results.</li>`;
+
+/* ---------- Your turn ---------- */
+let worker = null, jobId = 0, cur = null;
+const wURL = URL.createObjectURL(new Blob([$('#workerSrc').textContent], { type: 'text/javascript' }));
+const SHOW = 10000;
+function methNote(){
+  const m = $('#meth').value, n = +$('#nDig').value, o = $('#nDig').querySelector('[value="1000000"]');
+  o.disabled = m === 'machin'; if (m === 'machin' && n > 100000) $('#nDig').value = '100000';
+  $('#methNote').textContent = m === 'machin' ? "Machin's sums are slower: 100,000 digits can take several seconds, and a million would take many minutes, so that option is off." : 'Chudnovsky adds about 14 digits per term, so even a million digits only takes a few seconds.';
+}
+$('#meth').addEventListener('change', methNote); methNote();
+function run(method, digits){
+  return new Promise((resolve) => {
+    if (worker) worker.terminate();
+    worker = new Worker(wURL); const id = ++jobId;
+    worker.onmessage = (e) => { const m = e.data; if (m.id !== id) return; if (m.type === 'progress') $('#progBar').style.width = (m.p * 100).toFixed(0) + '%'; else { $('#progBar').style.width = '100%'; worker.terminate(); worker = null; resolve(m); } };
+    worker.onerror = () => { $('#calcRes').textContent = "This browser couldn't run the calculation. Try fewer digits."; resolve(null); };
+    worker.postMessage({ method, digits, id });
+  });
+}
+const secs = (ms) => ms < 1000 ? (ms / 1000).toFixed(3) + ' seconds' : (ms / 1000).toFixed(1) + ' seconds';
+const mName = (m) => m === 'machin' ? "Machin's formula" : 'the Chudnovsky formula';
+function wallHTML(dec, hs, hl){
+  const n = Math.min(dec.length, SHOW); let s = '3.';
+  for (let i = 0; i < n; i++){
+    if (hl && i === hs) s += '<mark id="hit">';
+    s += dec[i];
+    if (hl && i === hs + hl - 1) s += '</mark>';
+    if ((i + 1) % 10 === 0) s += ' ';
+  }
+  if (hl && hs < n && hs + hl > n) s += '</mark>';
+  return s;
+}
+$('#calcBtn').addEventListener('click', async () => {
+  const method = $('#meth').value, digits = +$('#nDig').value;
+  $('#calcBtn').disabled = true; $('#checkBtn').disabled = true; $('#copyBtn').disabled = true; $('#findBtn').disabled = true;
+  $('#checkRes').textContent = ''; $('#findRes').textContent = ''; $('#progBar').style.width = '2%';
+  $('#calcRes').textContent = `Computing ${fmt(digits)} digits with ${mName(method)}…`; $('#calcCmp').textContent = '';
+  const r = await run(method, digits);
+  $('#calcBtn').disabled = false; if (!r) return;
+  cur = { method, digits, raw: r.digits, str: '3.' + r.digits.slice(1), dec: r.digits.slice(1) };
+  $('#calcRes').textContent = `${fmt(digits)} digits in ${secs(r.ms)}`;
+  $('#calcCmp').innerHTML = `Done with ${mName(method)}, using ${fmt(r.terms)} terms. ${digits >= 2037 ? 'ENIAC needed 70 hours for 2,037 digits. ' : ''}${digits >= 707 ? 'William Shanks spent over 20 years on 707 (and got the 528th wrong). ' : ''}The last digit computed is <b>${cur.dec.slice(-1)}</b>.`;
+  $('#wall').innerHTML = wallHTML(cur.dec, -1, 0);
+  $('#wallNote').textContent = digits > SHOW ? `Showing the first ${fmt(SHOW)} decimals. Use "Find a number" to search all ${fmt(digits)}.` : '';
+  $('#checkBtn').disabled = digits > 100000; $('#checkBtn').title = digits > 100000 ? "Machin is too slow to check a million digits here" : '';
+  $('#copyBtn').disabled = false; $('#findBtn').disabled = false;
+  renderFreq();
+  if ($('#findIn').value) doFind();
+});
+$('#checkBtn').addEventListener('click', async () => {
+  if (!cur) return; const other = cur.method === 'machin' ? 'chudnovsky' : 'machin';
+  $('#checkBtn').disabled = true; $('#calcBtn').disabled = true; $('#checkRes').textContent = `Computing again with ${mName(other)}…`; $('#progBar').style.width = '2%';
+  const r = await run(other, cur.digits); $('#calcBtn').disabled = false; $('#checkBtn').disabled = false; if (!r) return;
+  let i = 0; while (i < r.digits.length && r.digits[i] === cur.raw[i]) i++;
+  $('#checkRes').innerHTML = i >= cur.raw.length ? `<b>All ${fmt(cur.digits)} digits match</b>, computed a second time with ${mName(other)} in ${secs(r.ms)}. Two different formulas, same answer: that's how the pros check.` : `The two formulas disagree from decimal ${fmt(i)}. That shouldn't happen. Try again.`;
+});
+$('#copyBtn').addEventListener('click', async () => { if (!cur) return; try { await navigator.clipboard.writeText(cur.str); $('#copyBtn').textContent = 'Copied'; } catch (e) { $('#copyBtn').textContent = 'Copy blocked here'; } setTimeout(() => $('#copyBtn').textContent = 'Copy the digits', 1800); });
+function doFind(){
+  if (!cur) return; const q = $('#findIn').value.replace(/\D/g, '');
+  if (!q){ $('#findRes').textContent = 'Type some digits first.'; return; }
+  const i = cur.dec.indexOf(q);
+  if (i < 0){ $('#findRes').innerHTML = `${q} isn't in the first ${fmt(cur.digits)} decimals. Try computing more digits, or a shorter number.`; $('#wall').innerHTML = wallHTML(cur.dec, -1, 0); return; }
+  const a = Math.max(0, i - 12), ctx = `…${cur.dec.slice(a, i)}<mark>${q}</mark>${cur.dec.slice(i + q.length, i + q.length + 12)}…`;
+  $('#findRes').innerHTML = `<b>${q}</b> starts at decimal number <b>${fmt(i + 1)}</b>.<br><span class="num">${ctx}</span>`;
+  $('#wall').innerHTML = wallHTML(cur.dec, i, q.length);
+  const hit = $('#hit'); if (hit){ const w = $('#wall'); w.scrollTop = hit.offsetTop - w.offsetTop - 60; }
+}
+$('#findBtn').addEventListener('click', doFind);
+$('#findIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') doFind(); });
+function renderFreq(){
+  const c = new Array(10).fill(0); for (let i = 0; i < cur.dec.length; i++) c[cur.dec.charCodeAt(i) - 48]++;
+  const n = cur.dec.length, mx = Math.max(...c);
+  $('#freqNote').textContent = `In the ${fmt(n)} decimals you computed:`;
+  $('#freqBars').innerHTML = c.map((v, d) => `<div class="bar"><div class="lab num"><b>${d}</b></div><div class="track"><div class="fillb" style="width:${(v / mx * 70).toFixed(1)}%"></div><span class="val">${(v / n * 100).toFixed(1)}%</span></div></div>`).join('');
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice generator — Remainders</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Remainders<small>AMC 8 · Chapter 20</small></span><span class="sp"></span>
+<a href="07_calendar_problems.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_division_with_remainder.html">1. Division with remainder</option><option value="02_residue_classes.html">2. Residue classes</option><option value="03_finding_the_divisor.html">3. Finding the divisor</option><option value="04_same_remainder.html">4. Same remainder, common divisor</option><option value="05_finding_the_number.html">5. Finding the number</option><option value="06_remainder_arithmetic.html">6. Remainders of sums and products</option><option value="07_calendar_problems.html">7. Calendar problems</option><option value="08_practice.html" selected>8. Practice generator</option></select>
+<a href="#" class="dis" title="Next (→)">Next →</a>
+<span class="pg">8 / 8</span></header><main><h1><span class="num">8.</span> Practice generator</h1>
+<p class="lead">New problems every time, in the style of this chapter. Type the answer and press Enter. For a day of the week, type its number: Monday = 1, …, Sunday = 7.</p>
+<div class="card play"><h3>Practice</h3>
+<div class="tabs"><button data-t="div" class="on">Divisor</button><button data-t="num">Find the number</button><button data-t="arith">Sums and products</button><button data-t="cal">Calendar</button><button data-t="mix">Mixed</button></div>
+<div id="pq" style="font-size:20px;margin:10px 0;min-height:60px"></div>
+<div class="row">Answer: <input type="number" id="pin"> <button class="pri" id="pgo">Check</button> <button id="pshow">Show solution</button> <button id="pnext">New problem</button></div>
+<div id="pfb" style="margin-top:10px;min-height:28px"></div>
+<div class="small" style="margin-top:8px">Score: <b id="psc">0</b> / <b id="ptot">0</b></div></div><div class="foot"><a href="07_calendar_problems.html" class="">← Calendar problems</a><a href="#" class="dis"> →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function fact(n){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r}
+function P(n,r){let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function C(n,r){if(r<0||r>n)return 0n;return P(n,r)/fact(r)}
+function fmt(x){return BigInt(x).toLocaleString('en-US')}
+function perms(arr){if(arr.length<=1)return [arr];const out=[];arr.forEach((x,i)=>perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
+function dsum(s){return [...String(s)].reduce((a,c)=>a+(+c||0),0)}
+function bigmod(s,m){let r=0;for(const c of String(s))r=(r*10+(+c))%m;return r}
+function clean(s){return String(s).replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'')}
+function lcm(a,b){return a/gcd(a,b)*b}
+function expMap(n){const m={};factorize(n).forEach(p=>m[p]=(m[p]||0)+1);return m}
+function Fr(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(Math.abs(n),Math.abs(d))||1;return {n:n/g,d:d/g}}
+function fH(f){if(f.d===1)return String(f.n).replace('-','−');return `${f.n<0?'−':''}<span class="frac"><span>${Math.abs(f.n)}</span><span>${f.d}</span></span>`}
+function sgn(v,first){if(first)return String(v).replace('-','−');return v<0?` − ${-v}`:` + ${v}`}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.numq').forEach(q=>{const inp=q.querySelector('input'),b=q.querySelector('button'),fb=q.nextElementSibling;
+    const go=()=>{if(inp.value.trim()==='')return;if(Number(inp.value.replace(/,/g,''))===Number(q.dataset.answer)){fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';inp.disabled=true;b.disabled=true}
+      else fb.innerHTML='<span class="bad">✘ Not quite. Try again.</span>'};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+const DN=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+let tab='div',cur=null,sc=0,tot=0,tried=false;const md=(x,m)=>((x%m)+m)%m;
+function genDiv(){for(;;){const r=rnd(2,15),base=[24,30,36,40,48,60,72,84,90,96,120,144,180][rnd(0,12)],a=base+r,ok=divisors(base).filter(d=>d>r);if(!ok.length)continue;
+ if(Math.random()<.5)return {q:`When ${a} is divided by a natural number x, the remainder is ${r}. How many values of x are there?`,a:ok.length,s:`x divides ${a} − ${r} = ${base} and x > ${r}. Divisors of ${base} bigger than ${r}: ${ok.join(', ')}, so <b>${ok.length}</b>.`};
+ const x=ok[rnd(0,ok.length-1)],q=Math.floor(a/x);return {q:`When ${a} is divided by a whole number, the quotient is ${q} and the remainder is ${a%x}. What is the divisor?`,a:x,s:`${a} = ${q}x + ${a%x}, so ${q}x = ${a-a%x} and x = <b>${x}</b>.`}}}
+function genNum(){const sets=[[2,3,4],[3,4,5],[2,3,5],[4,6],[5,7],[3,8],[6,9],[4,5,6]];const ds=sets[rnd(0,sets.length-1)],L=ds.reduce((a,b)=>lcm(a,b),1);
+ if(Math.random()<.5){const r=1;const k=rnd(1,3),x=k*L+r;return {q:`A number leaves remainder ${r} when divided by ${ds.join(', ')}. What is the ${['smallest','second smallest','third smallest'][k-1]} such number bigger than ${r}?`,a:x,s:`x − ${r} is a multiple of LCM(${ds.join(', ')}) = ${L}. The ${['first','second','third'][k-1]} one is ${k*L}, so x = <b>${x}</b>.`}}
+ const sh=rnd(1,Math.min(...ds)-1),x=L-sh;return {q:`What is the smallest whole number that leaves remainders ${ds.map(d=>d-sh).join(', ')} when divided by ${ds.join(', ')}?`,a:x,s:`Each time it is ${sh} short of a full group, so x + ${sh} is a multiple of LCM(${ds.join(', ')}) = ${L}. x = ${L} − ${sh} = <b>${x}</b>.`}}
+function genArith(){const m=rnd(5,12),r=rnd(1,m-1),s=rnd(1,m-1),t=rnd(0,2);
+ if(t===0)return {q:`a leaves remainder ${r} and b leaves remainder ${s} when divided by ${m}. What is the remainder when a + b is divided by ${m}?`,a:md(r+s,m),s:`${r} + ${s} = ${r+s} → remainder <b>${md(r+s,m)}</b>.`};
+ if(t===1){const k=rnd(2,9);return {q:`n leaves remainder ${r} when divided by ${m}. What is the remainder when ${k}n is divided by ${m}?`,a:md(k*r,m),s:`${k} × ${r} = ${k*r} → remainder <b>${md(k*r,m)}</b>.`}}
+ return {q:`a leaves remainder ${r} and b leaves remainder ${s} when divided by ${m}. What is the remainder when a × b is divided by ${m}?`,a:md(r*s,m),s:`${r} × ${s} = ${r*s} → remainder <b>${md(r*s,m)}</b>.`}}
+function genCal(){const d=rnd(0,6),N=rnd(10,1000),back=Math.random()<.3,res=md(d+(back?-1:1)*N,7);
+ return {q:`Today is ${DN[d]}. ${back?`What day of the week was it ${N} days ago?`:`What day of the week will it be ${N} days from now?`} (Monday = 1, …, Sunday = 7)`,a:res+1,s:`${N} = ${Math.floor(N/7)} × 7 + ${N%7}. Move ${N%7} day${N%7===1?'':'s'} ${back?'back':'forward'} from ${DN[d]}: <b>${DN[res]}</b> (${res+1}).`}}
+function next(){const t=tab==='mix'?['div','num','arith','cal'][rnd(0,3)]:tab;cur={div:genDiv,num:genNum,arith:genArith,cal:genCal}[t]();tried=false;
+ $('#pq').innerHTML=cur.q;$('#pin').value='';$('#pfb').innerHTML='';$('#pin').focus()}
+function check(){if($('#pin').value==='')return;const ok=+$('#pin').value===cur.a;if(!tried){tot++;if(ok)sc++;tried=true}
+ $('#psc').textContent=sc;$('#ptot').textContent=tot;$('#pfb').innerHTML=ok?'<span class="ok">✔ Correct!</span> '+cur.s:'<span class="bad">✘ Not quite, try again.</span>'}
+$('#pgo').onclick=check;$('#pin').onkeydown=e=>{if(e.key==='Enter')check()};$('#pshow').onclick=()=>$('#pfb').innerHTML='<b>Solution:</b> '+cur.s;$('#pnext').onclick=next;
+$$('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));next()});next();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&null)location.href=null;
+if(e.key==='ArrowLeft'&&"07_calendar_problems.html")location.href="07_calendar_problems.html";});
+</script></body></html>

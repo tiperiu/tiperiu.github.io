@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infinitely many primes — Prime Numbers</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Prime Numbers<small>AMC 8 · Chapter 15</small></span><span class="sp"></span>
+<a href="02_sieve_25_primes.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_what_is_a_prime.html">1. What is a prime?</option><option value="02_sieve_25_primes.html">2. The 25 primes up to 100</option><option value="03_infinitely_many_primes.html" selected>3. Infinitely many primes</option><option value="04_square_root_rule.html">4. The square root rule</option><option value="05_twin_primes.html">5. Twin primes</option><option value="06_property1_p_times_1.html">6. Property 1: p = p × 1</option><option value="07_property2_the_number_2.html">7. Property 2: odd sum → 2</option><option value="08_how_many_primes.html">8. How many primes?</option><option value="09_prime_factorization.html">9. Prime factorization</option><option value="10_practice.html">10. Practice generator</option></select>
+<a href="04_square_root_rule.html" class="" title="Next (→)">Next →</a>
+<span class="pg">3 / 10</span></header><main><h1><span class="num">3.</span> There are infinitely many primes</h1>
+<p class="lead">Primes thin out as numbers get bigger, but they never run out.</p>
+<div class="card thm"><b class="t">Theorem 1.</b> There are infinitely many prime numbers.<br><b class="t">Theorem 2.</b> There is no greatest prime number.</div>
+<div class="card"><h3>Why? Euclid's trick (about 300 BC)</h3>
+<p>Suppose someone claims they have a list of <i>all</i> the primes. Multiply them together and add 1. Call the result N.</p>
+<ul><li>If you divide N by any prime on the list, the remainder is always <b>1</b>. So no prime on the list divides N.</li>
+<li>But every number bigger than 1 is either prime or has a prime factor. So N is a new prime, or it has a prime factor that <b>isn't on the list</b>.</li>
+<li>That means the list was missing a prime. This works for any list, so no finite list can contain every prime.</li></ul></div>
+<div class="card play"><h3>Euclid machine</h3>
+<p>Pick some primes for your "complete list". The machine multiplies them, adds 1, and shows that N always brings in a new prime.</p>
+<div id="pick" class="row" style="gap:4px"></div>
+<div class="row" style="margin-top:10px"><button class="pri" id="go">Multiply and add 1</button><button id="addnew" disabled>Add the new prime(s) to my list</button><button id="clr">Start over with {2}</button></div>
+<div id="eout" style="margin-top:12px"></div></div>
+<div class="note">Note: N itself doesn't have to be prime. 2 × 3 × 5 × 7 × 11 × 13 + 1 = 30031 = 59 × 509.
+It still contains new primes (59 and 509), and that's all the argument needs.</div><div class="foot"><a href="02_sieve_25_primes.html" class="">← The 25 primes up to 100</a><a href="04_square_root_rule.html" class="">The square root rule →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+const avail=primesUpTo(47);let sel=new Set([2]);let lastNew=[];
+function drawPick(){$('#pick').innerHTML='';avail.forEach(p=>{const b=document.createElement('button');b.textContent=p;
+ if(sel.has(p)){b.style.background='#1f9d55';b.style.color='#fff'}b.onclick=()=>{sel.has(p)?sel.delete(p):sel.add(p);drawPick()};$('#pick').append(b)});
+ [...sel].filter(p=>!avail.includes(p)).forEach(p=>{const s=document.createElement('span');s.innerHTML=chip(p,'g');$('#pick').append(s)})}
+$('#go').onclick=()=>{const L=[...sel].sort((a,b)=>a-b);if(!L.length){$('#eout').innerHTML='Pick at least one prime.';return}
+ let prod=1;for(const p of L)prod*=p;
+ if(prod>1e13){$('#eout').innerHTML='<span class="bad">That product is too big to factor quickly here. Pick fewer primes.</span>';return}
+ const N=prod+1,f=factorize(N),nw=[...new Set(f)];lastNew=nw.filter(p=>!sel.has(p));
+ let h=`<div class="mono" style="font-size:19px">N = ${L.join(' × ')} + 1 = ${prod.toLocaleString()} + 1 = <b>${N.toLocaleString()}</b></div>`;
+ h+='<table class="t"><tr><th>prime on list</th>'+L.map(p=>`<td>${p}</td>`).join('')+'</tr><tr><th>N ÷ prime: remainder</th>'+L.map(p=>`<td class="ok">${N%p}</td>`).join('')+'</tr></table>';
+ h+=`<div>N = ${f.length===1?'<b>prime</b> itself!':f.join(' × ')}</div>`;
+ h+=`<div class="verdict p">New prime${lastNew.length>1?'s':''} not on the list: ${lastNew.map(p=>chip(p,'g')).join('')}</div>`;
+ $('#eout').innerHTML=h;$('#addnew').disabled=false};
+$('#addnew').onclick=()=>{lastNew.forEach(p=>sel.add(p));$('#addnew').disabled=true;drawPick();$('#go').click()};
+$('#clr').onclick=()=>{sel=new Set([2]);$('#eout').innerHTML='';$('#addnew').disabled=true;drawPick()};
+drawPick();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"04_square_root_rule.html")location.href="04_square_root_rule.html";
+if(e.key==='ArrowLeft'&&"02_sieve_25_primes.html")location.href="02_sieve_25_primes.html";});
+</script></body></html>

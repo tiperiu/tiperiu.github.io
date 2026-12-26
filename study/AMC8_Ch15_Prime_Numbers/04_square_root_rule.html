@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The square root rule — Prime Numbers</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Prime Numbers<small>AMC 8 · Chapter 15</small></span><span class="sp"></span>
+<a href="03_infinitely_many_primes.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_what_is_a_prime.html">1. What is a prime?</option><option value="02_sieve_25_primes.html">2. The 25 primes up to 100</option><option value="03_infinitely_many_primes.html">3. Infinitely many primes</option><option value="04_square_root_rule.html" selected>4. The square root rule</option><option value="05_twin_primes.html">5. Twin primes</option><option value="06_property1_p_times_1.html">6. Property 1: p = p × 1</option><option value="07_property2_the_number_2.html">7. Property 2: odd sum → 2</option><option value="08_how_many_primes.html">8. How many primes?</option><option value="09_prime_factorization.html">9. Prime factorization</option><option value="10_practice.html">10. Practice generator</option></select>
+<a href="05_twin_primes.html" class="" title="Next (→)">Next →</a>
+<span class="pg">4 / 10</span></header><main><h1><span class="num">4.</span> The square root rule</h1>
+<p class="lead">You don't have to try every divisor to check whether a number is prime. You can stop at its square root.</p>
+<div class="card thm"><b class="t">Theorem 3 (square root rule).</b> If <i>a</i> is not divisible by any prime less than or equal to √<i>a</i>, then <i>a</i> is prime.</div>
+<div class="card"><h3>Why does it work?</h3>
+<p>Factors come in pairs: if <i>a</i> = <i>m</i> × <i>n</i>, then one of the two is at most √<i>a</i> and the other is at least √<i>a</i>.
+If both were bigger than √<i>a</i>, their product would be bigger than <i>a</i>.
+So if <i>a</i> has any factor besides 1 and itself, it has one that is √<i>a</i> or smaller.</p></div>
+<div class="card play"><h3>Factor-pair seesaw</h3>
+<p>Every factor pair of <i>a</i> has one number on each side of √<i>a</i>.</p>
+<div class="row">a = <input type="number" id="sa" value="36" min="2" max="10000"></div><div id="seesaw" style="margin-top:10px"></div></div>
+<div class="card play"><h3>Prime tester</h3>
+<div class="row">Is <input type="number" id="ta" value="127" min="2" max="10000000"> prime? <button class="pri" id="tgo">Test it</button></div>
+<div id="tout" style="margin-top:10px"></div></div>
+<div class="card ex"><h3>Example 1</h3><div class="q">How many prime numbers are there between √51 and √600?</div>
+<div class="opts" data-answer="A"><button data-k="A">(A) 5</button><button data-k="B">(B) 4</button><button data-k="C">(C) 3</button><button data-k="D">(D) 2</button><button data-k="E">(E) 1</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Let the prime be <i>p</i>, with √51 ≤ <i>p</i> ≤ √600.</div><div class="step">7² = 49 &lt; 51, so √51 is a bit more than 7. That means <i>p</i> is greater than 7.</div><div class="step">25² = 625 &gt; 600, so √600 is less than 25. That means <i>p</i> is smaller than 25. (In fact 24² = 576 &lt; 600.)</div><div class="step">The primes from 8 to 24 are 11, 13, 17, 19, 23. That's <b>5</b> primes.</div></div><div id="nl1" style="margin-top:10px"></div></div><div class="card ex"><h3>Example 2</h3><div class="q">What is the smallest prime number greater than 120?</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 121</button><button data-k="B">(B) 123</button><button data-k="C">(C) 125</button><button data-k="D">(D) 127</button><button data-k="E">(E) 131</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">121 = 11 × 11, 123 is divisible by 3 (1+2+3 = 6), and 125 is a multiple of 5. So the next candidate is 127.</div><div class="step">11² = 121 &lt; 127 &lt; 144 = 12². By the square root rule, we only need to test the primes 2, 3, 5, 7 and 11.</div><div class="step">127 is odd, its digit sum is 10 (not a multiple of 3), and it doesn't end in 0 or 5. So we only need to try 7 and 11.</div><div class="step">127 = 7 × 17 + 1 and 127 = 11 × 11 + 6. Neither divides evenly.</div><div class="step">So <b>127</b> is the smallest prime greater than 120.</div></div></div><div class="foot"><a href="03_infinitely_many_primes.html" class="">← Infinitely many primes</a><a href="05_twin_primes.html" class="">Twin primes →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+function seesaw(){const a=+$('#sa').value;if(!(a>=2&&a<=10000))return;const r=Math.sqrt(a);const d=divisors(a);
+ const pairs=d.filter(x=>x*x<=a).map(x=>[x,a/x]);
+ let h=`<div>√${a} ≈ <b>${r.toFixed(3)}</b></div><table class="t"><tr><th>small factor (≤ √${a})</th><th></th><th>big factor (≥ √${a})</th></tr>`;
+ pairs.forEach(([m,n])=>h+=`<tr><td>${chip(m,m===1?'':'g')}</td><td>×</td><td>${chip(n)}</td></tr>`);
+ h+='</table>';h+=pairs.length===1?`<div class="verdict p">Only the pair 1 × ${a}, so ${a} is prime.</div>`:`<div class="small">To show ${a} is composite, it's enough to find one of the yellow small factors.</div>`;$('#seesaw').innerHTML=h}
+$('#sa').oninput=seesaw;seesaw();
+let timer=null;
+$('#tgo').onclick=()=>{clearInterval(timer);const a=Math.floor(+$('#ta').value);if(!(a>=2&&a<=1e7)){$('#tout').innerHTML='Enter a number from 2 to 10,000,000.';return}
+ const r=Math.sqrt(a),ps=primesUpTo(Math.floor(r));let i=0;
+ $('#tout').innerHTML=`<div>√${a} ≈ ${r.toFixed(2)}, so we only test the primes up to ${Math.floor(r)}: ${ps.length?ps.length+' of them':'none at all'}.</div><div id="trows" class="mono" style="max-height:260px;overflow:auto;margin-top:6px"></div><div id="tv"></div>`;
+ if(!ps.length){$('#tv').innerHTML=`<div class="verdict p">${a} is prime.</div>`;return}
+ timer=setInterval(()=>{const p=ps[i],q=Math.floor(a/p),rem=a%p;
+  $('#trows').innerHTML+=`<div>${a} = ${p} × ${q} + <b class="${rem?'ok':'bad'}">${rem}</b> ${rem?'':' ← divides evenly!'}</div>`;$('#trows').scrollTop=1e9;
+  i++;if(!rem){clearInterval(timer);$('#tv').innerHTML=`<div class="verdict c">${a} is composite: ${a} = ${p} × ${a/p}.</div>`}
+  else if(i>=ps.length){clearInterval(timer);$('#tv').innerHTML=`<div class="verdict p">No prime up to √${a} divides it, so ${a} is PRIME.</div>`}},ps.length>40?30:350)};
+// number line for example 1
+(function(){const W=880,lo=0,hi=30,x=v=>20+(v-lo)/(hi-lo)*(W-40);let s=`<svg viewBox="0 0 ${W} 90" style="width:100%;max-width:${W}px">`;
+ s+=`<rect x="${x(Math.sqrt(51))}" y="25" width="${x(Math.sqrt(600))-x(Math.sqrt(51))}" height="22" fill="#fff3cc"/>`;
+ s+=`<line x1="${x(0)}" y1="47" x2="${x(30)}" y2="47" stroke="#555"/>`;
+ for(let v=0;v<=30;v++){s+=`<line x1="${x(v)}" y1="43" x2="${x(v)}" y2="51" stroke="#555"/>`;
+  if(isPrime(v)){const inn=v>Math.sqrt(51)&&v<Math.sqrt(600);s+=`<circle cx="${x(v)}" cy="47" r="7" fill="${inn?'#1f9d55':'#bbb'}"/>`}
+  if(v%5===0||isPrime(v))s+=`<text x="${x(v)}" y="70" font-size="12" text-anchor="middle">${v}</text>`}
+ [[Math.sqrt(51),'√51≈7.14'],[Math.sqrt(600),'√600≈24.49']].forEach(([v,t])=>{s+=`<line x1="${x(v)}" y1="18" x2="${x(v)}" y2="52" stroke="#d99a00" stroke-width="2"/><text x="${x(v)}" y="14" font-size="13" text-anchor="middle" fill="#7a5600">${t}</text>`});
+ $('#nl1').innerHTML=s+'</svg><div class="small">Green dots are the primes between √51 and √600.</div>'})();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"05_twin_primes.html")location.href="05_twin_primes.html";
+if(e.key==='ArrowLeft'&&"03_infinitely_many_primes.html")location.href="03_infinitely_many_primes.html";});
+</script></body></html>

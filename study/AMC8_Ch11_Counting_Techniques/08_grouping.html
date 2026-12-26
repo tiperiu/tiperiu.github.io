@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grouping & repeated letters — Counting Techniques</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Counting Techniques<small>AMC 8 · Chapter 11</small></span><span class="sp"></span>
+<a href="07_restrictions.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_permutations_factorial.html">1. Permutations & factorial</option><option value="02_combinations.html">2. Combinations: order doesn't matter</option><option value="03_sum_and_product_rule.html">3. Sum rule & product rule</option><option value="04_charts.html">4. Counting with charts</option><option value="05_tree_diagrams.html">5. Tree diagrams</option><option value="06_water_pipes.html">6. Water pipes (grid paths)</option><option value="07_restrictions.html">7. Restrictions & the complement</option><option value="08_grouping.html" selected>8. Grouping & repeated letters</option><option value="09_circular.html">9. Circular permutations</option><option value="10_practice.html">10. Practice generator</option></select>
+<a href="09_circular.html" class="" title="Next (→)">Next →</a>
+<span class="pg">8 / 10</span></header><main><h1><span class="num">8.</span> Grouping and repeated letters</h1>
+<p class="lead">Handing out books in groups and rearranging a word with repeated letters turn out to be the <b>same problem</b>.</p>
+<div class="card thm"><b class="t">Theorem 1 (grouping).</b> Split n different objects into groups A<sub>1</sub>, …, A<sub>r</sub> of sizes n<sub>1</sub>, …, n<sub>r</sub> (with n<sub>1</sub> + … + n<sub>r</sub> = n).
+The number of ways is <span class="frac"><span>n!</span><span>n<sub>1</sub>! n<sub>2</sub>! ⋯ n<sub>r</sub>!</span></span>.</div>
+<div class="card thm"><b class="t">Theorem 2 (repeated objects).</b> If there are n<sub>1</sub> identical objects of type 1, n<sub>2</sub> of type 2, …, the number of different arrangements of all n of them is <span class="frac"><span>n!</span><span>n<sub>1</sub>! n<sub>2</sub>! ⋯ n<sub>r</sub>!</span></span>.</div>
+<div class="card"><h3>Why divide?</h3><p>Line all n books up (n! ways), give the first n<sub>1</sub> to Alex, the next n<sub>2</sub> to Bob, and so on.
+Alex doesn't care what order <i>his</i> books came in, so every hand-out was counted n<sub>1</sub>! times too many, and the same goes for Bob's books. Dividing fixes it.</p></div>
+<div class="card play"><h3>Book distributor</h3>
+<div class="row">Alex gets <input type="number" id="ga" value="2" min="0" max="6"> Bob gets <input type="number" id="gb" value="2" min="0" max="6"> Catherine gets <input type="number" id="gc" value="2" min="0" max="6"></div>
+<div id="gout" style="margin-top:10px"></div></div>
+<div class="card ex"><h3>Example 15</h3><div class="q">In how many ways may we distribute 6 different books to Alex, Bob, and Catherine such that each person gets 2 books?</div>
+<div class="opts" data-answer="C"><button data-k="A">(A) 720</button><button data-k="B">(B) 120</button><button data-k="C">(C) 90</button><button data-k="D">(D) 60</button><button data-k="E">(E) 24</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step"><span class="frac"><span>n!</span><span>n<sub>1</sub>! n<sub>2</sub>! n<sub>3</sub>!</span></span> = <span class="frac"><span>6!</span><span>2! 2! 2!</span></span> = <span class="frac"><span>720</span><span>8</span></span> = <b>90</b>.</div><div class="step">Another way: Alex picks 2 of 6 (C(6,2) = 15), then Bob picks 2 of the remaining 4 (C(4,2) = 6), and Catherine gets the last 2. 15 × 6 × 1 = 90.</div></div></div><div class="card ex"><h3>Example 16</h3><div class="q">In how many ways may we distribute 7 different books to Alex, Bob, and Catherine such that Alex and Bob each get 2 books and Catherine gets 3 books?</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 2520</button><button data-k="B">(B) 840</button><button data-k="C">(C) 630</button><button data-k="D">(D) 210</button><button data-k="E">(E) 120</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step"><span class="frac"><span>7!</span><span>2! 2! 3!</span></span> = <span class="frac"><span>5040</span><span>24</span></span> = <b>210</b>.</div></div></div>
+<div class="card play"><h3>Word rearranger</h3>
+<div class="row">Word: <input type="text" id="wd" value="INDIANA" maxlength="10" style="width:180px;text-transform:uppercase"> <button id="wl">List them all (if ≤ 720)</button></div>
+<div id="wout" style="margin-top:10px"></div><div id="wlist" style="max-height:300px;overflow:auto"></div></div>
+<div class="card ex"><h3>Example 17</h3><div class="q">In how many different ways can all the letters in INDIANA be arranged in a line? Assume that duplicate letters are indistinguishable.</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 5040</button><button data-k="B">(B) 2520</button><button data-k="C">(C) 1260</button><button data-k="D">(D) 630</button><button data-k="E">(E) none of these</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">INDIANA has 7 letters: I ×2, N ×2, A ×2, D ×1.</div><div class="step">N = <span class="frac"><span>7!</span><span>2! 2! 2!</span></span> = <span class="frac"><span>5040</span><span>8</span></span> = <b>630</b>.</div></div></div><div class="foot"><a href="07_restrictions.html" class="">← Restrictions & the complement</a><a href="09_circular.html" class="">Circular permutations →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function fact(n){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r}
+function P(n,r){let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function C(n,r){if(r<0||r>n)return 0n;return P(n,r)/fact(r)}
+function fmt(x){return BigInt(x).toLocaleString('en-US')}
+function perms(arr){if(arr.length<=1)return [arr];const out=[];arr.forEach((x,i)=>perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.numq').forEach(q=>{const inp=q.querySelector('input'),b=q.querySelector('button'),fb=q.nextElementSibling;
+    const go=()=>{if(inp.value.trim()==='')return;if(Number(inp.value.replace(/,/g,''))===Number(q.dataset.answer)){fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';inp.disabled=true;b.disabled=true}
+      else fb.innerHTML='<span class="bad">✘ Not quite. Try again.</span>'};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+function gdraw(){const a=+$('#ga').value|0,b=+$('#gb').value|0,c=+$('#gc').value|0,n=a+b+c;if(n<1||n>12)return;
+ const books=[...Array(n)].map((_,i)=>`<span class="chip">📘${i+1}</span>`).join('');
+ const v=fact(n)/(fact(a)*fact(b)*fact(c));
+ $('#gout').innerHTML=`<div>${n} different books: ${books}</div><div class="mono" style="font-size:20px;margin-top:6px">${frac(n+'!',a+'! '+b+'! '+c+'!')} = ${frac(fmt(fact(n)),fmt(fact(a)*fact(b)*fact(c)))} = <b>${fmt(v)}</b> ways</div>
+ <div class="small">Step by step: C(${n}, ${a}) × C(${n-a}, ${b}) × C(${c}, ${c}) = ${fmt(C(n,a))} × ${fmt(C(n-a,b))} × 1 = ${fmt(C(n,a)*C(n-a,b))} ✔</div>`}
+function frac(a,b){return `<span class="frac"><span>${a}</span><span>${b}</span></span>`}
+['#ga','#gb','#gc'].forEach(x=>$(x).oninput=gdraw);gdraw();
+function distinctPerms(arr){if(arr.length<=1)return [arr.join('')];const out=new Set();const used=new Set();arr.forEach((x,i)=>{if(used.has(x))return;used.add(x);distinctPerms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.add(x+p))});return [...out]}
+function wdraw(){const w=$('#wd').value.toUpperCase().replace(/[^A-Z]/g,'');$('#wlist').innerHTML='';if(!w)return;const cnt={};[...w].forEach(c=>cnt[c]=(cnt[c]||0)+1);
+ const den=Object.values(cnt).reduce((s,k)=>s*fact(k),1n);const v=fact(w.length)/den;const rep=Object.entries(cnt).filter(([c,k])=>k>1);
+ $('#wout').innerHTML=`<div>${Object.entries(cnt).map(([c,k])=>chip(`${c} × ${k}`,k>1?'g':'')).join('')}</div>
+ <div class="mono" style="font-size:20px;margin-top:6px">${frac(w.length+'!',rep.length?rep.map(([c,k])=>k+'!').join(' '):'1')} = ${frac(fmt(fact(w.length)),fmt(den))} = <b>${fmt(v)}</b> different arrangements</div>`}
+$('#wd').oninput=wdraw;wdraw();
+$('#wl').onclick=()=>{const w=$('#wd').value.toUpperCase().replace(/[^A-Z]/g,'');if(w.length>8){$('#wlist').innerHTML='<span class="small">That word is too long to list.</span>';return}
+ const all=distinctPerms([...w]).sort();if(all.length>720){$('#wlist').innerHTML=`<span class="small">${all.length} arrangements is too many to show.</span>`;return}
+ $('#wlist').innerHTML=all.map(x=>chip(x)).join('')};
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"09_circular.html")location.href="09_circular.html";
+if(e.key==='ArrowLeft'&&"07_restrictions.html")location.href="07_restrictions.html";});
+</script></body></html>

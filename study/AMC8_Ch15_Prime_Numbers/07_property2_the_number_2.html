@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Property 2: odd sum → 2 — Prime Numbers</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Prime Numbers<small>AMC 8 · Chapter 15</small></span><span class="sp"></span>
+<a href="06_property1_p_times_1.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_what_is_a_prime.html">1. What is a prime?</option><option value="02_sieve_25_primes.html">2. The 25 primes up to 100</option><option value="03_infinitely_many_primes.html">3. Infinitely many primes</option><option value="04_square_root_rule.html">4. The square root rule</option><option value="05_twin_primes.html">5. Twin primes</option><option value="06_property1_p_times_1.html">6. Property 1: p = p × 1</option><option value="07_property2_the_number_2.html" selected>7. Property 2: odd sum → 2</option><option value="08_how_many_primes.html">8. How many primes?</option><option value="09_prime_factorization.html">9. Prime factorization</option><option value="10_practice.html">10. Practice generator</option></select>
+<a href="08_how_many_primes.html" class="" title="Next (→)">Next →</a>
+<span class="pg">7 / 10</span></header><main><h1><span class="num">7.</span> Property 2: the only even prime is the key</h1>
+<p class="lead">2 is the only even prime, so any problem about the parity of primes (odd or even) usually comes down to the number 2.</p>
+<div class="card thm"><b class="t">Property 2.</b> If the sum of two prime numbers is odd, one of the two primes must be 2.</div>
+<div class="card"><h3>Why?</h3>
+<table class="t"><tr><th>+</th><th>even</th><th>odd</th></tr><tr><th>even</th><td>even</td><td class="ok">odd</td></tr><tr><th>odd</th><td class="ok">odd</td><td>even</td></tr></table>
+<p>The only way to get an odd sum is even + odd. And the only even prime is <b>2</b>.
+The same reasoning works for differences: if two primes differ by an odd number, one of them is 2.</p></div>
+<div class="card play"><h3>Prime pair finder</h3>
+<div class="row"><label><input type="radio" name="op" value="s" checked> sum</label><label><input type="radio" name="op" value="d"> difference</label>
+ = <input type="number" id="ps" value="39" min="1" max="500"></div><div id="pout" style="margin-top:10px"></div>
+<p class="small">Try 39, 49, 31 and 101, then try some even numbers like 30 or 100 for comparison.</p></div>
+<h2>Examples from the book</h2><div class="tabs"><button data-t="0">Example 7</button><button data-t="1">Example 8</button><button data-t="2">Example 9</button><button data-t="3">Example 10</button><button data-t="4">Example 14</button><button data-t="5">Example 20</button></div><div class="pane" data-t="0"><div class="card ex"><h3>Example 7</h3><div class="q">The sum of two prime numbers is 39. What is their product?</div>
+<div class="opts" data-answer="B"><button data-k="A">(A) 37</button><button data-k="B">(B) 74</button><button data-k="C">(C) 121</button><button data-k="D">(D) 169</button><button data-k="E">(E) 40</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">39 is odd, so one of the two primes must be 2 (Property 2).</div><div class="step">The other prime is 39 − 2 = 37.</div><div class="step">The product is 2 × 37 = <b>74</b>.</div></div></div></div><div class="pane" data-t="1"><div class="card ex"><h3>Example 8</h3><div class="q">The sum of two prime numbers is 49. What is the sum of the reciprocals of the two prime numbers?</div>
+<div class="opts" data-answer="B"><button data-k="A">(A) 47</button><button data-k="B">(B) <span class="frac"><span>49</span><span>94</span></span></button><button data-k="C">(C) <span class="frac"><span>1</span><span>47</span></span></button><button data-k="D">(D) <span class="frac"><span>1</span><span>2</span></span></button><button data-k="E">(E) 49</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Call the primes <i>x</i> &lt; <i>y</i>. Since <i>x</i> + <i>y</i> = 49 is odd, <i>x</i> = 2 and <i>y</i> = 47.</div><div class="step"><span class="frac"><span>1</span><span>47</span></span> + <span class="frac"><span>1</span><span>2</span></span> = <span class="frac"><span>2</span><span>94</span></span> + <span class="frac"><span>47</span><span>94</span></span> = <b><span class="frac"><span>49</span><span>94</span></span></b>.</div></div></div></div><div class="pane" data-t="2"><div class="card ex"><h3>Example 9</h3><div class="q">Three prime numbers <i>p</i>, <i>q</i> and <i>r</i> satisfy <i>p</i> + <i>q</i> = <i>r</i> and 1 &lt; <i>p</i> &lt; <i>q</i>. Find the value of <i>p</i>.</div>
+<div class="opts" data-answer="A"><button data-k="A">(A) 2</button><button data-k="B">(B) 3</button><button data-k="C">(C) 5</button><button data-k="D">(D) 7</button><button data-k="E">(E) 23</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step"><i>r</i> = <i>p</i> + <i>q</i> ≥ 2 + 3 = 5, so <i>r</i> is an odd prime.</div><div class="step">An odd sum of two primes means one of them is 2.</div><div class="step">Since <i>p</i> &lt; <i>q</i>, <b><i>p</i> = 2</b>. (For example, 2 + 3 = 5 or 2 + 11 = 13.)</div></div></div></div><div class="pane" data-t="3"><div class="card ex"><h3>Example 10</h3><div class="q">If <i>a</i> + <i>b</i> + <i>c</i> = 66 and <i>ab</i> + <i>bc</i> + <i>ca</i> = 1071, where <i>a</i>, <i>b</i>, <i>c</i> are all prime numbers, find the value of <i>abc</i>.</div>
+<div class="opts" data-answer="C"><button data-k="A">(A) 1071</button><button data-k="B">(B) 944</button><button data-k="C">(C) 1886</button><button data-k="D">(D) 958</button><button data-k="E">(E) 1024</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">If all three primes were odd, their sum would be odd. But 66 is even, so one of them must be 2.</div><div class="step">Let <i>a</i> ≤ <i>b</i> ≤ <i>c</i>. Then <i>a</i> = 2 and <i>b</i> + <i>c</i> = 64.</div><div class="step"><i>ab</i> + <i>bc</i> + <i>ca</i> = 2<i>b</i> + <i>bc</i> + 2<i>c</i> = 2(<i>b</i> + <i>c</i>) + <i>bc</i> = 128 + <i>bc</i> = 1071, so <i>bc</i> = 943.</div><div class="step"><i>abc</i> = 2 × 943 = <b>1886</b>. (In fact 943 = 23 × 41, and 23 + 41 = 64.)</div></div></div></div><div class="pane" data-t="4"><div class="card ex"><h3>Example 14</h3><div class="q">Find <span class="frac"><span><i>p</i></span><span>3<i>q</i> + 1</span></span> if both <i>p</i> and <i>q</i> are prime numbers and 3<i>p</i> + 5<i>q</i> = 31.</div>
+<div class="opts" data-answer="A"><button data-k="A">(A) <span class="frac"><span>1</span><span>8</span></span> or 1</button><button data-k="B">(B) <span class="frac"><span>1</span><span>7</span></span> or 2</button><button data-k="C">(C) <span class="frac"><span>1</span><span>5</span></span> or 11</button><button data-k="D">(D) <span class="frac"><span>1</span><span>13</span></span> or 17</button><button data-k="E">(E) 5</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">31 is odd, so 3<i>p</i> and 5<i>q</i> can't both be odd. One of them is even, which means <i>p</i> = 2 or <i>q</i> = 2.</div><div class="step">Case 1: <i>p</i> = 2. Then 5<i>q</i> = 31 − 6 = 25, so <i>q</i> = 5, and <span class="frac"><span><i>p</i></span><span>3<i>q</i> + 1</span></span> = <span class="frac"><span>2</span><span>16</span></span> = <span class="frac"><span>1</span><span>8</span></span>.</div><div class="step">Case 2: <i>q</i> = 2. Then 3<i>p</i> = 31 − 10 = 21, so <i>p</i> = 7, and <span class="frac"><span><i>p</i></span><span>3<i>q</i> + 1</span></span> = <span class="frac"><span>7</span><span>7</span></span> = 1.</div><div class="step">The answer is <b><span class="frac"><span>1</span><span>8</span></span> or 1</b>.</div></div></div></div><div class="pane" data-t="5"><div class="card ex"><h3>Example 20</h3><div class="q">The difference of two prime numbers is 101. What is the value of the larger prime number?</div>
+<div class="opts" data-answer="B"><button data-k="A">(A) 101</button><button data-k="B">(B) 103</button><button data-k="C">(C) 107</button><button data-k="D">(D) 109</button><button data-k="E">(E) 191</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">The rule works for differences too: odd − odd = even. Since 101 is odd, one of the primes must be 2.</div><div class="step">Let <i>x</i> &lt; <i>y</i>. Then <i>x</i> = 2 and <i>y</i> = 2 + 101 = <b>103</b>, which is prime.</div></div></div></div><div class="foot"><a href="06_property1_p_times_1.html" class="">← Property 1: p = p × 1</a><a href="08_how_many_primes.html" class="">How many primes? →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+function pp(){const S=+$('#ps').value|0,op=document.querySelector('input[name=op]:checked').value;if(S<1)return;const res=[];
+ if(op==='s'){for(let p=2;p<=S/2;p++)if(isPrime(p)&&isPrime(S-p))res.push([p,S-p])}
+ else{for(let p=2;p<=2000;p++)if(isPrime(p)&&isPrime(p+S))res.push([p,p+S])}
+ const sym=op==='s'?'+':'−';let h='';
+ if(!res.length)h=`<div class="verdict c">No pair of primes works.</div>`;
+ else h=res.slice(0,30).map(([a,b])=>op==='s'?chip(`${a} + ${b}`,a===2?'g':'p'):chip(`${b} − ${a}`,a===2?'g':'p')).join('')+(res.length>30?` <span class="small">…and more (showing 30)</span>`:'');
+ if(S%2===1)h=`<div class="note">${S} is <b>odd</b>, so one of the primes must be 2.${op==='s'?` The only option is 2 + ${S-2}, and ${S-2} is ${isPrime(S-2)?'<span class="ok">prime</span>':'<span class="bad">not prime</span>'}.`:` The only option is ${S+2} − 2, and ${S+2} is ${isPrime(S+2)?'<span class="ok">prime</span>':'<span class="bad">not prime</span>'}.`}</div>`+h;
+ else h=`<div class="small">${S} is even, so many pairs can work${op==='d'?' (only primes up to 2000 are searched)':''}.</div>`+h;
+ $('#pout').innerHTML=h}
+$('#ps').oninput=pp;document.querySelectorAll('input[name=op]').forEach(r=>r.onchange=pp);pp();
+const tb=$$('.tabs button'),pn=$$('.pane');function tab(i){tb.forEach((b,k)=>b.classList.toggle('on',k===i));pn.forEach((p,k)=>p.style.display=k===i?'block':'none')}
+tb.forEach((b,k)=>b.onclick=()=>tab(k));tab(0);
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"08_how_many_primes.html")location.href="08_how_many_primes.html";
+if(e.key==='ArrowLeft'&&"06_property1_p_times_1.html")location.href="06_property1_p_times_1.html";});
+</script></body></html>

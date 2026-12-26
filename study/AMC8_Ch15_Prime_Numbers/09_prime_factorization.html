@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prime factorization — Prime Numbers</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Prime Numbers<small>AMC 8 · Chapter 15</small></span><span class="sp"></span>
+<a href="08_how_many_primes.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_what_is_a_prime.html">1. What is a prime?</option><option value="02_sieve_25_primes.html">2. The 25 primes up to 100</option><option value="03_infinitely_many_primes.html">3. Infinitely many primes</option><option value="04_square_root_rule.html">4. The square root rule</option><option value="05_twin_primes.html">5. Twin primes</option><option value="06_property1_p_times_1.html">6. Property 1: p = p × 1</option><option value="07_property2_the_number_2.html">7. Property 2: odd sum → 2</option><option value="08_how_many_primes.html">8. How many primes?</option><option value="09_prime_factorization.html" selected>9. Prime factorization</option><option value="10_practice.html">10. Practice generator</option></select>
+<a href="10_practice.html" class="" title="Next (→)">Next →</a>
+<span class="pg">9 / 10</span></header><main><h1><span class="num">9.</span> Prime factorization</h1>
+<p class="lead">Every whole number greater than 1 can be broken down into primes in exactly one way. Many contest problems start by doing this.</p>
+<div class="card play"><h3>Factor tree</h3>
+<div class="row">n = <input type="number" id="fn" value="120" min="2" max="1000000"> <button id="frand">Random</button></div>
+<div id="ftree" style="overflow-x:auto;margin-top:8px"></div><div id="fres" class="verdict"></div></div>
+<div class="card ex"><h3>Example 15</h3><div class="q">If <i>m</i> is the greatest prime factor of 57 and <i>n</i> is the greatest prime factor of 120, what is the value of <i>m</i> + <i>n</i>?</div>
+<div class="opts" data-answer="C"><button data-k="A">(A) 7</button><button data-k="B">(B) 12</button><button data-k="C">(C) 24</button><button data-k="D">(D) 29</button><button data-k="E">(E) 44</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">5 + 7 = 12 is a multiple of 3, so 57 is divisible by 3: 57 = 3 × 19. Watch out, 57 is not prime!</div><div class="step">120 = 12 × 10 = 2 × 2 × 2 × 3 × 5. The greatest prime factor is 5.</div><div class="step"><i>m</i> + <i>n</i> = 19 + 5 = <b>24</b>.</div></div></div><div class="card ex"><h3>Example 17</h3><div class="q">For three positive prime numbers <i>a</i>, <i>b</i> and <i>c</i>, <i>ab</i> = 55 and <i>bc</i> = 35. What is the value of <i>abc</i>?</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 175</button><button data-k="B">(B) 605</button><button data-k="C">(C) 165</button><button data-k="D">(D) 385</button><button data-k="E">(E) 1925</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">55 = 5 × 11 and 35 = 5 × 7.</div><div class="step"><i>b</i> is in both products, so <i>b</i> = 5. Then <i>a</i> = 11 and <i>c</i> = 7.</div><div class="step"><i>abc</i> = 11 × 5 × 7 = <b>385</b>.</div></div></div><div class="card ex"><h3>Example 18</h3><div class="q">How many of the prime factors of 210 are greater than 2?</div>
+<div class="opts" data-answer="C"><button data-k="A">(A) One</button><button data-k="B">(B) Two</button><button data-k="C">(C) Three</button><button data-k="D">(D) Four</button><button data-k="E">(E) Five</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">210 = 2 × 3 × 5 × 7.</div><div class="step">The prime factors greater than 2 are 3, 5 and 7: <b>three</b>.</div></div></div><div class="card ex"><h3>Example 16</h3><div class="q">Jerry chose a four-digit PIN for his bank account. The first digit is prime,
+the greatest common factor of the middle two digits is 2, and the last digit is a divisor of 20. Which of these could be his PIN?</div>
+<div class="opts" data-answer="C"><button data-k="A">(A) 2463</button><button data-k="B">(B) 3475</button><button data-k="C">(C) 3864</button><button data-k="D">(D) 5467</button><button data-k="E">(E) 6216</button></div><div class="fb"></div>
+<button id="pincheck">Check all three rules for every option</button><div id="pinout" style="margin-top:8px"></div>
+<div class="steps"><b>Solution</b><div class="step">Rule out (E): 6 is not prime.</div><div class="step">Rule out (B): the GCF of 4 and 7 is 1, not 2.</div>
+<div class="step">Rule out (A) and (D): their last digits, 3 and 7, don't divide 20.</div><div class="step">That leaves <b>(C) 3864</b>: 3 is prime, GCF(8, 6) = 2, and 4 divides 20.</div></div></div><div class="foot"><a href="08_how_many_primes.html" class="">← How many primes?</a><a href="10_practice.html" class="">Practice generator →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+function tree(n){if(!(n>=2&&n<=1e6))return;const f=factorize(n);const lv=f.length;const W=Math.max(300,lv*70+160),H=Math.max(1,lv-1)*65+90;
+ let s=`<svg width="${W}" height="${H}">`;let x=60,y=40,cur=n;
+ const node=(x,y,t,pr)=>`<circle cx="${x}" cy="${y}" r="${String(t).length*6+12}" fill="${pr?'#dff3e6':'#fff'}" stroke="${pr?'#1f9d55':'#2f5bd3'}" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="${pr?700:400}">${t}</text>`;
+ let edges='',nodes='';
+ for(let i=0;i<f.length;i++){const p=f[i],last=i===f.length-1;
+  if(last){nodes+=node(x,y,cur,true);break}
+  const nx=cur/p,lx=x-30,rx=x+70,ny=y+65;edges+=`<line x1="${x}" y1="${y}" x2="${lx}" y2="${ny}" stroke="#999"/><line x1="${x}" y1="${y}" x2="${rx}" y2="${ny}" stroke="#999"/>`;
+  nodes+=node(x,y,cur,false)+node(lx,ny,p,true);cur=nx;x=rx;y=ny}
+ $('#ftree').innerHTML=s+edges+nodes+'</svg>';
+ $('#fres').innerHTML=f.length===1?`<span class="ok">${n} is prime.</span>`:`${n} = ${powStr(f)} <span class="small">(distinct prime factors: ${[...new Set(f)].join(', ')})</span>`}
+$('#fn').oninput=e=>tree(+e.target.value);$('#frand').onclick=()=>{const v=rnd(30,2000);$('#fn').value=v;tree(v)};tree(120);
+$('#pincheck').onclick=()=>{const rows=['2463','3475','3864','5467','6216'].map((s,i)=>{const d=s.split('').map(Number);
+ const r1=isPrime(d[0]),r2=gcd(d[1],d[2])===2,r3=d[3]>0&&20%d[3]===0;const m=b=>b?'<span class="ok">✔</span>':'<span class="bad">✘</span>';
+ return `<tr><td>(${'ABCDE'[i]}) ${s}</td><td>${d[0]} ${m(r1)}</td><td>GCF(${d[1]},${d[2]}) = ${gcd(d[1],d[2])} ${m(r2)}</td><td>${d[3]} ${m(r3)}</td><td>${r1&&r2&&r3?'<b class="ok">possible</b>':''}</td></tr>`}).join('');
+ $('#pinout').innerHTML=`<table class="t"><tr><th>PIN</th><th>1st digit prime?</th><th>middle GCF = 2?</th><th>last divides 20?</th><th></th></tr>${rows}</table>`};
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"10_practice.html")location.href="10_practice.html";
+if(e.key==='ArrowLeft'&&"08_how_many_primes.html")location.href="08_how_many_primes.html";});
+</script></body></html>

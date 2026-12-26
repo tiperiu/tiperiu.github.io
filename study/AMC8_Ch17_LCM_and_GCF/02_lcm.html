@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LCM — LCM & GCF</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">LCM & GCF<small>AMC 8 · Chapter 17</small></span><span class="sp"></span>
+<a href="01_gcf.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_gcf.html">1. Greatest Common Factor (GCF)</option><option value="02_lcm.html" selected>2. Least Common Multiple (LCM)</option><option value="03_prime_factorization.html">3. Prime factorization method</option><option value="04_euclid.html">4. Euclidean algorithm</option><option value="05_gcf_times_lcm.html">5. GCF × LCM = a × b</option><option value="06_lcm_or_gcf.html">6. LCM or GCF? Word problems</option><option value="07_cycles_gears.html">7. Cycles, gears and tracks</option><option value="08_practice.html">8. Practice generator</option></select>
+<a href="03_prime_factorization.html" class="" title="Next (→)">Next →</a>
+<span class="pg">2 / 8</span></header><main><h1><span class="num">2.</span> Least Common Multiple (LCM)</h1>
+<p class="lead">The LCM of a group of numbers is the <b>smallest</b> positive number that is a multiple of every one of them.</p>
+<div class="card play"><h3>Multiples lined up</h3>
+<p>Each row lists the multiples of one number. Numbers that appear in <b>every</b> row are common multiples, and the first one is the LCM.</p>
+<div class="row">numbers: <input type="number" id="m1" value="6" min="1" max="60"> <input type="number" id="m2" value="4" min="1" max="60"> <input type="number" id="m3" value="" placeholder="(optional)" min="1" max="60"></div>
+<div id="mout" style="margin-top:10px;overflow-x:auto"></div></div>
+<div class="card play"><h3>Days off calendar (Example 2)</h3>
+<p>Alex is off every 6th day and Betty every 4th day. They are both off this Wednesday (day 0).</p>
+<div id="cal" style="overflow-x:auto"></div></div>
+<div class="card ex"><h3>Example 2</h3><div class="q">Both Alex Chan and Betty Chan work at a fast-food restaurant. Alex has every sixth day off and Betty has every fourth day off. If they are both off on Wednesday of this week, what will be the day of the week that they are next off together?</div>
+<div class="opts" data-answer="A"><button data-k="A">(A) Monday</button><button data-k="B">(B) Tuesday</button><button data-k="C">(C) Wednesday</button><button data-k="D">(D) Thursday</button><button data-k="E">(E) Friday</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Alex is off on days 6, 12, 18, 24, … and Betty on days 4, 8, 12, 16, …</div><div class="step">The first common day is the LCM: [6, 4] = 12.</div><div class="step">12 days after Wednesday: 12 = 7 + 5, and 5 days after Wednesday is <b>Monday</b>.</div></div></div><div class="card ex"><h3>Example 13</h3><div class="q">If k is divisible by 3, 4, and 15, which of the following is also divisible by these numbers?</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 12</button><button data-k="B">(B) 15</button><button data-k="C">(C) 65</button><button data-k="D">(D) 120</button><button data-k="E">(E) 245</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">k is a common multiple of 3, 4 and 15, so it is a multiple of their LCM.</div><div class="step">[3, 4, 15] = 60. The multiples of 60 are 60, <b>120</b>, 180, …</div><div class="step">Only 120 is in the list.</div></div></div><div class="card ex"><h3>Example 14</h3><div class="q">What is the largest three-digit number divisible by 3, 4 and 5?</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 660</button><button data-k="B">(B) 760</button><button data-k="C">(C) 860</button><button data-k="D">(D) 960</button><button data-k="E">(E) 916</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">The number must be a multiple of [3, 4, 5] = 60.</div><div class="step">60 × 16 = 960 and 60 × 17 = 1020 has four digits.</div><div class="step">The answer is <b>960</b>.</div></div></div><div class="foot"><a href="01_gcf.html" class="">← Greatest Common Factor (GCF)</a><a href="03_prime_factorization.html" class="">Prime factorization method →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function fact(n){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r}
+function P(n,r){let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function C(n,r){if(r<0||r>n)return 0n;return P(n,r)/fact(r)}
+function fmt(x){return BigInt(x).toLocaleString('en-US')}
+function perms(arr){if(arr.length<=1)return [arr];const out=[];arr.forEach((x,i)=>perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
+function dsum(s){return [...String(s)].reduce((a,c)=>a+(+c||0),0)}
+function bigmod(s,m){let r=0;for(const c of String(s))r=(r*10+(+c))%m;return r}
+function clean(s){return String(s).replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'')}
+function lcm(a,b){return a/gcd(a,b)*b}
+function expMap(n){const m={};factorize(n).forEach(p=>m[p]=(m[p]||0)+1);return m}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.numq').forEach(q=>{const inp=q.querySelector('input'),b=q.querySelector('button'),fb=q.nextElementSibling;
+    const go=()=>{if(inp.value.trim()==='')return;if(Number(inp.value.replace(/,/g,''))===Number(q.dataset.answer)){fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';inp.disabled=true;b.disabled=true}
+      else fb.innerHTML='<span class="bad">✘ Not quite. Try again.</span>'};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+function mdraw(){const ns=['#m1','#m2','#m3'].map(x=>+$(x).value|0).filter(x=>x>0);if(ns.length<2){$('#mout').innerHTML='Enter at least two numbers.';return}
+ const L=ns.reduce(lcm),max=Math.min(Math.max(L*2,Math.max(...ns)*6),Math.max(...ns)*24);
+ let h='';ns.forEach(n=>{h+=`<div style="margin:4px 0;white-space:nowrap"><b style="display:inline-block;width:70px">${n}:</b>`;for(let k=n;k<=max;k+=n){const all=ns.every(m=>k%m===0);h+=chip(k,all?(k===L?'g':'p'):'')}h+='</div>'});
+ $('#mout').innerHTML=h+`<div class="verdict p">LCM = ${L}${ns.length===2?` &nbsp; <span class="small">(GCF = ${gcd(ns[0],ns[1])})</span>`:''}</div>`}
+['#m1','#m2','#m3'].forEach(x=>$(x).oninput=mdraw);mdraw();
+(function(){const D=['Wed','Thu','Fri','Sat','Sun','Mon','Tue'];let h='<table class="t"><tr><th>day</th>';for(let d=0;d<=14;d++)h+=`<th>${d}<br><span class="small">${D[d%7]}</span></th>`;h+='</tr>';
+ [['Alex',6,'#2f5bd3'],['Betty',4,'#d99a00']].forEach(([n,k,c])=>{h+=`<tr><th>${n}</th>`;for(let d=0;d<=14;d++)h+=`<td>${d%k===0?`<span style="display:inline-block;width:20px;height:20px;border-radius:50%;background:${c}"></span>`:''}</td>`;h+='</tr>'});
+ h+='<tr><th>both</th>';for(let d=0;d<=14;d++)h+=`<td>${d%12===0?'<b class="ok">★</b>':''}</td>`;$('#cal').innerHTML=h+'</tr></table><div class="small">Day 12 is a Monday.</div>'})();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"03_prime_factorization.html")location.href="03_prime_factorization.html";
+if(e.key==='ArrowLeft'&&"01_gcf.html")location.href="01_gcf.html";});
+</script></body></html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How many primes? — Prime Numbers</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Prime Numbers<small>AMC 8 · Chapter 15</small></span><span class="sp"></span>
+<a href="07_property2_the_number_2.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_what_is_a_prime.html">1. What is a prime?</option><option value="02_sieve_25_primes.html">2. The 25 primes up to 100</option><option value="03_infinitely_many_primes.html">3. Infinitely many primes</option><option value="04_square_root_rule.html">4. The square root rule</option><option value="05_twin_primes.html">5. Twin primes</option><option value="06_property1_p_times_1.html">6. Property 1: p = p × 1</option><option value="07_property2_the_number_2.html">7. Property 2: odd sum → 2</option><option value="08_how_many_primes.html" selected>8. How many primes?</option><option value="09_prime_factorization.html">9. Prime factorization</option><option value="10_practice.html">10. Practice generator</option></select>
+<a href="09_prime_factorization.html" class="" title="Next (→)">Next →</a>
+<span class="pg">8 / 10</span></header><main><h1><span class="num">8.</span> How many primes? Factor it and use Property 1</h1>
+<p class="lead">For questions like "for how many n is this expression prime?", factor the expression first.
+A product can only be prime if one of its factors is 1.</p>
+<div class="card play"><h3>Watch n² − 3n + 2 = (n − 1)(n − 2)</h3>
+<p>Each value is shown as a rectangle of dots, (n − 1) by (n − 2). It's only prime when one side of the rectangle is exactly 1 and the other side is prime.</p>
+<div class="row">n = <input type="range" id="pn" min="1" max="12" value="3"><b id="pnv">3</b></div><div id="pnout" style="margin-top:8px"></div>
+<table class="t" id="ptab"></table></div>
+<div class="card ex"><h3>Example 11</h3><div class="q">For how many positive integers <i>n</i> is <i>n</i>² − 3<i>n</i> + 2 a prime number?</div>
+<div class="opts" data-answer="B"><button data-k="A">(A) none</button><button data-k="B">(B) one</button><button data-k="C">(C) two</button><button data-k="D">(D) more than two, but finitely many</button><button data-k="E">(E) infinitely many</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Factor: <i>n</i>² − 3<i>n</i> + 2 = (<i>n</i> − 1)(<i>n</i> − 2).</div><div class="step">For the product to be prime, one factor must be ±1.</div><div class="step"><i>n</i> − 1 = 1 → <i>n</i> = 2 → value 0 (not prime). <i>n</i> − 1 = −1 → <i>n</i> = 0 (not positive).</div><div class="step"><i>n</i> − 2 = 1 → <i>n</i> = 3 → value 2 (prime!). <i>n</i> − 2 = −1 → <i>n</i> = 1 → value 0 (not prime).</div><div class="step">So the expression is prime only when <i>n</i> = 3: <b>one</b> value.</div></div></div><div class="card play"><h3>Search machine for Example 12</h3>
+<p>Let the computer check every pair A &gt; B up to 200 where A, B, A − B and A + B are all prime.</p>
+<button class="pri" id="s12">Search</button><div id="o12" class="mono" style="margin-top:8px"></div></div><div class="card ex"><h3>Example 12</h3><div class="q">The positive integers A, B, A − B and A + B are all prime numbers. The sum of these four primes is</div>
+<div class="opts" data-answer="E"><button data-k="A">(A) even</button><button data-k="B">(B) divisible by 3</button><button data-k="C">(C) divisible by 5</button><button data-k="D">(D) divisible by 7</button><button data-k="E">(E) prime</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">A − B and A + B differ by 2B, which is even. So they are both odd or both even.</div><div class="step">They are both prime and can't both be 2, so both are odd. That means one of A, B is odd and the other is even.</div><div class="step">A lies between A − B and A + B, so A &gt; 2. A must be the odd one, and B = 2, the only even prime.</div><div class="step">So A − 2, A, A + 2 are three primes in a row that are each 2 apart. The only such triple is 3, 5, 7 (one of any three such numbers is divisible by 3).</div><div class="step">The four primes are 2, 3, 5, 7, and their sum is 17, which is <b>prime</b>.</div></div></div><div class="card play"><h3>Search machine for Example 13</h3>
+<p>Check every triple of primes up to 100 where the product equals 5 × the sum.</p>
+<button class="pri" id="s13">Search</button><div id="o13" class="mono" style="margin-top:8px"></div></div><div class="card ex"><h3>Example 13</h3><div class="q">The product of three prime numbers is five times the sum of these prime numbers, and it is also divisible by 5. Find the remainder when the sum of these prime numbers is divided by 11.</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 9</button><button data-k="B">(B) 7</button><button data-k="C">(C) 6</button><button data-k="D">(D) 3</button><button data-k="E">(E) 1</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">The product is divisible by 5, so one of the primes is 5. Call the others <i>p</i> and <i>q</i>.</div><div class="step">5<i>pq</i> = 5(<i>p</i> + <i>q</i> + 5), so <i>pq</i> − <i>p</i> − <i>q</i> + 1 = 6, which factors as (<i>p</i> − 1)(<i>q</i> − 1) = 6.</div><div class="step">6 = 2 × 3 or 1 × 6. With <i>p</i> − 1 = 2 and <i>q</i> − 1 = 3 we'd get <i>q</i> = 4, which isn't prime.</div><div class="step">With <i>p</i> − 1 = 1 and <i>q</i> − 1 = 6: <i>p</i> = 2, <i>q</i> = 7. The primes are 2, 5, 7 (check: 2·5·7 = 70 = 5 × 14).</div><div class="step">The sum is 14, and 14 = 11 + 3, so the remainder is <b>3</b>.</div></div></div><div class="foot"><a href="07_property2_the_number_2.html" class="">← Property 2: odd sum → 2</a><a href="09_prime_factorization.html" class="">Prime factorization →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+function pnd(n){$('#pnv').textContent=n;const a=n-1,b=n-2,v=a*b;let s='';
+ if(a>0&&b>0){const cs=a*b>60?9:14;s=`<svg width="${b*cs+4}" height="${a*cs+4}">`;for(let i=0;i<a;i++)for(let j=0;j<b;j++)s+=`<circle cx="${j*cs+cs/2+2}" cy="${i*cs+cs/2+2}" r="${cs*.35}" fill="${isPrime(v)?'#1f9d55':'#c0392b'}"/>`;s+='</svg>'}
+ $('#pnout').innerHTML=`<div class="mono" style="font-size:19px">${n}² − 3·${n} + 2 = (${a})(${b}) = <b>${v}</b> → ${isPrime(v)?'<span class="ok">PRIME</span>':'<span class="bad">not prime</span>'}</div>${s}`}
+$('#pn').oninput=e=>pnd(+e.target.value);pnd(3);
+$('#ptab').innerHTML='<tr><th>n</th>'+[...Array(12)].map((_,i)=>`<td>${i+1}</td>`).join('')+'</tr><tr><th>value</th>'+[...Array(12)].map((_,i)=>{const n=i+1,v=(n-1)*(n-2);return `<td class="${isPrime(v)?'ok':''}">${v}</td>`}).join('')+'</tr>';
+$('#s12').onclick=()=>{let found=[],checked=0;for(let A=2;A<=200;A++)for(let B=1;B<A;B++){checked++;if(isPrime(A)&&isPrime(B)&&isPrime(A-B)&&isPrime(A+B))found.push([A,B])}
+ if(found.length){const [A,B]=found[0];$('#o12').innerHTML=`Checked ${checked.toLocaleString()} pairs. Found only: `+chip(`A = ${A}, B = ${B}`,'g')+` → the four primes are ${A-B}, ${B}, ${A}, ${A+B}, with sum <b>${(A-B)+B+A+(A+B)}</b> (prime).`}};
+$('#s13').onclick=()=>{const P=primesUpTo(100);let f=[],c=0;for(let i=0;i<P.length;i++)for(let j=i;j<P.length;j++)for(let k=j;k<P.length;k++){c++;const a=P[i],b=P[j],d=P[k];if(a*b*d===5*(a+b+d))f.push([a,b,d])}
+ $('#o13').innerHTML=`Checked ${c.toLocaleString()} triples. Found: `+f.map(t=>chip(t.join(', ')+` → product ${t[0]*t[1]*t[2]}, sum ${t[0]+t[1]+t[2]}`,'g')).join('')};
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"09_prime_factorization.html")location.href="09_prime_factorization.html";
+if(e.key==='ArrowLeft'&&"07_property2_the_number_2.html")location.href="07_property2_the_number_2.html";});
+</script></body></html>

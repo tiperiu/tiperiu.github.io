@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice generator — Solving Equations</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Solving Equations<small>AMC 8 · Chapter 18</small></span><span class="sp"></span>
+<a href="08_nonlinear_systems.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_equations_balance.html">1. Equations and solutions</option><option value="02_linear_equations.html">2. Solving linear equations</option><option value="03_word_problems.html">3. Word problems</option><option value="04_literal_equations.html">4. Literal equations</option><option value="05_quadratic_equations.html">5. Quadratic equations</option><option value="06_linear_systems.html">6. Systems of linear equations</option><option value="07_adding_equations.html">7. The 'add them all' trick</option><option value="08_nonlinear_systems.html">8. Sum and product systems</option><option value="09_practice.html" selected>9. Practice generator</option></select>
+<a href="#" class="dis" title="Next (→)">Next →</a>
+<span class="pg">9 / 9</span></header><main><h1><span class="num">9.</span> Practice generator</h1>
+<p class="lead">New equations every time, each with a worked explanation. All answers are whole numbers.</p>
+<div class="card"><div class="row"><b>Topics:</b>
+<label><input type="checkbox" class="tp" value="lin" checked> Linear</label>
+<label><input type="checkbox" class="tp" value="both" checked> x on both sides</label>
+<label><input type="checkbox" class="tp" value="frac" checked> With fractions</label>
+<label><input type="checkbox" class="tp" value="sys" checked> Systems</label>
+<label><input type="checkbox" class="tp" value="sp" checked> Sum &amp; product</label>
+<label><input type="checkbox" class="tp" value="quad" checked> Quadratics</label></div></div>
+<div class="card play"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Question <span id="qn">1</span></h3><span>Score: <b id="sc">0</b> / <b id="tot">0</b></span></div>
+<div id="qq" style="font-size:21px;margin:12px 0"></div><div id="qa" class="row"></div><div id="qf" style="margin-top:10px"></div>
+<div class="row" style="margin-top:10px"><button class="pri" id="qnext">Next question →</button></div>
+<p class="small">For step-by-step practice on one-variable equations, try the <a href="../games/Equation_Solver/Equation_Solver.html">Balance the Equation</a> game.</p></div><div class="foot"><a href="08_nonlinear_systems.html" class="">← Sum and product systems</a><a href="#" class="dis"> →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function fact(n){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r}
+function P(n,r){let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function C(n,r){if(r<0||r>n)return 0n;return P(n,r)/fact(r)}
+function fmt(x){return BigInt(x).toLocaleString('en-US')}
+function perms(arr){if(arr.length<=1)return [arr];const out=[];arr.forEach((x,i)=>perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
+function dsum(s){return [...String(s)].reduce((a,c)=>a+(+c||0),0)}
+function bigmod(s,m){let r=0;for(const c of String(s))r=(r*10+(+c))%m;return r}
+function clean(s){return String(s).replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'')}
+function lcm(a,b){return a/gcd(a,b)*b}
+function expMap(n){const m={};factorize(n).forEach(p=>m[p]=(m[p]||0)+1);return m}
+function Fr(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(Math.abs(n),Math.abs(d))||1;return {n:n/g,d:d/g}}
+function fH(f){if(f.d===1)return String(f.n).replace('-','−');return `${f.n<0?'−':''}<span class="frac"><span>${Math.abs(f.n)}</span><span>${f.d}</span></span>`}
+function sgn(v,first){if(first)return String(v).replace('-','−');return v<0?` − ${-v}`:` + ${v}`}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.numq').forEach(q=>{const inp=q.querySelector('input'),b=q.querySelector('button'),fb=q.nextElementSibling;
+    const go=()=>{if(inp.value.trim()==='')return;if(Number(inp.value.replace(/,/g,''))===Number(q.dataset.answer)){fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';inp.disabled=true;b.disabled=true}
+      else fb.innerHTML='<span class="bad">✘ Not quite. Try again.</span>'};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+let score=0,total=0,qnum=0,cur=null,answered=false;const pick=a=>a[rnd(0,a.length-1)];const nz=(a,b)=>{let v;do{v=rnd(a,b)}while(v===0);return v};
+function term(c,v,first){if(c===0)return '';const a=Math.abs(c),s=c<0?(first?'−':' − '):(first?'':' + ');return s+(a===1&&v?'':a)+v}
+const gens={
+ lin(){const x=nz(-9,12),a=nz(2,9)*pick([1,1,-1]),b=nz(-20,20),c=a*x+b;return{q:`Solve: <b>${term(a,'x',true)}${term(b,'')} = ${String(c).replace('-','−')}</b>`,ans:x,ex:`${term(a,'x',true)} = ${c} ${b<0?'+ '+(-b):'− '+b} = ${c-b}, so x = ${c-b} ÷ ${a} = ${x}.`}},
+ both(){const x=nz(-8,10);let a,c;do{a=nz(-6,9);c=nz(-6,9)}while(a===c);const b=rnd(-15,15),d=(a-c)*x+b;
+  return{q:`Solve: <b>${term(a,'x',true)}${term(b,'')} = ${term(c,'x',true)}${term(d,'')}</b>`,ans:x,ex:`Move x's left and numbers right: ${a-c}x = ${d-b}, so x = ${x}.`}},
+ frac(){const k=pick([2,3,4,5,6]),x=k*nz(-5,6),b=nz(-9,9),c=x/k+b;return{q:`Solve: <b>x/${k}${term(b,'')} = ${String(c).replace('-','−')}</b>`,ans:x,ex:`x/${k} = ${c} ${b<0?'+ '+(-b):'− '+b} = ${c-b}. Multiply by ${k}: x = ${x}.`}},
+ sys(){const x=rnd(-6,12),y=rnd(-6,12);const t=rnd(0,1);
+  if(t===0)return{q:`x + y = <b>${x+y}</b> and x − y = <b>${x-y}</b>. What is x?`,ans:x,ex:`Add the equations: 2x = ${2*x}, so x = ${x} (and y = ${y}).`};
+  const a=nz(2,4);return{q:`${a}x + y = <b>${a*x+y}</b> and x + y = <b>${x+y}</b>. What is y?`,ans:y,ex:`Subtract: ${a-1}x = ${(a-1)*x}, so x = ${x}. Then y = ${x+y} − ${x} = ${y}.`}},
+ sp(){const x=rnd(1,9),y=rnd(1,9);const t=rnd(0,2);
+  if(t===0)return{q:`x + y = <b>${x+y}</b> and xy = <b>${x*y}</b>. What is x² + y²?`,ans:x*x+y*y,ex:`x² + y² = (x + y)² − 2xy = ${(x+y)**2} − ${2*x*y} = ${x*x+y*y}.`};
+  if(t===1)return{q:`Two numbers add to <b>${x+y}</b> and multiply to <b>${x*y}</b>. What is the larger one?`,ans:Math.max(x,y),ex:`They are the roots of t² − ${x+y}t + ${x*y} = 0 = (t − ${x})(t − ${y}): ${x} and ${y}.`};
+  return{q:`x + y = <b>${x+y}</b> and x − y = <b>${x-y}</b>. What is x² − y²?`,ans:x*x-y*y,ex:`x² − y² = (x + y)(x − y) = ${x+y} × ${x-y} = ${x*x-y*y}.`}},
+ quad(){let r1,r2;do{r1=rnd(-9,9);r2=rnd(-9,9)}while(r1===r2);const b=-(r1+r2),c=r1*r2;const big=Math.random()<.5;
+  return{q:`What is the ${big?'larger':'smaller'} solution of <b>x²${term(b,'x')}${term(c,'')} = 0</b>?`,ans:big?Math.max(r1,r2):Math.min(r1,r2),ex:`Two numbers that add to ${-b} and multiply to ${c}: ${r1} and ${r2}. So x²${term(b,'x')}${term(c,'')} = (x ${r1<0?'+ '+(-r1):'− '+r1})(x ${r2<0?'+ '+(-r2):'− '+r2}).`}}};
+function check(v){if(answered)return;answered=true;total++;const ok=+String(v).replace('−','-')===cur.ans;if(ok)score++;
+ $('#qf').innerHTML=(ok?'<div class="verdict p">✔ Correct!</div>':`<div class="verdict c">✘ The answer is ${cur.ans}.</div>`)+`<div class="note">${cur.ex}</div>`;$('#sc').textContent=score;$('#tot').textContent=total}
+function newQ(){const tp=$$('.tp').filter(c=>c.checked).map(c=>c.value);if(!tp.length){$('#qq').textContent='Pick at least one topic.';return}
+ cur=gens[pick(tp)]();answered=false;qnum++;$('#qn').textContent=qnum;$('#qq').innerHTML=cur.q;$('#qf').innerHTML='';
+ $('#qa').innerHTML='<input type="number" id="qin"><button class="pri" id="qgo">Check</button>';const i=$('#qin');i.focus();$('#qgo').onclick=()=>check(i.value);i.onkeydown=e=>{if(e.key==='Enter')check(i.value)}}
+$('#qnext').onclick=newQ;newQ();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&null)location.href=null;
+if(e.key==='ArrowLeft'&&"08_nonlinear_systems.html")location.href="08_nonlinear_systems.html";});
+</script></body></html>

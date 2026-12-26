@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sum rule & product rule — Counting Techniques</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+</style></head>
+<body><header class="top"><span class="brand">Counting Techniques<small>AMC 8 · Chapter 11</small></span><span class="sp"></span>
+<a href="02_combinations.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_permutations_factorial.html">1. Permutations & factorial</option><option value="02_combinations.html">2. Combinations: order doesn't matter</option><option value="03_sum_and_product_rule.html" selected>3. Sum rule & product rule</option><option value="04_charts.html">4. Counting with charts</option><option value="05_tree_diagrams.html">5. Tree diagrams</option><option value="06_water_pipes.html">6. Water pipes (grid paths)</option><option value="07_restrictions.html">7. Restrictions & the complement</option><option value="08_grouping.html">8. Grouping & repeated letters</option><option value="09_circular.html">9. Circular permutations</option><option value="10_practice.html">10. Practice generator</option></select>
+<a href="04_charts.html" class="" title="Next (→)">Next →</a>
+<span class="pg">3 / 10</span></header><main><h1><span class="num">3.</span> The sum rule and the product rule</h1>
+<p class="lead">The key question to ask: do I make <b>one choice out of several groups</b> (add), or <b>several choices in a row</b> (multiply)?</p>
+<div class="card thm"><b class="t">Sum rule ("OR").</b> If event E<sub>1</sub> can happen in n<sub>1</sub> ways, E<sub>2</sub> in n<sub>2</sub> ways, …, E<sub>k</sub> in n<sub>k</sub> ways,
+and the job is done as soon as <b>any one</b> of them happens, then the total is n<sub>1</sub> + n<sub>2</sub> + … + n<sub>k</sub>.</div>
+<div class="card play"><h3>Pick ONE book</h3><p>Click any book. Paperback or hardcover, it doesn't matter: once you have picked one book, you are done.</p>
+<div id="shelf" class="row" style="gap:4px;align-items:flex-end"></div><div id="shelfmsg" class="note" style="margin-top:8px">5 paperbacks + 3 hardcovers: how many choices?</div></div>
+<div class="card ex"><h3>Example 4</h3><div class="q">In how many ways can one book be selected from a book shelf of 5 paperback books and 3 hardcover books?</div>
+<div class="opts" data-answer="C"><button data-k="A">(A) 5</button><button data-k="B">(B) 3</button><button data-k="C">(C) 8</button><button data-k="D">(D) 11</button><button data-k="E">(E) 19</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">The job is to pick one book. Picking a paperback OR a hardcover finishes the job.</div><div class="step">Sum rule: 5 + 3 = <b>8</b>.</div></div></div>
+<div class="card thm"><b class="t">Product rule ("AND", the Fundamental Counting Principle).</b> If a task has k separate parts, and part 1 can be done in n<sub>1</sub> ways, part 2 in n<sub>2</sub> ways, …,
+then the whole task can be done in n<sub>1</sub> × n<sub>2</sub> × … × n<sub>k</sub> ways.</div>
+<div class="card play"><h3>Outfit builder</h3><p>An outfit needs a shirt AND a skirt AND a pair of shoes.</p>
+<div class="row">shirts <input type="number" id="o1" value="5" min="1" max="6"> skirts <input type="number" id="o2" value="4" min="1" max="6"> shoes <input type="number" id="o3" value="3" min="1" max="5"> <button id="oall">Show all outfits</button></div>
+<div id="oout" style="margin-top:10px"></div></div>
+<div class="card ex"><h3>Example 5</h3><div class="q">How many ways are there to arrange 5 people in a row of 5 seats?</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 5</button><button data-k="B">(B) 10</button><button data-k="C">(C) 12</button><button data-k="D">(D) 120</button><button data-k="E">(E) 720</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Seat 1: 5 choices, seat 2: 4, seat 3: 3, seat 4: 2, seat 5: 1.</div><div class="step">Product rule: 5 × 4 × 3 × 2 × 1 = 5! = <b>120</b>.</div></div></div><div class="card ex"><h3>Example 6</h3><div class="q">A girl has 5 shirts, 4 skirts, and 3 pairs of shoes. How many different outfits can she create?</div>
+<div class="opts" data-answer="B"><button data-k="A">(A) 120</button><button data-k="B">(B) 60</button><button data-k="C">(C) 15</button><button data-k="D">(D) 12</button><button data-k="E">(E) 20</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Assembling an outfit takes three steps. The job isn't done until all three are done.</div><div class="step">5 ways to pick a shirt, 4 ways to pick a skirt, 3 ways to pick shoes.</div><div class="step">Product rule: 5 × 4 × 3 = <b>60</b> outfits.</div></div></div>
+<div class="card play"><h3>Ordered triples with a given product</h3>
+<p>List every way to write N as a product of three positive integers. Order matters: (1, 2, 12) and (2, 12, 1) count as different triples.</p>
+<div class="row">N = <input type="number" id="tn" value="24" min="1" max="500"></div><div id="tout" style="margin-top:8px"></div></div>
+<div class="card ex"><h3>Example 7</h3><div class="q">How many triples of three positive integers (x, y, z) have the product of 24?</div>
+<div class="opts" data-answer="D"><button data-k="A">(A) 20</button><button data-k="B">(B) 24</button><button data-k="C">(C) 27</button><button data-k="D">(D) 30</button><button data-k="E">(E) 21</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">First list the unordered ways: 1·1·24, 1·2·12, 1·3·8, 1·4·6, 2·2·6, 2·3·4.</div><div class="step">Count the orders of each one. All three numbers different: 3! = 6 orders. Two the same: only 3 orders.</div><div class="step">1·1·24 → 3, &nbsp;1·2·12 → 6, &nbsp;1·3·8 → 6, &nbsp;1·4·6 → 6, &nbsp;2·2·6 → 3, &nbsp;2·3·4 → 6.</div><div class="step">3 + 6 + 6 + 6 + 3 + 6 = <b>30</b>.</div></div></div><div class="foot"><a href="02_combinations.html" class="">← Combinations: order doesn't matter</a><a href="04_charts.html" class="">Counting with charts →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function fact(n){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r}
+function P(n,r){let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function C(n,r){if(r<0||r>n)return 0n;return P(n,r)/fact(r)}
+function fmt(x){return BigInt(x).toLocaleString('en-US')}
+function perms(arr){if(arr.length<=1)return [arr];const out=[];arr.forEach((x,i)=>perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.numq').forEach(q=>{const inp=q.querySelector('input'),b=q.querySelector('button'),fb=q.nextElementSibling;
+    const go=()=>{if(inp.value.trim()==='')return;if(Number(inp.value.replace(/,/g,''))===Number(q.dataset.answer)){fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';inp.disabled=true;b.disabled=true}
+      else fb.innerHTML='<span class="bad">✘ Not quite. Try again.</span>'};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+
+(function(){for(let i=0;i<8;i++){const hb=i>=5;const d=document.createElement('div');d.title=hb?'hardcover':'paperback';
+ d.style.cssText=`width:${hb?34:24}px;height:${hb?110:90}px;background:${hb?'#8e2418':'#e8a33b'};border-radius:3px;cursor:pointer;border:2px solid transparent`;
+ d.onclick=()=>{$$('#shelf div').forEach(x=>x.style.borderColor='transparent');d.style.borderColor='#1f2430';
+  $('#shelfmsg').innerHTML=`You picked a <b>${hb?'hardcover':'paperback'}</b>. Done! There are 5 + 3 = <b>8</b> books you could have picked.`};$('#shelf').append(d)}})();
+const SH=['#e74c3c','#3498db','#2ecc71','#f1c40f','#9b59b6','#e67e22'],SK=['#34495e','#16a085','#c0392b','#8e44ad','#2c3e50','#d35400'],SO=['#000','#7f5539','#bbb','#c0392b','#2980b9'];
+const shirt=c=>`<svg width="26" height="24"><path d="M5 3 L10 1 Q13 5 16 1 L21 3 L25 9 L20 11 L20 23 L6 23 L6 11 L1 9 Z" fill="${c}"/></svg>`,
+ skirt=c=>`<svg width="24" height="24"><path d="M7 2 L17 2 L23 22 L1 22 Z" fill="${c}"/></svg>`,
+ shoe=c=>`<svg width="26" height="16"><path d="M2 4 L10 4 L12 8 L23 10 Q25 14 22 15 L2 15 Z" fill="${c}"/></svg>`;
+function odraw(all){const a=+$('#o1').value|0,b=+$('#o2').value|0,c=+$('#o3').value|0;if(a<1||b<1||c<1)return;
+ let h=`<div class="row"><div>${[...Array(a)].map((_,i)=>shirt(SH[i%6])).join('')}</div><b>×</b><div>${[...Array(b)].map((_,i)=>skirt(SK[i%6])).join('')}</div><b>×</b><div>${[...Array(c)].map((_,i)=>shoe(SO[i%5])).join('')}</div>
+ <span style="font-size:22px">= ${a} × ${b} × ${c} = <b>${a*b*c}</b> outfits</span></div>`;
+ if(all){h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">';for(let i=0;i<a;i++)for(let j=0;j<b;j++)for(let k=0;k<c;k++)h+=`<div style="border:1px solid #ddd;border-radius:8px;padding:3px;display:flex;flex-direction:column;align-items:center;background:#fff">${shirt(SH[i%6])}${skirt(SK[j%6])}${shoe(SO[k%5])}</div>`;h+='</div>'}
+ $('#oout').innerHTML=h}
+['#o1','#o2','#o3'].forEach(s=>$(s).oninput=()=>odraw(false));$('#oall').onclick=()=>odraw(true);odraw(false);
+function tdraw(){const N=+$('#tn').value|0;if(N<1||N>500)return;const groups={};let total=0;
+ for(let x=1;x<=N;x++)if(N%x===0)for(let y=1;y<=N/x;y++)if((N/x)%y===0){const z=N/x/y;total++;const k=[x,y,z].sort((a,b)=>a-b).join('·');(groups[k]=groups[k]||[]).push(`(${x},${y},${z})`)}
+ $('#tout').innerHTML=`<table class="t"><tr><th>unordered</th><th>orders</th><th>ordered triples</th></tr>`+Object.entries(groups).map(([k,v])=>`<tr><td><b>${k}</b></td><td>${v.length}</td><td style="text-align:left">${v.map(t=>chip(t)).join('')}</td></tr>`).join('')+`</table><div class="verdict p">Total: ${Object.values(groups).map(v=>v.length).join(' + ')} = ${total}</div>`}
+$('#tn').oninput=tdraw;tdraw();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"04_charts.html")location.href="04_charts.html";
+if(e.key==='ArrowLeft'&&"02_combinations.html")location.href="02_combinations.html";});
+</script></body></html>
