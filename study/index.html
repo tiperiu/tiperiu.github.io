@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explain things</title>
+<meta name="description" content="Alexis's interactive math pages: big ideas, AMC 8 chapters and games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/*
+The front page of the explain_things folder.
+IDEA: the same Seyès notebook as the π, convergence and calculus pages; every app is an index card
+with a small pen drawing of its topic. Games keep their own coloured key style.
+To add an app, add one entry to IDEAS, CHAPTERS or GAMES in the script at the bottom.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1c2331);--card:light-dark(#ffffff,#232c3d);
+--fine:light-dark(#f0eef9,rgba(255,255,255,.028));--strong:light-dark(#dedaf2,rgba(255,255,255,.07));
+--edge:light-dark(#d4cfee,rgba(255,255,255,.12));
+--margin:light-dark(#e03a3a,#ff7b7b);--ink:light-dark(#1d3594,#dfe4ff);--text:light-dark(#1b1d29,#e4e6ee);
+--pencil:light-dark(#5b6074,#a8aec2);--red:light-dark(#d23030,#ff8f86);
+--hi:light-dark(#ffe760,rgba(255,215,80,.38));--fill:light-dark(rgba(29,53,148,.07),rgba(223,228,255,.07))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--text);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;background-color:var(--bg);
+background-image:linear-gradient(90deg,transparent 0 calc(max(3vw,16px) - 18px),var(--margin) calc(max(3vw,16px) - 18px) calc(max(3vw,16px) - 16px),transparent calc(max(3vw,16px) - 16px)),
+linear-gradient(var(--strong) 1px,transparent 1px),linear-gradient(90deg,var(--strong) 1px,transparent 1px),linear-gradient(var(--fine) 1px,transparent 1px);
+background-size:100% 100%,100% 32px,32px 100%,100% 8px}
+.page{max-width:1240px;margin:0 auto;padding:clamp(20px,3.4vw,44px) max(3vw,16px) 56px}
+a{color:var(--ink)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--margin);outline-offset:3px;border-radius:6px}
+
+/* header */
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 32px;margin-bottom:30px}
+h1{font:700 clamp(46px,7vw,82px)/.95 Kalam,cursive;color:var(--ink);margin:0}
+h1 svg{display:block;width:min(100%,360px);height:16px;margin-top:2px;color:var(--margin)}
+.lede{max-width:46ch;margin:10px 0 0;font-size:18px}
+.lede b{background:var(--hi);padding:0 3px;border-radius:2px;font-weight:700}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{font:700 19px/1 Kalam,cursive;text-decoration:none;padding:10px 14px 8px;border:2px solid var(--ink);border-radius:10px;background:var(--card)}
+nav a:hover{background:var(--fill)}
+
+/* sections */
+section{margin-top:44px;scroll-margin-top:16px}
+h2{font:700 clamp(30px,3.6vw,40px)/1.05 Kalam,cursive;color:var(--ink);margin:0}
+.intro{margin:4px 0 18px;color:var(--pencil);max-width:70ch}
+
+/* index cards */
+.cards{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.cards.ideas{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:6px;box-shadow:4px 4px 0 var(--strong);display:flex;flex-direction:column}
+.face{display:block;text-decoration:none;color:inherit;padding:14px 18px 0;border-radius:6px 6px 0 0}
+.face:hover{background:var(--fill)}
+.face:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.pic{display:block;width:100%;height:96px;color:var(--ink);overflow:visible}
+.ideas .pic{height:140px}
+.pic text{font-family:Kalam,cursive;font-weight:700;fill:var(--ink)}
+.pic .r{stroke:var(--red)}.pic .rf{fill:var(--red)}.pic .hl{fill:var(--hi);stroke:none}.pic .pen{stroke:var(--pencil)}
+.ch{display:block;font:700 16px/1 Kalam,cursive;color:var(--margin);margin-top:10px}
+h3{font:700 25px/1.12 Kalam,cursive;color:var(--ink);margin:6px 0 0;padding-bottom:9px;border-bottom:2px solid var(--margin)}
+.ideas h3{font-size:30px}
+.body{padding:10px 18px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.body p{margin:0}
+.desc{flex:1}
+details{border-top:1px dashed var(--edge);padding-top:8px}
+summary{cursor:pointer;font-weight:700;color:var(--ink);list-style-position:outside;margin-left:18px;padding:3px 0}
+summary:hover{text-decoration:underline}
+details ol{margin:6px 0 2px;padding-left:28px;font-size:15.5px;line-height:1.45}
+details li{padding:2px 0}
+details li::marker{color:var(--pencil);font-size:14px}
+.play{font-size:15px;color:var(--pencil);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.play a{font-weight:700;text-decoration:none;color:#fff;padding:4px 10px 5px;border-radius:999px;background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:0 2px 0 var(--c3)}
+.play a.dk{color:#1f2430}
+.play a:hover{filter:brightness(1.07)}
+
+/* games */
+.groups{display:flex;flex-wrap:wrap;gap:22px 30px}
+.group{flex:0 1 auto;max-width:100%}
+.group h4{font:700 20px/1.1 Kalam,cursive;color:var(--pencil);margin:0 0 8px}
+.tiles{display:flex;flex-wrap:wrap;gap:12px}
+.tile{position:relative;width:190px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:#fff;
+border-radius:16px;padding:11px 12px 11px;background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:0 5px 0 var(--c3);overflow:hidden;margin-bottom:5px}
+.tile:hover{filter:brightness(1.06)}
+.tile:active{transform:translateY(4px);box-shadow:0 1px 0 var(--c3)}
+.tile:focus-visible{outline:3px solid var(--margin);outline-offset:3px}
+.tile::after{content:"";position:absolute;right:-26px;top:-26px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.12)}
+.tile .ic{font-size:26px;font-weight:900;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.tile .ic.big{font-size:32px}
+.tile b{display:block;font-size:17px;line-height:1.15;margin-top:10px}
+.tile span.d{display:block;font-size:13px;line-height:1.3;opacity:.92;margin-top:3px}
+.tile.dk{color:#1f2430}
+.tile.fr{width:250px}
+
+footer{margin-top:52px;color:var(--pencil);font-size:15px}
+@media (max-width:560px){
+ .tile{width:calc(50vw - max(3vw,16px) - 8px)}
+ .tile.fr{width:100%}
+ .pic{height:84px}.ideas .pic{height:120px}
+}
+@media (prefers-reduced-motion:reduce){.tile:active{transform:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+ <div>
+  <h1>Explain things
+   <svg viewBox="0 0 360 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 60 3, 110 14, 170 8 S 290 3, 357 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+  </h1>
+  <p class="lede" id="lede">Interactive math pages for Alexis. Every card opens a page you can drag, click and play with.</p>
+ </div>
+ <nav aria-label="Sections"><a href="#ideas">Big ideas</a><a href="#amc8">AMC 8 chapters</a><a href="#games">Games</a></nav>
+</header>
+
+<section id="ideas" aria-labelledby="h-ideas">
+ <h2 id="h-ideas">Big ideas</h2>
+ <p class="intro">One big question per page, explored from the first idea to the modern answer.</p>
+ <div class="cards ideas" id="ideaCards"></div>
+</section>
+
+<section id="amc8" aria-labelledby="h-amc8">
+ <h2 id="h-amc8">AMC 8 chapters</h2>
+ <p class="intro">Study pages for the AMC 8 contest, one folder per chapter. Each chapter ends with a practice generator that makes new problems.</p>
+ <div class="cards" id="chapterCards"></div>
+</section>
+
+<section id="games" aria-labelledby="h-games">
+ <h2 id="h-games">Games</h2>
+ <p class="intro">Quick games to practise the same skills against the clock. They work on a phone too.</p>
+ <div class="groups" id="gameGroups"></div>
+</section>
+
+<footer>Everything here opens straight from the explain_things folder.</footer>
+</div>
+
+<script>
+/* ---------- the apps ---------- */
+const IDEAS=[
+ {href:'pi_digits.html',pic:'pi',title:'Finding the digits of π',
+  desc:'Why π is how far a wheel of diameter 1 rolls in one turn, and how people found its digits: Archimedes’ polygons, a sum that never ends, Machin’s shortcut, darts, and the super-formulas behind today’s records. It ends by computing thousands of digits right in your browser.',
+  inside:'6 parts',pages:[['squeeze','Squeeze the circle between two shapes'],['sum','A sum that never ends'],['machin','Machin’s shortcut: 45° from tiny angles'],['darts','The dart game'],['today','Super-formulas and giant computers'],['yourturn','Your turn: compute π on this computer']]},
+ {href:'convergence.html',pic:'conv',title:'Do the points settle down?',
+  desc:'Sequences and infinite sums, plotted point by point. Guess the limit, pick a radius ε, and see whether every point after some n₀ lands inside, or exactly why the guess fails. Most examples converge; a few run away or keep jumping.'},
+ {href:'calculus/calculus.html',pic:'calc',title:'Calculus, step by step',
+  desc:'From “what is a function?” to tangents, Newton’s method for finding zeros, the second derivative and how smooth a curve is. It ends with cars, Newton’s laws and a first differential equation.',
+  inside:'11 pages',pages:[['function','What is a function?'],['path','One in, two out'],['surface','Two in, three out'],['exactly-one','Exactly one output'],['continuity','No jumps'],['tangent','Tangents'],['idea','Finding zero'],['newton','Newton’s method'],['second','Second derivative'],['smooth','How smooth?'],['motion','Motion: why Newton needed calculus']],
+  games:['Curve_Rider']}
+];
+
+const CHAPTERS=[
+ {dir:'AMC8_Ch10_Sets_and_Venn_Diagrams',n:10,pic:'venn',title:'Sets and Venn diagrams',
+  desc:'Union and intersection, counting with two and three overlapping sets, how many subsets a set has, and “at least / at most” problems.',
+  pages:['01_sets_union_intersection|Sets, intersection and union','02_two_set_formula|Counting with two sets','03_three_set_formula|Counting with three sets','04_subsets|How many subsets?','05_counting_multiples|Counting multiples','06_at_least_at_most|At least and at most','07_transforming_a_set|Transforming a set','08_practice|Practice generator']},
+ {dir:'AMC8_Ch11_Counting_Techniques',n:11,pic:'tree',title:'Counting techniques',
+  desc:'Factorials, permutations and combinations, the sum and product rules, charts and tree diagrams, grid paths, restrictions, repeated letters and seating around a table.',
+  pages:['01_permutations_factorial|Permutations & factorial','02_combinations|Combinations: order doesn’t matter','03_sum_and_product_rule|Sum rule & product rule','04_charts|Counting with charts','05_tree_diagrams|Tree diagrams','06_water_pipes|Water pipes (grid paths)','07_restrictions|Restrictions & the complement','08_grouping|Grouping & repeated letters','09_circular|Circular permutations','10_practice|Practice generator'],
+  games:['Groups_and_Rows']},
+ {dir:'AMC8_Ch12_Divisibility',n:12,pic:'div',title:'Divisibility',
+  desc:'Quick tests for 2, 4, 8, 5, 25, 3, 9, 11, 7 and 13, combining them for 6, 12, 18 and 36, and a solver for missing-digit puzzles.',
+  pages:['01_what_divisible_means|What “divisible” means','02_last_digits_rules|Last-digit rules: 2, 4, 8, 16 and 5, 25, 125, 625','03_digit_sum_3_9|Digit-sum rules: 3 and 9','04_rule_for_11|The rule for 11','05_rules_7_13|Rules for 7 and 13','06_combined_rules|Combined rules: 6, 12, 18, 36 …','07_missing_digit_solver|Missing-digit solver','08_divisibility_in_disguise|Divisibility in disguise','09_practice|Practice generator'],
+  games:['Divisible_Game']},
+ {dir:'AMC8_Ch14_Factors',n:14,pic:'ftree',title:'Factors',
+  desc:'Prime factorization, and counting divisors without listing them: even and odd divisors, divisors that are multiples of m, square and cube divisors.',
+  pages:['01_factors_and_primes|Factors and prime factorization','02_number_of_divisors|How many divisors?','03_even_and_odd_divisors|Even and odd divisors','04_divisors_multiple_of_m|Divisors that are multiples of m','05_square_and_cube_divisors|Square and cube divisors','06_more_examples|More examples','07_practice|Practice generator'],
+  games:['Prime_Factor_Race','Hexa_Factors']},
+ {dir:'AMC8_Ch15_Prime_Numbers',n:15,pic:'sieve',title:'Prime numbers',
+  desc:'What a prime is, the 25 primes up to 100, why there are infinitely many, the square-root test, twin primes and two handy properties for contest problems.',
+  pages:['01_what_is_a_prime|What is a prime?','02_sieve_25_primes|The 25 primes up to 100','03_infinitely_many_primes|Infinitely many primes','04_square_root_rule|The square root rule','05_twin_primes|Twin primes','06_property1_p_times_1|Property 1: p = p × 1','07_property2_the_number_2|Property 2: odd sum → 2','08_how_many_primes|How many primes?','09_prime_factorization|Prime factorization','10_practice|Practice generator'],
+  games:['Prime_Factor_Race']},
+ {dir:'AMC8_Ch17_LCM_and_GCF',n:17,pic:'gears',title:'LCM and GCF',
+  desc:'Greatest common factor and least common multiple, by prime factors and by Euclid’s algorithm, why GCF × LCM = a × b, and puzzles with gears, cycles and race tracks.',
+  pages:['01_gcf|Greatest Common Factor (GCF)','02_lcm|Least Common Multiple (LCM)','03_prime_factorization|Prime factorization method','04_euclid|Euclidean algorithm','05_gcf_times_lcm|GCF × LCM = a × b','06_lcm_or_gcf|LCM or GCF? Word problems','07_cycles_gears|Cycles, gears and tracks','08_practice|Practice generator'],
+  games:['GCD_LCM_Game','Fraction_Reducer']},
+ {dir:'AMC8_Ch18_Solving_Equations',n:18,pic:'scale',title:'Solving equations',
+  desc:'Balance moves for linear equations, word problems, literal and quadratic equations, systems of equations, the “add them all” trick and sum-and-product systems.',
+  pages:['01_equations_balance|Equations and solutions','02_linear_equations|Solving linear equations','03_word_problems|Word problems','04_literal_equations|Literal equations','05_quadratic_equations|Quadratic equations','06_linear_systems|Systems of linear equations','07_adding_equations|The ‘add them all’ trick','08_nonlinear_systems|Sum and product systems','09_practice|Practice generator'],
+  games:['Equation_Solver','System_Solver','Three_Equations']},
+ {dir:'AMC8_Ch20_Remainders',n:20,pic:'clock',title:'Remainders',
+  desc:'Division with remainder, residue classes, finding the divisor or the number from its remainders, remainders of sums and products, and calendar problems.',
+  pages:['01_division_with_remainder|Division with remainder','02_residue_classes|Residue classes','03_finding_the_divisor|Finding the divisor','04_same_remainder|Same remainder, common divisor','05_finding_the_number|Finding the number','06_remainder_arithmetic|Remainders of sums and products','07_calendar_problems|Calendar problems','08_practice|Practice generator'],
+  games:['Mod_Game']}
+];
+
+/* same names, icons and colours as games/indexmobile.html */
+const GAMES=[
+ {s:'mult',id:'Times_Tables_Race',icon:'7×8',title:'Times Tables Race',desc:'How many in 30 s? Reverse mode too.',c:['#fb923c','#ea580c','#9a3412']},
+ {s:'mult',id:'Hexa_Ball',icon:'⬡',big:1,title:'Hexa Ball ×',desc:'Beat the ball to the green side.',c:['#22c55e','#169a47','#0f6b31']},
+ {s:'mult',id:'Hexa_Factors',icon:'⬡',big:1,title:'Hexa Factors ÷',desc:'42 = ? × ? Beat the ball.',c:['#818cf8','#6366f1','#3730a3']},
+ {s:'mult',id:'Powers_of_Ten',icon:'10ⁿ',title:'Powers of Ten',desc:'76378 = 76 × 10³ + 37 × 10 + 8',c:['#f472b6','#e11d48','#881337']},
+ {s:'mult',id:'Power_Rules',icon:'aᵇ',title:'Power Rules',desc:'2³ × 2⁵ = 2⁸, (2³)² = 2⁶, 2⁴ × 5⁴ = 10⁴',c:['#fbbf24','#d97706','#78350f']},
+ {s:'fact',id:'Prime_Factor_Race',icon:'2·3·5',title:'Prime Factor Race',desc:'Break a number into primes.',c:['#4f7cff','#3557d1','#233a94']},
+ {s:'fact',id:'Divisible_Game',icon:'÷ ?',title:'Is It Divisible?',desc:'By 2, 3, 4, 5, 6 or 9?',c:['#38bdf8','#0b8fc7','#075b80']},
+ {s:'fact',id:'GCD_LCM_Game',icon:'GCD',title:'GCD & LCM',desc:'Build them from prime factors.',c:['#a78bfa','#7c5ce0','#4c35a8']},
+ {s:'fact',id:'Mod_Game',icon:'mod',title:'a mod b',desc:'Find the remainder, fast.',c:['#f59e0b','#d97706','#92400e']},
+ {s:'frac',id:'Fraction_Reducer',icon:'6⁄9',title:'Fraction Reducer',desc:'Reduce with 2, 3 and 5.',c:['#f472b6','#db2777','#9d174d']},
+ {s:'eq',id:'Equation_Solver',icon:'x = ?',title:'Balance the Equation',desc:'Same move on both sides.',c:['#facc15','#d4a90a','#8a6d05'],dark:1},
+ {s:'eq',id:'System_Solver',icon:'x, y',title:'Two Equations',desc:'Elimination or substitution.',c:['#2dd4bf','#0d9488','#115e59']},
+ {s:'eq',id:'Three_Equations',icon:'x y z',title:'Three Equations',desc:'Find x, y and z.',c:['#fb7185','#e11d48','#9f1239']},
+ {s:'count',id:'Groups_and_Rows',icon:'🤚',big:1,title:'Groups & Rows',desc:'How many ways to pick balls from a bag?',c:['#34d399','#059669','#065f46']},
+ {s:'calc',id:'Curve_Rider',icon:'f′ f″',title:'Curve Rider',desc:'Signs of f′ and f″ along a curve.',c:['#38bdf8','#7c3aed','#4c1d95']}
+];
+const SECT={mult:'Multiplication and powers',fact:'Factors and divisibility',frac:'Fractions',eq:'Equations',count:'Counting',calc:'Calculus'};
+const FRENCH={href:'games/Francais/index.html',icon:'Fr',title:'Les jeux en français',desc:'All 15 games, translated: Course aux tables, Hexa Balle, Pilote de courbe…',c:['#64748b','#475569','#1e293b']};
+
+/* ---------- pen drawings, one per topic (viewBox 120 × 80) ---------- */
+const S='fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+const pts=a=>a.map(p=>p.map(v=>+v.toFixed(2)).join(',')).join(' ');
+function gear(cx,cy,ri,ro,n,off){const h=Math.PI/n,q=[];
+ for(let k=0;k<n;k++){const a=off+2*Math.PI*k/n;
+  q.push([cx+ri*Math.cos(a-.55*h),cy+ri*Math.sin(a-.55*h)],[cx+ro*Math.cos(a-.3*h),cy+ro*Math.sin(a-.3*h)],
+         [cx+ro*Math.cos(a+.3*h),cy+ro*Math.sin(a+.3*h)],[cx+ri*Math.cos(a+.55*h),cy+ri*Math.sin(a+.55*h)])}
+ return pts(q)}
+let uid=0;
+const PIC={
+ pi(){// a wheel of diameter 1 (26 units) rolls one turn: the red track is π × 26 long
+  const d=26,x0=16,x1=x0+Math.PI*d;
+  return `<line x1="4" y1="56" x2="116" y2="56" ${S} class="pen" stroke-width="1.5"/>
+  <line x1="${x0}" y1="56" x2="${x1.toFixed(2)}" y2="56" ${S} class="r" stroke-width="3.4"/>
+  <circle cx="${x1.toFixed(2)}" cy="43" r="13" ${S} class="pen" stroke-dasharray="3 3" stroke-width="1.5"/>
+  <circle cx="${x0}" cy="43" r="13" ${S} stroke-width="2.4"/>
+  <line x1="${x0}" y1="30" x2="${x0}" y2="56" ${S} stroke-dasharray="3 3" stroke-width="1.5"/>
+  <text x="${x0+5}" y="47" font-size="12">1</text><circle cx="${x0}" cy="56" r="3" class="rf"/><circle cx="${x1.toFixed(2)}" cy="56" r="3" class="rf"/>
+  <text x="${((x0+x1)/2).toFixed(1)}" y="76" font-size="18" text-anchor="middle" style="fill:var(--red)">π</text>`},
+ conv(){let d='';const y=n=>40+28*Math.pow(-.72,n);
+  for(let n=0;n<=12;n++)d+=`<circle cx="${12+n*8}" cy="${y(n).toFixed(2)}" r="2.6" class="rf"/>`;
+  return `<rect x="6" y="34" width="110" height="12" rx="2" class="hl"/>
+  <line x1="6" y1="40" x2="116" y2="40" ${S} stroke-dasharray="4 4" stroke-width="1.5"/>
+  ${d}<text x="114" y="31" font-size="13" text-anchor="end">L ± ε</text>`},
+ calc(){// quadratic Bézier (10,70) (60,-10) (110,50); tangent at t = 0.3 is (40, 34.6) with slope −0.76
+  return `<path d="M6 72 H116 M10 76 V6" ${S} class="pen" stroke-width="1.5"/>
+  <path d="M10 70 Q60 -10 110 50" ${S} stroke-width="2.4"/>
+  <line x1="14" y1="54.4" x2="68" y2="13.3" ${S} class="r" stroke-width="2.2"/>
+  <circle cx="40" cy="34.6" r="3.6" class="rf"/>
+  <text x="112" y="66" font-size="13" text-anchor="end">f(x)</text>`},
+ venn(){const id='v'+(++uid);
+  return `<defs><clipPath id="${id}"><circle cx="48" cy="40" r="25"/></clipPath></defs>
+  <circle cx="72" cy="40" r="25" class="hl" clip-path="url(#${id})"/>
+  <circle cx="48" cy="40" r="25" ${S}/><circle cx="72" cy="40" r="25" ${S} class="r"/>
+  <text x="30" y="45" font-size="16" text-anchor="middle">A</text><text x="90" y="45" font-size="16" text-anchor="middle">B</text>`},
+ tree(){let d='';const mids=[14,40,66];
+  mids.forEach(y=>{d+=`<line x1="16" y1="40" x2="56" y2="${y}" ${S}/>`;
+   [-8,8].forEach(o=>{d+=`<line x1="56" y1="${y}" x2="100" y2="${y+o}" ${S} class="pen" stroke-width="1.6"/><circle cx="100" cy="${y+o}" r="3" class="rf"/>`});
+   d+=`<circle cx="56" cy="${y}" r="3.4" fill="currentColor"/>`});
+  return d+`<circle cx="16" cy="40" r="4" fill="currentColor"/><text x="114" y="44" font-size="14" text-anchor="end">6</text>`},
+ div(){let d='';[0,1,2].forEach(g=>{const x=10+g*36;
+   d+=`<rect x="${x}" y="22" width="28" height="36" rx="6" ${S} class="${g==1?'':'pen'}" stroke-width="1.6"/>`;
+   [[x+9,32],[x+19,32],[x+9,48],[x+19,48]].forEach(([a,b])=>d+=`<circle cx="${a}" cy="${b}" r="3.6" fill="currentColor"/>`)});
+  return d+`<text x="60" y="76" font-size="13" text-anchor="middle">12 = 3 × 4</text><text x="60" y="15" font-size="13" text-anchor="middle" class="rf" style="fill:var(--red)">no leftovers</text>`},
+ ftree(){const t=(x,y,s,p)=>`${p?`<circle cx="${x}" cy="${y-5}" r="9" class="hl"/>`:''}<text x="${x}" y="${y}" font-size="15" text-anchor="middle">${s}</text>`;
+  return `<path d="M54 19 L38 33 M66 19 L82 33 M29 48 L22 60 M37 48 L44 60 M83 48 L76 60 M91 48 L98 60" ${S} class="pen" stroke-width="1.6"/>
+  ${t(60,16,'36')}${t(33,45,'4')}${t(87,45,'9')}${t(20,75,'2',1)}${t(46,75,'2',1)}${t(74,75,'3',1)}${t(100,75,'3',1)}`},
+ sieve(){let d='';const P=new Set([2,3,5,7,11,13,17,19,23]);
+  for(let i=0;i<24;i++){const x=18+(i%6)*14,y=10+Math.floor(i/6)*15,n=i+1;
+   d+=`<rect x="${x}" y="${y}" width="14" height="15" ${S} class="pen" stroke-width="1"/>`;
+   if(P.has(n))d+=`<rect x="${x+1.5}" y="${y+1.5}" width="11" height="12" rx="2" class="hl"/>`;
+   d+=`<text x="${x+7}" y="${y+11.5}" font-size="9.5" text-anchor="middle"${P.has(n)?'':' style="fill:var(--pencil);font-weight:400"'}>${n}</text>`}
+  return d},
+ gears(){// 12 teeth and 8 teeth: they line up again after 24 teeth (the LCM)
+  return `<polygon points="${gear(40,42,17,22,12,0)}" ${S} stroke-width="1.8"/>
+  <polygon points="${gear(72.3,42,10.5,15,8,-Math.PI/8)}" ${S} class="r" stroke-width="1.8"/>
+  <circle cx="40" cy="42" r="4" fill="currentColor"/><circle cx="72.3" cy="42" r="3" class="rf"/>
+  <text x="40" y="78" font-size="12" text-anchor="middle">12</text><text x="72.3" y="78" font-size="12" text-anchor="middle" style="fill:var(--red)">8</text>
+  <text x="106" y="47" font-size="14" text-anchor="middle">24</text>`},
+ scale(){return `<path d="M60 14 L52 72 H68 Z" ${S} class="pen" stroke-width="1.8"/>
+  <line x1="18" y1="14" x2="102" y2="14" ${S} stroke-width="2.4"/><circle cx="60" cy="14" r="3" fill="currentColor"/>
+  <path d="M22 14 L4 52 M22 14 L40 52 M98 14 L80 52 M98 14 L116 52" ${S} class="pen" stroke-width="1.2"/>
+  <path d="M2 52 H42 Q40 60 22 60 Q4 60 2 52 Z M78 52 H118 Q116 60 98 60 Q80 60 78 52 Z" ${S}/>
+  <text x="22" y="49" font-size="14" text-anchor="middle">x+3</text><text x="98" y="49" font-size="15" text-anchor="middle" style="fill:var(--red)">7</text>`},
+ clock(){// a 12-hour clock: 29 hours after 0 the hand points at 5, because 29 = 2 × 12 + 5
+  const cx=42,cy=42;let d='';for(let k=0;k<12;k++){const t=-Math.PI/2+k*Math.PI/6,c=Math.cos(t),s=Math.sin(t);
+   d+=`<line x1="${(cx+25*c).toFixed(2)}" y1="${(cy+25*s).toFixed(2)}" x2="${(cx+29*c).toFixed(2)}" y2="${(cy+29*s).toFixed(2)}" ${S} stroke-width="1.6"/>`}
+  const a=-Math.PI/2+5*Math.PI/6,ex=cx+20*Math.cos(a),ey=cy+20*Math.sin(a);
+  return `<path d="M${cx} ${cy-22} A22 22 0 0 1 ${(cx+22*Math.cos(a)).toFixed(2)} ${(cy+22*Math.sin(a)).toFixed(2)} L${cx} ${cy} Z" class="hl"/>
+  <circle cx="${cx}" cy="${cy}" r="29" ${S}/>${d}
+  <line x1="${cx}" y1="${cy}" x2="${ex.toFixed(2)}" y2="${ey.toFixed(2)}" ${S} class="r" stroke-width="2.6"/><circle cx="${cx}" cy="${cy}" r="3" class="rf"/>
+  <text x="${cx}" y="9" font-size="12" text-anchor="middle">0</text>
+  <text x="96" y="38" font-size="15" text-anchor="middle">29</text><text x="96" y="58" font-size="15" text-anchor="middle" style="fill:var(--red)">→ 5</text>`}
+};
+const svg=k=>`<svg class="pic" viewBox="0 0 120 80" aria-hidden="true">${PIC[k]()}</svg>`;
+
+/* ---------- build the page ---------- */
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const G=Object.fromEntries(GAMES.map(g=>[g.id,g]));
+const gameHref=g=>`games/${g.id}/${g.id}.html`;
+const colours=g=>`--c1:${g.c[0]};--c2:${g.c[1]};--c3:${g.c[2]}`;
+const playRow=(ids,prefix)=>!ids||!ids.length?'':`<p class="play">Play:${ids.map(id=>{const g=G[id];
+  return ` <a href="${prefix}${gameHref(g)}" class="${g.dark?'dk':''}" style="${colours(g)}">${esc(g.title)}</a>`}).join('')}</p>`;
+
+function card({href,pic,title,desc,ch,inside,list,games}){
+ return `<article class="card"><a class="face" href="${href}">${svg(pic)}${ch?`<span class="ch">${ch}</span>`:''}<h3>${esc(title)}</h3></a>
+ <div class="body"><p class="desc">${esc(desc)}</p>
+ ${list?`<details><summary>${inside}</summary><ol>${list.map(([h,t])=>`<li><a href="${h}">${esc(t)}</a></li>`).join('')}</ol></details>`:''}
+ ${playRow(games,'')}</div></article>`}
+
+document.getElementById('ideaCards').innerHTML=IDEAS.map(i=>card({...i,
+ list:i.pages&&i.pages.map(([h,t])=>[i.href+'#'+h,t])})).join('');
+
+document.getElementById('chapterCards').innerHTML=CHAPTERS.map(c=>card({href:c.dir+'/index.html',pic:c.pic,title:c.title,desc:c.desc,
+ ch:'Chapter '+c.n,inside:c.pages.length+' pages',list:c.pages.map(p=>{const[f,t]=p.split('|');return[c.dir+'/'+f+'.html',t]}),games:c.games})).join('');
+
+const tile=(g,href,cls='')=>`<a class="tile ${cls}${g.dark?' dk':''}" href="${href}" style="${colours(g)}"><span class="ic${g.big?' big':''}">${g.icon}</span><span><b>${esc(g.title)}</b><span class="d">${esc(g.desc)}</span></span></a>`;
+document.getElementById('gameGroups').innerHTML=Object.entries(SECT).map(([k,name])=>
+ `<div class="group"><h4>${name}</h4><div class="tiles">${GAMES.filter(g=>g.s===k).map(g=>tile(g,gameHref(g))).join('')}</div></div>`).join('')
+ +`<div class="group"><h4>En français</h4><div class="tiles">${tile(FRENCH,FRENCH.href,'fr')}</div></div>`;
+
+document.getElementById('lede').insertAdjacentHTML('beforeend',
+ ` Inside: <b>${IDEAS.length} big ideas</b>, <b>${CHAPTERS.length} AMC 8 chapters</b> and <b>${GAMES.length} games</b>.`);
+</script>
+</body>
+</html>
