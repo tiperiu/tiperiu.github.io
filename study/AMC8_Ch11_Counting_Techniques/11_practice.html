@@ -67,10 +67,10 @@ table.t th{background:#f1efe8}
 kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
 </style></head>
 <body><header class="top"><span class="brand">Counting Techniques<small>AMC 8 · Chapter 11</small></span><span class="sp"></span>
-<a href="09_circular.html" class="" title="Previous (←)">← Prev</a>
-<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_permutations_factorial.html">1. Permutations & factorial</option><option value="02_combinations.html">2. Combinations: order doesn't matter</option><option value="03_sum_and_product_rule.html">3. Sum rule & product rule</option><option value="04_charts.html">4. Counting with charts</option><option value="05_tree_diagrams.html">5. Tree diagrams</option><option value="06_water_pipes.html">6. Water pipes (grid paths)</option><option value="07_restrictions.html">7. Restrictions & the complement</option><option value="08_grouping.html">8. Grouping & repeated letters</option><option value="09_circular.html">9. Circular permutations</option><option value="10_practice.html" selected>10. Practice generator</option></select>
+<a href="10_circular.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_permutations_factorial.html">1. Permutations & factorial</option><option value="02_combinations.html">2. Combinations: order doesn't matter</option><option value="03_sum_and_product_rule.html">3. Sum rule & product rule</option><option value="04_charts.html">4. Counting with charts</option><option value="05_tree_diagrams.html">5. Tree diagrams</option><option value="06_water_pipes.html">6. Water pipes (grid paths)</option><option value="07_restrictions.html">7. Restrictions & the complement</option><option value="08_grouping.html">8. Grouping & repeated letters</option><option value="09_numbers_from_digits.html">9. Numbers from digits: P and C together</option><option value="10_circular.html">10. Circular permutations</option><option value="11_practice.html" selected>11. Practice generator</option></select>
 <a href="#" class="dis" title="Next (→)">Next →</a>
-<span class="pg">10 / 10</span></header><main><h1><span class="num">10.</span> Practice generator</h1>
+<span class="pg">11 / 11</span></header><main><h1><span class="num">11.</span> Practice generator</h1>
 <p class="lead">New counting questions every time, each with an explanation.</p>
 <div class="card"><div class="row"><b>Topics:</b>
 <label><input type="checkbox" class="tp" value="perm" checked> Arrangements</label>
@@ -84,7 +84,7 @@ kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-s
 <label><input type="checkbox" class="tp" value="digits" checked> Digits</label></div></div>
 <div class="card play"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Question <span id="qn">1</span></h3><span>Score: <b id="sc">0</b> / <b id="tot">0</b></span></div>
 <div id="qq" style="font-size:21px;margin:12px 0"></div><div id="qa" class="row"></div><div id="qf" style="margin-top:10px"></div>
-<div class="row" style="margin-top:10px"><button class="pri" id="qnext">Next question →</button></div></div><div class="foot"><a href="09_circular.html" class="">← Circular permutations</a><a href="#" class="dis"> →</a></div></main>
+<div class="row" style="margin-top:10px"><button class="pri" id="qnext">Next question →</button></div></div><div class="foot"><a href="10_circular.html" class="">← Circular permutations</a><a href="#" class="dis"> →</a></div></main>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
@@ -151,5 +151,5 @@ $('#qnext').onclick=newQ;newQ();
 initExamples();
 document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
 if(e.key==='ArrowRight'&&null)location.href=null;
-if(e.key==='ArrowLeft'&&"09_circular.html")location.href="09_circular.html";});
+if(e.key==='ArrowLeft'&&"10_circular.html")location.href="10_circular.html";});
 </script></body></html>

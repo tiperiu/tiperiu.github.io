@@ -67,10 +67,10 @@ table.t th{background:#f1efe8}
 kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
 </style></head>
 <body><header class="top"><span class="brand">Counting Techniques<small>AMC 8 · Chapter 11</small></span><span class="sp"></span>
-<a href="08_grouping.html" class="" title="Previous (←)">← Prev</a>
-<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_permutations_factorial.html">1. Permutations & factorial</option><option value="02_combinations.html">2. Combinations: order doesn't matter</option><option value="03_sum_and_product_rule.html">3. Sum rule & product rule</option><option value="04_charts.html">4. Counting with charts</option><option value="05_tree_diagrams.html">5. Tree diagrams</option><option value="06_water_pipes.html">6. Water pipes (grid paths)</option><option value="07_restrictions.html">7. Restrictions & the complement</option><option value="08_grouping.html">8. Grouping & repeated letters</option><option value="09_circular.html" selected>9. Circular permutations</option><option value="10_practice.html">10. Practice generator</option></select>
-<a href="10_practice.html" class="" title="Next (→)">Next →</a>
-<span class="pg">9 / 10</span></header><main><h1><span class="num">9.</span> Circular permutations</h1>
+<a href="09_numbers_from_digits.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_permutations_factorial.html">1. Permutations & factorial</option><option value="02_combinations.html">2. Combinations: order doesn't matter</option><option value="03_sum_and_product_rule.html">3. Sum rule & product rule</option><option value="04_charts.html">4. Counting with charts</option><option value="05_tree_diagrams.html">5. Tree diagrams</option><option value="06_water_pipes.html">6. Water pipes (grid paths)</option><option value="07_restrictions.html">7. Restrictions & the complement</option><option value="08_grouping.html">8. Grouping & repeated letters</option><option value="09_numbers_from_digits.html">9. Numbers from digits: P and C together</option><option value="10_circular.html" selected>10. Circular permutations</option><option value="11_practice.html">11. Practice generator</option></select>
+<a href="11_practice.html" class="" title="Next (→)">Next →</a>
+<span class="pg">10 / 11</span></header><main><h1><span class="num">10.</span> Circular permutations</h1>
 <p class="lead">At a round table, turning everyone one seat to the left gives the <b>same</b> seating. Only who sits next to whom matters.</p>
 <div class="card thm"><b class="t">Theorem 3.</b> The number of ways to arrange n different objects in a circle is (n − 1)!.</div>
 <div class="card"><h3>Why?</h3><p>Rotating the table doesn't change the arrangement, so put person A in a fixed seat.
@@ -88,7 +88,7 @@ Then go clockwise from A and seat B, C, …, M. That's the same as arranging the
 <div class="opts" data-answer="B"><button data-k="A">(A) 120</button><button data-k="B">(B) 144</button><button data-k="C">(C) 121</button><button data-k="D">(D) 60</button><button data-k="E">(E) 72</button></div><div class="fb"></div>
 <div class="steps"><b>Solution</b><div class="step">Seat the four women first, around the table: (4 − 1)! = 3! = 6 ways.</div><div class="step">That leaves exactly 4 gaps, one between each pair of neighbouring women. The men go in the gaps, one per gap, so no two men sit together: 4! = 24 ways.</div><div class="step">Product rule: 3! × 4! = 6 × 24 = <b>144</b>.</div></div><div id="ex20pic"></div><button class="bf" data-ex="20">Check by computer</button> <span class="bfo"></span></div><div class="card ex"><h3>Example 21</h3><div class="q">In how many ways can a family of six people be seated at a round table if the youngest kid must sit between the parents?</div>
 <div class="opts" data-answer="D"><button data-k="A">(A) 6</button><button data-k="B">(B) 7</button><button data-k="C">(C) 10</button><button data-k="D">(D) 12</button><button data-k="E">(E) 24</button></div><div class="fb"></div>
-<div class="steps"><b>Solution</b><div class="step">Glue Parent – Kid – Parent into one unit. That leaves 4 units around the table: (4 − 1)! = 3! = 6 ways.</div><div class="step">The two parents can swap places, so multiply by 2.</div><div class="step">(4 − 1)! × 2 = <b>12</b>.</div></div><button class="bf" data-ex="21">Check by computer</button> <span class="bfo"></span></div><div class="foot"><a href="08_grouping.html" class="">← Grouping & repeated letters</a><a href="10_practice.html" class="">Practice generator →</a></div></main>
+<div class="steps"><b>Solution</b><div class="step">Glue Parent – Kid – Parent into one unit. That leaves 4 units around the table: (4 − 1)! = 3! = 6 ways.</div><div class="step">The two parents can swap places, so multiply by 2.</div><div class="step">(4 − 1)! × 2 = <b>12</b>.</div></div><button class="bf" data-ex="21">Check by computer</button> <span class="bfo"></span></div><div class="foot"><a href="09_numbers_from_digits.html" class="">← Numbers from digits: P and C together</a><a href="11_practice.html" class="">Practice generator →</a></div></main>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
@@ -159,6 +159,6 @@ $('#ex20pic').innerHTML=(()=>{const arr=['W','M','W','M','W','M','W','M'];const 
 
 initExamples();
 document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
-if(e.key==='ArrowRight'&&"10_practice.html")location.href="10_practice.html";
-if(e.key==='ArrowLeft'&&"08_grouping.html")location.href="08_grouping.html";});
+if(e.key==='ArrowRight'&&"11_practice.html")location.href="11_practice.html";
+if(e.key==='ArrowLeft'&&"09_numbers_from_digits.html")location.href="09_numbers_from_digits.html";});
 </script></body></html>

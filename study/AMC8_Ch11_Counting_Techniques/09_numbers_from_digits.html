@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Numbers from digits — Counting Techniques</title><style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2430;--mute:#6b7080;--line:#e2ddd0;
+--accent:#2f5bd3;--accent2:#e8eefc;--prime:#1f9d55;--prime2:#dff3e6;--comp:#c0392b;--comp2:#fbe3e0;--gold:#d99a00;--gold2:#fff3cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:10;background:#1f2430;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header.top .brand{font-weight:700;letter-spacing:.3px}
+header.top .brand small{font-weight:400;opacity:.7;margin-left:6px}
+header.top .sp{flex:1}
+header.top a,header.top select{color:#fff;background:#343b4d;border:0;border-radius:8px;padding:7px 12px;text-decoration:none;font-size:15px}
+header.top a.dis{opacity:.3;pointer-events:none}
+header.top .pg{opacity:.8;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:34px;margin:6px 0 4px}
+h1 .num{color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 18px;font-size:19px}
+h2{font-size:24px;margin:30px 0 10px}
+h3{margin:0 0 8px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.def{border-left:6px solid var(--accent)}
+.thm{border-left:6px solid var(--gold);background:#fffdf5}
+.thm b.t,.def b.t{color:var(--gold)}
+.def b.t{color:var(--accent)}
+.play{border:2px dashed #b9c6ee;background:#fbfcff}
+.play h3::before{content:"▶ ";color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text]{font-size:18px;padding:7px 10px;border:1px solid #c9c3b3;border-radius:8px;width:120px}
+input[type=range]{width:260px}
+button{font-size:16px;padding:8px 14px;border-radius:9px;border:1px solid #b9c0d6;background:#fff;cursor:pointer}
+button:hover{background:var(--accent2)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.pri:hover{background:#2449ad}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:999px;background:#eef0f5;border:1px solid #dde1ea;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--prime2);border-color:#a9dcbb;color:#0f6b38;font-weight:600}
+.chip.c{background:var(--comp2);border-color:#f0b7af;color:#8e2418}
+.chip.g{background:var(--gold2);border-color:#efd27a;color:#7a5600;font-weight:600}
+.verdict{font-size:20px;font-weight:700;margin:10px 0}
+.verdict.p{color:var(--prime)}.verdict.c{color:var(--comp)}.verdict.n{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:center}
+table.t th{background:#f1efe8}
+.ok{color:var(--prime);font-weight:700}.bad{color:var(--comp);font-weight:700}
+.note{background:var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.small{font-size:15px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex{border-left:6px solid #8e44ad}
+.ex h3{color:#6c2d8c}
+.ex .q{margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-width:90px}
+.opts button.right{background:var(--prime2);border-color:var(--prime);color:#0f6b38;font-weight:700}
+.opts button.wrong{background:var(--comp2);border-color:var(--comp);color:#8e2418;text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.steps .step{display:none;padding:8px 12px;margin:6px 0;background:#f7f4fb;border-radius:8px;border-left:3px solid #b48ad0}
+.steps .step.on{display:block;animation:fade .35s}
+.steps .ctl{margin-top:6px}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button.on{background:#6c2d8c;color:#fff;border-color:#6c2d8c}
+.foot{display:flex;justify-content:space-between;margin-top:40px}
+.foot a{font-size:18px;text-decoration:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px}
+.foot a.dis{visibility:hidden}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:14px}
+
+.sw{color:var(--comp)}
+.tw1{color:#c0392b}.tw2{color:#2f5bd3}.tw0{color:#a06d00}
+.pair{display:inline-block;border:1px dashed #c9c3b3;border-radius:12px;padding:1px 2px;margin:3px}
+.pair .chip{margin:2px}
+h3.lvl{font-size:22px;margin:30px 0 4px;color:#6c2d8c}
+.pgrid{display:flex;flex-wrap:wrap;gap:8px}
+.pat{display:inline-flex;gap:3px;padding:6px 7px;border-radius:10px}
+.pat.on{background:var(--gold2);border-color:var(--gold)}
+.slot{width:24px;height:30px;border:1.5px dashed #b9c0d6;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;background:#fff}
+.slot.f{border:1.5px solid var(--gold);background:var(--gold2);color:#7a5600}
+.slot.first{background:repeating-linear-gradient(135deg,#fff 0 4px,#fbe3e0 4px 8px);border-color:#f0b7af}
+.dg{display:inline-block;min-width:22px;padding:1px 5px;margin:1px;border:1px solid var(--line);border-radius:5px;background:#faf9f5;font-weight:700}
+table.bd td:first-child{text-align:left}
+@media (max-width:600px){table.t{font-size:15px}table.t td,table.t th{padding:4px 6px}}
+</style></head>
+<body><header class="top"><span class="brand">Counting Techniques<small>AMC 8 · Chapter 11</small></span><span class="sp"></span>
+<a href="08_grouping.html" class="" title="Previous (←)">← Prev</a>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_permutations_factorial.html">1. Permutations & factorial</option><option value="02_combinations.html">2. Combinations: order doesn't matter</option><option value="03_sum_and_product_rule.html">3. Sum rule & product rule</option><option value="04_charts.html">4. Counting with charts</option><option value="05_tree_diagrams.html">5. Tree diagrams</option><option value="06_water_pipes.html">6. Water pipes (grid paths)</option><option value="07_restrictions.html">7. Restrictions & the complement</option><option value="08_grouping.html">8. Grouping & repeated letters</option><option value="09_numbers_from_digits.html" selected>9. Numbers from digits: P and C together</option><option value="10_circular.html">10. Circular permutations</option><option value="11_practice.html">11. Practice generator</option></select>
+<a href="10_circular.html" class="" title="Next (→)">Next →</a>
+<span class="pg">9 / 11</span></header><main><h1><span class="num">9.</span> Making numbers from digits</h1>
+<p class="lead">Permutation or combination? When you build a number from digits that repeat, the answer is <b>both</b>: the different digits get <i>arranged</i>, the equal digits only need <i>places</i>.</p>
+
+<div class="card def"><b class="t">Order matters, or not?</b> Try swapping two digits of a number.
+<table class="t" style="margin-top:10px">
+<tr><th></th><th>Swap them</th><th>Order…</th><th>So use a…</th></tr>
+<tr><td>Two <b>different</b> digits, like 1 and 3</td><td class="mono">1<b class="sw">3</b>4<b class="sw">1</b> → 1<b class="sw">1</b>4<b class="sw">3</b>: a new number</td><td class="bad">matters</td><td><b>permutation</b>: count the orders</td></tr>
+<tr><td>Two <b>equal</b> digits, like 2 and 2</td><td class="mono"><b class="sw">2</b>1<b class="sw">2</b> → <b class="sw">2</b>1<b class="sw">2</b>: the same number</td><td class="ok">doesn't matter</td><td><b>combination</b>: just choose their spots</td></tr>
+</table>
+<p style="margin:10px 0 0">With 1, 2, 3, 4, 5 every digit is different, so it's a pure permutation: 5! = 120. With 1, 2, 3, 4, 2 the two 2s are equal, so part of the job is a combination.</p></div>
+
+<div class="card thm"><b class="t">Recipe 1: choose, then arrange.</b> First pick the spots for the equal digits (a combination, because the order among them doesn't matter), then arrange the different digits in the spots that are left (a permutation).
+<div class="mono" style="font-size:20px;margin-top:8px">12342: &nbsp;C(5, 2) × 3! = 10 × 6 = <b>60</b></div>
+<div class="small">spots for the two 2s × orders of 1, 3, 4 in the 3 spots left</div></div>
+
+<div class="card thm"><b class="t">Recipe 2: paint the twins, then divide.</b> Pretend the equal digits are different (a red 2 and a blue 2), count every order, then divide by the number of ways to swap the twins, because each real number was counted that many times.
+<div class="mono" style="font-size:20px;margin-top:8px">12342: &nbsp;<span class="frac"><span>5!</span><span>2!</span></span> = <span class="frac"><span>120</span><span>2</span></span> = <b>60</b></div>
+<div class="small">This is Theorem 2 from page 8 (INDIANA). Both recipes always give the same answer.</div></div>
+
+<div class="card thm"><b class="t">The zero rule.</b> A 5-digit number can't start with 0. Three ways to handle it:
+<ol style="margin:6px 0 0;padding-left:24px">
+<li><b>Complement:</b> count all the orders, then subtract the ones that start with 0 (put the 0 first and arrange the rest).</li>
+<li><b>First spot first:</b> choose the first digit before the others, but choose it by its <i>value</i> (1, 2 or 3), not by the card, when digits repeat.</li>
+<li><b>Zeros first:</b> if the zeros are the repeated digit, choose their spots among the last 4 places only.</li>
+</ol></div>
+
+<div class="card play"><h3>Paint the two 2s</h3>
+<p style="margin:0 0 8px">The digits of 12342 contain two 2s. Paint them different colours and every order is different. Make them the same again and the orders pair up.</p>
+<div class="row"><button class="pri" id="twBtn">Make the 2s look the same</button><span id="twMsg"></span></div>
+<div id="twList" style="margin-top:10px;max-height:330px;overflow:auto"></div></div>
+
+<div class="card play"><h3>Where do the equal digits go?</h3>
+<p style="margin:0 0 8px">Recipe 1 in pictures. Each card is one way to choose the spots for the equal digits. Click a card to see the numbers it makes.</p>
+<div class="tabs" id="spTabs"></div>
+<div id="spSum" class="mono" style="font-size:19px;margin:6px 0 10px"></div>
+<div id="spGrid" class="pgrid"></div>
+<div id="spNums" style="margin-top:10px;min-height:36px"></div></div>
+
+<div class="card play"><h3>Number builder</h3>
+<p style="margin:0 0 8px">Type the digits you have and how long the number should be. The builder splits the count the way you would by hand: <b>which digits</b> go in (a combination), then <b>how many orders</b> of them (a permutation, divided for repeats), then adds the cases (sum rule). Use it to check the problems below.</p>
+<div class="row">Digits: <input type="text" id="bdD" value="12342" maxlength="8" inputmode="numeric" style="width:150px">
+Length: <select id="bdK" style="font-size:18px;padding:6px 8px;border-radius:8px"></select>
+<label><input type="checkbox" id="bdE"> last digit must be even</label></div>
+<div id="bdOut" style="margin-top:10px"></div>
+<div class="row" style="margin-top:6px"><button id="bdL">List the numbers</button></div>
+<div id="bdList" style="margin-top:8px;max-height:260px;overflow:auto"></div></div>
+
+<h2>Problems, from easy to hard</h2>
+<p class="small" style="margin-top:-4px">Type your answer and press Check. "From the digits of 12342" means each digit can be used at most as many times as it appears there.</p>
+
+<h3 class="lvl">Level 1: all the digits are different</h3>
+<div class="card ex"><h3>Problem 1</h3><div class="q">How many 5-digit numbers use each of the digits 1, 2, 3, 4, 5 exactly once?</div>
+<div class="numq row" data-answer="120"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">All five digits are different, so every swap makes a new number: order matters, so it's a permutation.</div><div class="step">5 × 4 × 3 × 2 × 1 = 5! = <b>120</b>.</div></div></div>
+
+<div class="card ex"><h3>Problem 2</h3><div class="q">How many 5-digit numbers use each of the digits 0, 1, 2, 3, 4 exactly once?</div>
+<div class="numq row" data-answer="96"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Fill the first spot first: it can't be 0, so there are 4 choices.</div><div class="step">The 0 is allowed in the other spots: 4, 3, 2, 1 choices. 4 × 4 × 3 × 2 × 1 = <b>96</b>.</div><div class="step">Check with the complement: 5! = 120 orders, and 4! = 24 of them start with 0. 120 − 24 = 96.</div></div></div>
+
+<h3 class="lvl">Level 2: a digit repeats</h3>
+<div class="card ex"><h3>Problem 3</h3><div class="q">How many 5-digit numbers can you make by rearranging the digits of 12342?</div>
+<div class="numq row" data-answer="60"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">The two 2s are equal: swapping them gives the same number, so for them order doesn't matter. Choose their 2 spots out of 5: C(5, 2) = 10 (combination).</div><div class="step">1, 3 and 4 are different: they fill the 3 spots left in 3! = 6 orders (permutation).</div><div class="step">10 × 6 = <b>60</b>.</div><div class="step">Check with Recipe 2: if the 2s were different there would be 5! = 120 orders, and each number is counted twice. 120 ÷ 2! = 60.</div></div></div>
+
+<div class="card ex"><h3>Problem 4</h3><div class="q">How many 5-digit numbers can you make by rearranging the digits of 11222?</div>
+<div class="numq row" data-answer="10"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Choose the 2 spots for the 1s: C(5, 2) = 10. The 2s fill the other spots in only 1 way.</div><div class="step">So <b>10</b>. This one is a pure combination: there's nothing left to arrange.</div><div class="step">Check: <span class="frac"><span>5!</span><span>2! 3!</span></span> = <span class="frac"><span>120</span><span>12</span></span> = 10.</div></div></div>
+
+<div class="card ex"><h3>Problem 5</h3><div class="q">How many 6-digit numbers can you make by rearranging the digits of 112233?</div>
+<div class="numq row" data-answer="90"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Place the 1s: C(6, 2) = 15. Place the 2s in the 4 spots left: C(4, 2) = 6. The 3s take the last 2 spots: 1 way.</div><div class="step">15 × 6 × 1 = <b>90</b>.</div><div class="step">Check: <span class="frac"><span>6!</span><span>2! 2! 2!</span></span> = <span class="frac"><span>720</span><span>8</span></span> = 90, the same calculation as INDIANA on page 8.</div></div></div>
+
+<h3 class="lvl">Level 3: repeats and a zero</h3>
+<div class="card ex"><h3>Problem 6</h3><div class="q">How many 4-digit numbers can you make by rearranging the digits of 2026? (2026 itself counts.)</div>
+<div class="numq row" data-answer="9"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Forget the zero rule for a moment: 2, 0, 2, 6 can be ordered in <span class="frac"><span>4!</span><span>2!</span></span> = 12 ways.</div><div class="step">Throw out the orders that start with 0: then 2, 2, 6 fill the last 3 spots in <span class="frac"><span>3!</span><span>2!</span></span> = 3 ways.</div><div class="step">12 − 3 = <b>9</b>: 2026, 2062, 2206, 2260, 2602, 2620, 6022, 6202, 6220.</div></div></div>
+
+<div class="card ex"><h3>Problem 7</h3><div class="q">How many 5-digit numbers can you make by rearranging the digits of 10223?</div>
+<div class="numq row" data-answer="48"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Trap: "the first digit has 4 choices (1, 2, 2, 3), then 4! for the rest" gives 96. That counts the red 2 and the blue 2 as different, so every number appears twice. 96 ÷ 2 = 48.</div><div class="step">Safer: choose the first digit by its value, 1, 2 or 3.</div><div class="step">First digit 1: arrange 0, 2, 2, 3 → <span class="frac"><span>4!</span><span>2!</span></span> = 12. First digit 2: arrange 0, 1, 2, 3 → 4! = 24. First digit 3: arrange 0, 1, 2, 2 → 12.</div><div class="step">Sum rule: 12 + 24 + 12 = <b>48</b>. Complement check: <span class="frac"><span>5!</span><span>2!</span></span> = 60 orders, minus <span class="frac"><span>4!</span><span>2!</span></span> = 12 that start with 0, gives 48.</div></div></div>
+
+<div class="card ex"><h3>Problem 8</h3><div class="q">How many 5-digit numbers can you make by rearranging the digits of 30120?</div>
+<div class="numq row" data-answer="36"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Now the zeros are the repeated digit, and neither can go first. Place them first: choose 2 of the last 4 spots, C(4, 2) = 6 (combination).</div><div class="step">1, 2, 3 fill the other 3 spots, including the first one, in 3! = 6 orders (permutation).</div><div class="step">6 × 6 = <b>36</b>. Complement check: <span class="frac"><span>5!</span><span>2!</span></span> = 60 orders, minus 4! = 24 that start with 0, gives 36.</div></div></div>
+
+<div class="card ex"><h3>Problem 9</h3><div class="q">How many 5-digit numbers can you make by rearranging the digits of 20202?</div>
+<div class="numq row" data-answer="6"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">The first digit has to be a 2.</div><div class="step">Choose the spots for the two 0s among the last 4: C(4, 2) = 6. The 2s fill the rest in 1 way. So <b>6</b>, a pure combination again.</div><div class="step">Check: <span class="frac"><span>5!</span><span>3! 2!</span></span> = 10 orders, minus <span class="frac"><span>4!</span><span>3! 1!</span></span> = 4 that start with 0, gives 6.</div></div></div>
+
+<h3 class="lvl">Level 4: use only some of the digits</h3>
+<div class="card ex"><h3>Problem 10</h3><div class="q">How many 3-digit numbers can you make from the digits of 12342?</div>
+<div class="numq row" data-answer="33"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">Step 1 is a combination: which digits go in? It depends on whether you use both 2s, so split into cases.</div><div class="step">Case A, three different digits: choose 3 of {1, 2, 3, 4}, C(4, 3) = 4 ways, then arrange them in 3! = 6 orders → 24.</div><div class="step">Case B, both 2s and one more digit: the extra digit is 1, 3 or 4 (3 ways), and it goes in one of 3 spots (3 ways) → 9.</div><div class="step">Sum rule: 24 + 9 = <b>33</b>.</div></div></div>
+
+<div class="card ex"><h3>Problem 11</h3><div class="q">How many even 5-digit numbers can you make by rearranging the digits of 12342?</div>
+<div class="numq row" data-answer="36"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">The last digit must be 2 or 4. Fill that restricted spot first, choosing it by value.</div><div class="step">Last digit 2: arrange 1, 2, 3, 4 in front → 4! = 24.</div><div class="step">Last digit 4: arrange 1, 2, 2, 3 in front → <span class="frac"><span>4!</span><span>2!</span></span> = 12.</div><div class="step">24 + 12 = <b>36</b>.</div></div></div>
+
+<div class="card ex"><h3>Problem 12</h3><div class="q">How many 3-digit numbers can you make from the digits of 10223?</div>
+<div class="numq row" data-answer="26"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">The digits are 0, 1, 2, 2, 3. Split by which digits you use.</div><div class="step">Case A, three different digits without 0: {1, 2, 3} → 3! = 6.</div><div class="step">Case B, three different digits with a 0: pick the other two from {1, 2, 3}, C(3, 2) = 3 ways. Each set has 3! = 6 orders, but 2! = 2 start with 0, leaving 4 → 3 × 4 = 12.</div><div class="step">Case C, both 2s and a 1 or a 3: 2 choices × 3 spots → 6.</div><div class="step">Case D, both 2s and the 0: only 220 and 202 (the 0 can't go first) → 2.</div><div class="step">6 + 12 + 6 + 2 = <b>26</b>.</div></div></div>
+
+<div class="card ex"><h3>Problem 13</h3><div class="q">How many 4-digit numbers can you make from the digits of 112233?</div>
+<div class="numq row" data-answer="54"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><b>Solution</b><div class="step">There are only 3 different digits, so 4 digits always include at least one pair.</div><div class="step">Case A, two pairs: choose which 2 of the 3 pairs, C(3, 2) = 3. Each arranges like 1122 in <span class="frac"><span>4!</span><span>2! 2!</span></span> = 6 ways → 18.</div><div class="step">Case B, one pair and two single digits: choose the pair (3 ways); the singles are the other two digits (1 way). Each arranges like 1123 in <span class="frac"><span>4!</span><span>2!</span></span> = 12 ways → 36.</div><div class="step">18 + 36 = <b>54</b>.</div></div></div>
+
+<h3 class="lvl">Edge cases</h3>
+<div class="card ex"><h3>Quick ones</h3>
+<div class="q">a) How many 5-digit numbers can you make by rearranging 99999?</div>
+<div class="numq row" data-answer="1"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><div class="step">All the digits are equal: <span class="frac"><span>5!</span><span>5!</span></span> = 1. Only 99999.</div></div>
+<div class="q" style="margin-top:14px">b) Rearranging 10000?</div>
+<div class="numq row" data-answer="1"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><div class="step">The 1 must go first and the zeros fill the rest: only 10000.</div></div>
+<div class="q" style="margin-top:14px">c) How many 2-digit numbers can you make from the digits of 100?</div>
+<div class="numq row" data-answer="1"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><div class="step">Using 1 and 0 gives only 10 (01 is not a 2-digit number). Using 0 and 0 gives 00, which isn't either. So 1.</div></div>
+<div class="q" style="margin-top:14px">d) How many palindromes (numbers that read the same backwards) can you make by rearranging 12321?</div>
+<div class="numq row" data-answer="2"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><div class="step">The 3 appears only once, so it must sit in the middle. The first two digits are 1 and 2 in either order, and the last two are their mirror image: 12321 and 21312. So 2.</div></div>
+<div class="q" style="margin-top:14px">e) How many 4-digit numbers can you make from the digits of 0000?</div>
+<div class="numq row" data-answer="0"><input type="text" inputmode="numeric"><button>Check</button></div><div class="fb"></div>
+<div class="steps"><div class="step">Every order starts with 0, so none.</div></div></div>
+
+<div class="card note" style="background:var(--gold2)"><b>How to decide.</b> Ask, for each kind of digit: if I swap two of these, do I get a new number? Yes → arrange them (permutation). No → only choose their spots (combination). Using only some digits? First list the cases of <i>which</i> digits (combinations), then arrange each case, then add the cases.</div>
+<div class="foot"><a href="08_grouping.html" class="">← Grouping & repeated letters</a><a href="10_circular.html" class="">Circular permutations →</a></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
+function factorize(n){const f=[];let d=2;while(d*d<=n){while(n%d===0){f.push(d);n/=d}d+=(d===2?1:2)}if(n>1)f.push(n);return f}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function divisors(n){const s=[],b=[];for(let d=1;d*d<=n;d++)if(n%d===0){s.push(d);if(d*d!==n)b.unshift(n/d)}return s.concat(b)}
+function primesUpTo(n){const r=[];for(let i=2;i<=n;i++)if(isPrime(i))r.push(i);return r}
+function powStr(f){const m={};f.forEach(p=>m[p]=(m[p]||0)+1);return Object.keys(m).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:p).join(" × ")}
+function chip(t,c=""){return `<span class="chip ${c}">${t}</span>`}
+function fact(n){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r}
+function P(n,r){let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function C(n,r){if(r<0||r>n)return 0n;return P(n,r)/fact(r)}
+function fmt(x){return BigInt(x).toLocaleString('en-US')}
+function perms(arr){if(arr.length<=1)return [arr];const out=[];arr.forEach((x,i)=>perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+// multiple-choice + step reveal
+function initExamples(root=document){
+  root.querySelectorAll('.opts[data-answer]').forEach(box=>{
+    const ans=box.dataset.answer, fb=box.nextElementSibling;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k===ans){b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(fb)fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';}
+      else{b.classList.add('wrong');b.disabled=true;if(fb)fb.innerHTML='<span class="bad">✘ Not this one — try again.</span>';}
+    });
+  });
+  root.querySelectorAll('.numq').forEach(q=>{const inp=q.querySelector('input'),b=q.querySelector('button'),fb=q.nextElementSibling;
+    const go=()=>{if(inp.value.trim()==='')return;if(Number(inp.value.replace(/,/g,''))===Number(q.dataset.answer)){fb.innerHTML='<span class="ok">✔ Correct!</span> Open the solution to check your reasoning.';inp.disabled=true;b.disabled=true}
+      else fb.innerHTML='<span class="bad">✘ Not quite. Try again.</span>'};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+  root.querySelectorAll('.steps').forEach(st=>{
+    const steps=[...st.querySelectorAll('.step')];let i=0;
+    const ctl=document.createElement('div');ctl.className='ctl row';
+    const nb=document.createElement('button');nb.className='pri';nb.textContent='Show next step ('+steps.length+' steps)';
+    const ab=document.createElement('button');ab.textContent='Show all';
+    const hb=document.createElement('button');hb.textContent='Hide';
+    const upd=()=>{steps.forEach((s,k)=>s.classList.toggle('on',k<i));nb.textContent=i<steps.length?`Show step ${i+1} of ${steps.length}`:'All steps shown';nb.disabled=i>=steps.length;};
+    nb.onclick=()=>{i++;upd()};ab.onclick=()=>{i=steps.length;upd()};hb.onclick=()=>{i=0;upd()};
+    ctl.append(nb,ab,hb);st.append(ctl);upd();
+  });
+}
+
+function frac(a,b){return `<span class="frac"><span>${a}</span><span>${b}</span></span>`}
+function distinctPerms(arr){if(arr.length<=1)return [arr.join('')];const out=new Set();const used=new Set();arr.forEach((x,i)=>{if(used.has(x))return;used.add(x);distinctPerms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.add(x+p))});return [...out]}
+function counts(arr){const m={};arr.forEach(c=>m[c]=(m[c]||0)+1);return m}
+// "k!/(2! 3!)" text and value for arranging a multiset
+function ordersTxt(cs){const k=cs.reduce((a,b)=>a+b,0),rep=cs.filter(c=>c>1);const v=fact(k)/cs.reduce((a,c)=>a*fact(c),1n);
+ if(k<=1)return{t:'1',v};if(!rep.length)return{t:`${k}! = ${fmt(v)}`,v};if(rep.length===1&&rep[0]===k)return{t:'1',v};
+ return{t:`${frac(k+'!',rep.map(c=>c+'!').join(' '))} = ${fmt(v)}`,v}}
+const listDigits=a=>a.join(', ').replace(/, ([^,]*)$/,' and $1');
+
+/* ---- Paint the two 2s ---- */
+let twSame=false;
+function twDraw(){
+ const cards=['1','2a','3','4','2b'],all=perms(cards);
+ const key=p=>p.map(x=>x[0]).join('');
+ const paint=p=>p.map(x=>x==='2a'?'<b class="tw1">2</b>':x==='2b'?'<b class="tw2">2</b>':x).join('');
+ if(!twSame){const groups={};all.forEach(p=>(groups[key(p)]=groups[key(p)]||[]).push(p));
+  $('#twList').innerHTML=Object.keys(groups).sort().map(k=>`<span class="pair">${groups[k].map(p=>chip(paint(p))).join('')}</span>`).join('');
+  $('#twMsg').innerHTML=`<b>${all.length}</b> orders when the 2s are different colours. They come in pairs that read the same number.`;
+  $('#twBtn').textContent='Make the 2s look the same';}
+ else{const nums=[...new Set(all.map(key))].sort();
+  $('#twList').innerHTML=nums.map(n=>chip(n)).join('');
+  $('#twMsg').innerHTML=`Each pair became one number: ${all.length} ÷ 2! = <b>${nums.length}</b> numbers.`;
+  $('#twBtn').textContent='Paint the 2s different colours';}
+}
+$('#twBtn').onclick=()=>{twSame=!twSame;twDraw()};twDraw();
+
+/* ---- Where do the equal digits go? ---- */
+const SP=[{d:'12342',p:'2'},{d:'11222',p:'1'},{d:'30120',p:'0'},{d:'20202',p:'0'}];
+let spCur=0,spSel=-1;
+function combos(arr,m){if(m===0)return[[]];if(arr.length<m)return[];const[h,...t]=arr;return combos(t,m-1).map(c=>[h,...c]).concat(combos(t,m))}
+function spDraw(){
+ const{d,p}=SP[spCur],n=d.length,m=[...d].filter(c=>c===p).length,rest=[...d].filter(c=>c!==p).sort();
+ const allowed=[...Array(n).keys()].filter(i=>p!=='0'||i>0);
+ const pats=combos(allowed,m),ro=ordersTxt(Object.values(counts(rest)));
+ $('#spTabs').innerHTML=SP.map((s,i)=>`<button class="${i===spCur?'on':''}" data-i="${i}">${s.d}</button>`).join('');
+ $$('#spTabs button').forEach(b=>b.onclick=()=>{spCur=+b.dataset.i;spSel=-1;spDraw()});
+ const same=new Set(rest).size===1;
+ const what=m>1?`the ${['','','two','three','four','five'][m]||m} ${p}s`:`the ${p}`;
+ $('#spSum').innerHTML=`C(${allowed.length}, ${m}) = <b>${pats.length}</b> ways to place ${what}${p==='0'?' (not in the first spot)':''}
+  × ${same?`<b>1</b> way to fill the rest with the ${rest[0]}s`:ro.t.replace(/= ([\d,]+)$/,'= <b>$1</b>')+' ways to arrange '+listDigits(rest)} = <b>${fmt(BigInt(pats.length)*ro.v)}</b> numbers`;
+ $('#spGrid').innerHTML=pats.map((pt,j)=>`<button class="pat${j===spSel?' on':''}" data-j="${j}" aria-label="pattern ${j+1}">${[...Array(n).keys()].map(i=>
+  pt.includes(i)?`<span class="slot f">${p}</span>`:`<span class="slot${p==='0'&&i===0?' first':''}"></span>`).join('')}</button>`).join('');
+ $$('#spGrid .pat').forEach(b=>b.onclick=()=>{spSel=+b.dataset.j;spDraw()});
+ if(spSel<0){$('#spNums').innerHTML=`<span class="small">Click a card. ${p==='0'?'The first box is marked: a 0 may not go there.':''}</span>`;return}
+ const pt=pats[spSel],fills=distinctPerms(rest).sort();
+ $('#spNums').innerHTML=`<div class="small">${same?`This card makes 1 number: the ${rest[0]}s fill the empty boxes.`:`This card makes ${fills.length} numbers: ${listDigits(rest)} fill the empty boxes in every possible order.`}</div>`+
+  fills.map(f=>{let k=0;return chip([...Array(n).keys()].map(i=>pt.includes(i)?`<b class="tw0">${p}</b>`:f[k++]).join(''))}).join('');
+}
+spDraw();
+
+/* ---- Number builder ---- */
+function subMultisets(entries,k){// entries: [[digit,count]...] → arrays of [digit,used]
+ if(!entries.length)return k===0?[[]]:[];const[[d,c],...t]=entries,out=[];
+ for(let u=Math.min(c,k);u>=0;u--)subMultisets(t,k-u).forEach(s=>out.push(u?[[d,u],...s]:s));return out}
+function bdDigits(){return $('#bdD').value.replace(/[^0-9]/g,'').slice(0,8)}
+function bdLengths(){const n=bdDigits().length,sel=$('#bdK'),old=sel.value,wasAll=!old||+old===sel.options.length;
+ sel.innerHTML=[...Array(n)].map((_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+ sel.value=(wasAll||+old>n)?n:old}
+let bdNums=[];
+function bdDraw(){
+ const D=bdDigits();$('#bdList').innerHTML='';
+ if(!D){$('#bdOut').innerHTML='<span class="small">Type some digits.</span>';bdNums=[];return}
+ const k=+$('#bdK').value||D.length,even=$('#bdE').checked;
+ const ent=Object.entries(counts([...D])).sort();
+ const cases=subMultisets(ent,k);let rows='',tot=0n;bdNums=[];
+ cases.forEach(cs=>{const arr=cs.flatMap(([d,u])=>Array(u).fill(d));
+  const o=ordersTxt(cs.map(x=>x[1])),z=(cs.find(x=>x[0]==='0')||[0,0])[1];
+  let s0='–';if(z){const c2=cs.map(([d,u])=>d==='0'?u-1:u).filter(u=>u>0);const o2=ordersTxt(c2);s0=k===1?'1':o2.t}
+  const good=distinctPerms(arr).filter(s=>s[0]!=='0'&&(!even||+s[s.length-1]%2===0));bdNums.push(...good);
+  const nOdd=even?distinctPerms(arr).filter(s=>s[0]!=='0'&&+s[s.length-1]%2===1).length:0;
+  tot+=BigInt(good.length);
+  rows+=`<tr><td>${arr.map(x=>`<span class="dg">${x}</span>`).join('')}</td><td>${o.t}</td><td>${s0}</td>${even?`<td>${nOdd||'–'}</td>`:''}<td><b>${good.length}</b></td></tr>`});
+ $('#bdOut').innerHTML=`<table class="t bd"><tr><th>Step 1: which digits</th><th>Step 2: orders</th><th>start with 0</th>${even?'<th>end odd</th>':''}<th>numbers</th></tr>${rows}
+  <tr><td colspan="${even?4:3}" style="text-align:right">Step 3, sum rule: ${cases.length} case${cases.length>1?'s':''}</td><td><b>${fmt(tot)}</b></td></tr></table>`;
+ bdNums.sort((a,b)=>+a-+b);
+}
+$('#bdD').oninput=()=>{bdLengths();bdDraw()};$('#bdK').onchange=bdDraw;$('#bdE').onchange=bdDraw;
+$('#bdL').onclick=()=>{$('#bdList').innerHTML=!bdNums.length?'<span class="small">No numbers.</span>':bdNums.length>600?`<span class="small">${bdNums.length} numbers is too many to show.</span>`:bdNums.map(x=>chip(x)).join('')};
+bdLengths();bdDraw();
+
+initExamples();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(e.key==='ArrowRight'&&"10_circular.html")location.href="10_circular.html";
+if(e.key==='ArrowLeft'&&"08_grouping.html")location.href="08_grouping.html";});
+</script></body></html>

@@ -68,9 +68,9 @@ kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-s
 </style></head>
 <body><header class="top"><span class="brand">Counting Techniques<small>AMC 8 · Chapter 11</small></span><span class="sp"></span>
 <a href="07_restrictions.html" class="" title="Previous (←)">← Prev</a>
-<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_permutations_factorial.html">1. Permutations & factorial</option><option value="02_combinations.html">2. Combinations: order doesn't matter</option><option value="03_sum_and_product_rule.html">3. Sum rule & product rule</option><option value="04_charts.html">4. Counting with charts</option><option value="05_tree_diagrams.html">5. Tree diagrams</option><option value="06_water_pipes.html">6. Water pipes (grid paths)</option><option value="07_restrictions.html">7. Restrictions & the complement</option><option value="08_grouping.html" selected>8. Grouping & repeated letters</option><option value="09_circular.html">9. Circular permutations</option><option value="10_practice.html">10. Practice generator</option></select>
-<a href="09_circular.html" class="" title="Next (→)">Next →</a>
-<span class="pg">8 / 10</span></header><main><h1><span class="num">8.</span> Grouping and repeated letters</h1>
+<select onchange="location.href=this.value"><option value="index.html">Contents</option><option value="01_permutations_factorial.html">1. Permutations & factorial</option><option value="02_combinations.html">2. Combinations: order doesn't matter</option><option value="03_sum_and_product_rule.html">3. Sum rule & product rule</option><option value="04_charts.html">4. Counting with charts</option><option value="05_tree_diagrams.html">5. Tree diagrams</option><option value="06_water_pipes.html">6. Water pipes (grid paths)</option><option value="07_restrictions.html">7. Restrictions & the complement</option><option value="08_grouping.html" selected>8. Grouping & repeated letters</option><option value="09_numbers_from_digits.html">9. Numbers from digits: P and C together</option><option value="10_circular.html">10. Circular permutations</option><option value="11_practice.html">11. Practice generator</option></select>
+<a href="09_numbers_from_digits.html" class="" title="Next (→)">Next →</a>
+<span class="pg">8 / 11</span></header><main><h1><span class="num">8.</span> Grouping and repeated letters</h1>
 <p class="lead">Handing out books in groups and rearranging a word with repeated letters turn out to be the <b>same problem</b>.</p>
 <div class="card thm"><b class="t">Theorem 1 (grouping).</b> Split n different objects into groups A<sub>1</sub>, …, A<sub>r</sub> of sizes n<sub>1</sub>, …, n<sub>r</sub> (with n<sub>1</sub> + … + n<sub>r</sub> = n).
 The number of ways is <span class="frac"><span>n!</span><span>n<sub>1</sub>! n<sub>2</sub>! ⋯ n<sub>r</sub>!</span></span>.</div>
@@ -90,7 +90,7 @@ Alex doesn't care what order <i>his</i> books came in, so every hand-out was cou
 <div id="wout" style="margin-top:10px"></div><div id="wlist" style="max-height:300px;overflow:auto"></div></div>
 <div class="card ex"><h3>Example 17</h3><div class="q">In how many different ways can all the letters in INDIANA be arranged in a line? Assume that duplicate letters are indistinguishable.</div>
 <div class="opts" data-answer="D"><button data-k="A">(A) 5040</button><button data-k="B">(B) 2520</button><button data-k="C">(C) 1260</button><button data-k="D">(D) 630</button><button data-k="E">(E) none of these</button></div><div class="fb"></div>
-<div class="steps"><b>Solution</b><div class="step">INDIANA has 7 letters: I ×2, N ×2, A ×2, D ×1.</div><div class="step">N = <span class="frac"><span>7!</span><span>2! 2! 2!</span></span> = <span class="frac"><span>5040</span><span>8</span></span> = <b>630</b>.</div></div></div><div class="foot"><a href="07_restrictions.html" class="">← Restrictions & the complement</a><a href="09_circular.html" class="">Circular permutations →</a></div></main>
+<div class="steps"><b>Solution</b><div class="step">INDIANA has 7 letters: I ×2, N ×2, A ×2, D ×1.</div><div class="step">N = <span class="frac"><span>7!</span><span>2! 2! 2!</span></span> = <span class="frac"><span>5040</span><span>8</span></span> = <b>630</b>.</div></div></div><div class="foot"><a href="07_restrictions.html" class="">← Restrictions & the complement</a><a href="09_numbers_from_digits.html" class="">Numbers from digits: P and C together →</a></div></main>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let d=3;d*d<=n;d+=2)if(n%d===0)return false;return true}
@@ -151,6 +151,6 @@ $('#wl').onclick=()=>{const w=$('#wd').value.toUpperCase().replace(/[^A-Z]/g,'')
 
 initExamples();
 document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
-if(e.key==='ArrowRight'&&"09_circular.html")location.href="09_circular.html";
+if(e.key==='ArrowRight'&&"09_numbers_from_digits.html")location.href="09_numbers_from_digits.html";
 if(e.key==='ArrowLeft'&&"07_restrictions.html")location.href="07_restrictions.html";});
 </script></body></html>
